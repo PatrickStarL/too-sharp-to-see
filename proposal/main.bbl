@@ -1,0 +1,117 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Anonymous}(2026)]{ambibench2026}
+{Anonymous}.
+\newblock What do {VLMs} see? {B}enchmarking vision-language models on
+  ambiguous images.
+\newblock ICLR 2026 submission, OpenReview R2dCGaqzYW, 2026.
+
+\bibitem[Biscione et~al.(2024)Biscione, Montero, Dujmovic,
+  et~al.]{biscione2024mindset}
+Valerio Biscione, Milton~L. Montero, Marin Dujmovic, et~al.
+\newblock {MindSet: Vision}. {A} toolbox for testing {DNNs} on key
+  psychological experiments.
+\newblock \emph{arXiv:2404.05290}, 2024.
+
+\bibitem[Doshi et~al.(2025)Doshi, Fel, Konkle, et~al.]{doshi2025anagrams}
+Fenil~R. Doshi, Thomas Fel, Talia Konkle, et~al.
+\newblock Visual anagrams reveal hidden differences in holistic shape
+  processing across vision models.
+\newblock In \emph{NeurIPS}, 2025.
+
+\bibitem[Fu et~al.(2025)Fu, Bonnen, Guillory, et~al.]{fu2025hidden}
+Stephanie Fu, Tyler Bonnen, Devin Guillory, et~al.
+\newblock Hidden in plain sight: {VLMs} overlook their visual representations.
+\newblock In \emph{COLM}, 2025.
+
+\bibitem[Gao et~al.(2025)Gao, Huang, Tang, et~al.]{gao2025tet}
+Hongcheng Gao, Zihao Huang, Jingyi Tang, et~al.
+\newblock Position: Reasoning after perception means reasoning without vision.
+\newblock \emph{arXiv:2507.16863}, 2025.
+
+\bibitem[Hemmat et~al.(2024)Hemmat, Davies, Lamb,
+  et~al.]{hemmat2024illusionbench}
+Arshia Hemmat, Adam Davies, Tom~A. Lamb, et~al.
+\newblock Hidden in plain sight: Evaluating abstract shape recognition in
+  vision-language models.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2024.
+
+\bibitem[{\.I}ncidelen et~al.(2026){\.I}ncidelen, Kashkash, Berker,
+  et~al.]{incidelen2026decoy}
+Mert {\.I}ncidelen, Yamen Kashkash, Asya Berker, et~al.
+\newblock Sorry robot, happy human: Vision-language models read only one of two
+  legible typographic layers.
+\newblock \emph{arXiv:2609.31403}, 2026.
+
+\bibitem[Jacob et~al.(2021)Jacob, Pramod, Katti, et~al.]{jacob2021qualitative}
+Georgin Jacob, R.~T. Pramod, Harish Katti, et~al.
+\newblock Qualitative similarities and differences in visual object
+  representations between brains and deep networks.
+\newblock \emph{Nature Communications}, 12:\penalty0 1872, 2021.
+
+\bibitem[Li et~al.(2025)Li, Cai, and Wang]{li2025semvink}
+Sifan Li, Yujun Cai, and Yiwei Wang.
+\newblock {SemVink}: Advancing {VLMs}' semantic understanding of optical
+  illusions via visual global thinking.
+\newblock In \emph{EMNLP}, 2025.
+
+\bibitem[Liu et~al.(2026)Liu, Chen, Liu, et~al.]{liu2026controltrace}
+Zijian Liu, Yaoguang Chen, Liwei Liu, et~al.
+\newblock {ControlTrace}: Recovering control fields for hidden-content
+  recognition.
+\newblock \emph{arXiv:2609.34807}, 2026.
+
+\bibitem[Navon(1977)]{navon1977forest}
+David Navon.
+\newblock Forest before trees: The precedence of global features in visual
+  perception.
+\newblock \emph{Cognitive Psychology}, 9\penalty0 (3):\penalty0 353--383, 1977.
+
+\bibitem[Nooralahzadeh et~al.(2026)Nooralahzadeh, Rohanian, and
+  Zhang]{nooralahzadeh2026arbitration}
+Farhad Nooralahzadeh, Omid Rohanian, and Yi Zhang.
+\newblock Arbitration failure, not perceptual blindness: How vision-language
+  models resolve visual-linguistic conflicts.
+\newblock \emph{arXiv:2604.09364}, 2026.
+
+\bibitem[Oliva et~al.(2006)Oliva, Torralba, and Schyns]{oliva2006hybrid}
+Aude Oliva, Antonio Torralba, and Philippe~G. Schyns.
+\newblock Hybrid images.
+\newblock \emph{ACM Transactions on Graphics}, 25\penalty0 (3):\penalty0
+  527--532, 2006.
+
+\bibitem[Peng et~al.(2026)Peng, Huang, Huang, et~al.]{peng2026squint}
+Chen Peng, Shan Huang, Jianbo Huang, et~al.
+\newblock When {MLLMs} miss what humans read: Diagnosing and learning to read
+  squint text.
+\newblock \emph{arXiv:2610.13465}, 2026.
+
+\bibitem[Qu et~al.(2025)Qu, Yang, Ma, et~al.]{qu2025hate}
+Yiting Qu, Ziqing Yang, Yihan Ma, et~al.
+\newblock Hate in plain sight: On the risks of moderating {AI}-generated
+  hateful illusions.
+\newblock In \emph{ICCV}, 2025.
+
+\bibitem[Tu et~al.(2026)Tu, Guo, Guo, et~al.]{tu2026smsp}
+Jinzhe Tu, Ruilei Guo, Zihan Guo, et~al.
+\newblock {SMSP}: A plug-and-play strategy of multi-scale perception for
+  {MLLMs} to perceive visual illusions.
+\newblock \emph{arXiv:2603.23118}, 2026.
+
+\bibitem[Wu et~al.(2026)Wu, Kim, and Akata]{wu2026dropoff}
+Boyong Wu, Sanghwan Kim, and Zeynep Akata.
+\newblock From drop-off to recovery: A mechanistic analysis of segmentation in
+  {MLLMs}.
+\newblock \emph{arXiv:2603.17228}, 2026.
+
+\bibitem[Xu et~al.(2026)Xu, Sun, Du, et~al.]{xu2026vacot}
+Zhengzhuo Xu, Chong Sun, SiNan Du, et~al.
+\newblock {VACoT}: Rethinking visual data augmentation with {VLMs}.
+\newblock In \emph{CVPR Findings}, 2026.
+
+\end{thebibliography}

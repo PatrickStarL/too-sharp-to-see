@@ -1,0 +1,104 @@
+{
+ "img_01.png": {
+  "kind": "hidden",
+  "strength": 0.0,
+  "answer": "none"
+ },
+ "img_02.png": {
+  "kind": "hidden",
+  "strength": 0.2,
+  "answer": "E"
+ },
+ "img_03.png": {
+  "kind": "hybrid",
+  "low": "M",
+  "high": "R",
+  "answer": "low=M high=R"
+ },
+ "img_04.png": {
+  "kind": "hidden",
+  "strength": 0.04,
+  "answer": "T"
+ },
+ "img_05.png": {
+  "kind": "hidden",
+  "strength": 0.12,
+  "answer": "S"
+ },
+ "img_06.png": {
+  "kind": "hidden",
+  "strength": 0.08,
+  "answer": "A"
+ },
+ "img_07.png": {
+  "kind": "small",
+  "answer": "T"
+ },
+ "img_08.png": {
+  "kind": "hybrid",
+  "low": "M",
+  "high": "O",
+  "answer": "low=M high=O"
+ },
+ "img_09.png": {
+  "kind": "hidden",
+  "strength": 0.12,
+  "answer": "S"
+ },
+ "img_10.png": {
+  "kind": "hybrid",
+  "low": "S",
+  "high": "O",
+  "answer": "low=S high=O"
+ },
+ "img_11.png": {
+  "kind": "hidden",
+  "strength": 0.2,
+  "answer": "A"
+ },
+ "img_12.png": {
+  "kind": "hidden",
+  "strength": 0.08,
+  "answer": "T"
+ },
+ "img_13.png": {
+  "kind": "hidden",
+  "strength": 0.04,
+  "answer": "K"
+ },
+ "img_14.png": {
+  "kind": "hidden",
+  "strength": 0.12,
+  "answer": "T"
+ },
+ "img_15.png": {
+  "kind": "hidden",
+  "strength": 0.0,
+  "answer": "none"
+ },
+ "img_16.png": {
+  "kind": "small",
+  "answer": "E"
+ },
+ "img_17.png": {
+  "kind": "hybrid",
+  "low": "E",
+  "high": "K",
+  "answer": "low=E high=K"
+ },
+ "img_18.png": {
+  "kind": "hidden",
+  "strength": 0.04,
+  "answer": "A"
+ },
+ "img_19.png": {
+  "kind": "hidden",
+  "strength": 0.2,
+  "answer": "S"
+ },
+ "img_20.png": {
+  "kind": "hidden",
+  "strength": 0.08,
+  "answer": "R"
+ }
+}

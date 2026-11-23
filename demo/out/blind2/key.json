@@ -1,0 +1,80 @@
+{
+ "#1": {
+  "kind": "hidden",
+  "strength": 0.2,
+  "answer": "R"
+ },
+ "#2": {
+  "kind": "hidden",
+  "strength": 0.2,
+  "answer": "A"
+ },
+ "#3": {
+  "kind": "hidden",
+  "strength": 0.2,
+  "answer": "X"
+ },
+ "#4": {
+  "kind": "hybrid",
+  "answer": "low=M high=R"
+ },
+ "#5": {
+  "kind": "hidden",
+  "strength": 0.12,
+  "answer": "K"
+ },
+ "#6": {
+  "kind": "hidden",
+  "strength": 0.08,
+  "answer": "M"
+ },
+ "#7": {
+  "kind": "hidden",
+  "strength": 0.12,
+  "answer": "M"
+ },
+ "#8": {
+  "kind": "hidden",
+  "strength": 0.08,
+  "answer": "K"
+ },
+ "#9": {
+  "kind": "hidden",
+  "strength": 0.0,
+  "answer": "none"
+ },
+ "#10": {
+  "kind": "hidden",
+  "strength": 0.08,
+  "answer": "K"
+ },
+ "#11": {
+  "kind": "hidden",
+  "strength": 0.12,
+  "answer": "M"
+ },
+ "#12": {
+  "kind": "hybrid",
+  "answer": "low=M high=R"
+ },
+ "#13": {
+  "kind": "hidden",
+  "strength": 0.04,
+  "answer": "K"
+ },
+ "#14": {
+  "kind": "hidden",
+  "strength": 0.04,
+  "answer": "X"
+ },
+ "#15": {
+  "kind": "hidden",
+  "strength": 0.04,
+  "answer": "A"
+ },
+ "#16": {
+  "kind": "hidden",
+  "strength": 0.0,
+  "answer": "none"
+ }
+}

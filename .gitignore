@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.claude/
+
+# papers and course handouts stay local (copyright)
+/*.pdf
+
+# LaTeX build files
+proposal/*.aux
+proposal/*.log
+proposal/*.out
+proposal/*.blg
+proposal/*.synctex.gz
+
+# large generated data lives outside the repo (E:/824_data/...)
+data/
+*.pt
+*.npy
+*.npz
