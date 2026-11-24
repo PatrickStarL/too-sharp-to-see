@@ -2,7 +2,7 @@
 
 VLM 看不出藏在纹理里的大字母，但把图缩小（同样的 token 数）就能看出来。本项目用难度连续可调的刺激，测量多个开源 VLM 的心理测量阈值，并逐层定位隐藏内容在模型哪一层丢失。
 
-分工和两周计划见 [TASKS.md](TASKS.md)。完整方案见 [project_plan.md](project_plan.md)，文献见 [literature_review.md](literature_review.md)。
+本周任务和时间线见 [1126TASKS.md](1126TASKS.md)。完整方案见 [project_plan.md](project_plan.md)，文献见 [literature_review.md](literature_review.md)。
 
 ## 环境
 
