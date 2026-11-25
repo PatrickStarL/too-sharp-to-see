@@ -15,6 +15,9 @@ f2/                          代码（进 git）
   method_template.py         新方法的模板
   sanity_blur.py             天花板检查：灰底上的模糊字母，Qwen 能不能读
   validate_metric.py         难度指标检验：换方法后，同一难度下准确率是否一致
+  metric_check.py            难度指标肉眼检查：同一指标值、不同场景，看起来和测出来是否一样难
+  semantic.py                语义伪装分数（CLIP）：字母内部是否仍像场景 -> out/<名字>/semantic.csv
+  camouflage_check.py        信号 x 伪装：强度 x 重绘强度的对照图、热力图、回归
   import_controlnet_sweep.py 登记旧的 ControlNet 图
   check_data.py              第一关：格式检查
   visibility.py              难度指标

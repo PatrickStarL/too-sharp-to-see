@@ -13,9 +13,14 @@ the letter.
                    matches the brightness around the hole. Starting from a darkened letter keeps the
                    low frequencies; in the 11-25 pilot the result looked and scored like plain overlay.)
 
+  --i2i S          the same overlay, then the whole image is redrawn with img2img at strength S
+                   (as method_overlay --i2i). Higher S turns the dark letter into scene content:
+                   same contrast in, more camouflage out.  -> data/f2/overlay-wide-i2i<S>_sd15
+
 Usage:
   python method_overlay_wide.py --model sd15
   python method_overlay_wide.py --model sd15 --inpaint
+  python method_overlay_wide.py --model sd15 --i2i 0.55
 then, as for every method: check_data.py <name>, eval_f2.py <name>, qc_report.py <name>.
 
 At amp >= 0.55 the letter is clipped to black, so it is no longer hidden; the informative range for
@@ -38,7 +43,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="sd15", help="model of the base scenes, and of the inpainting")
     ap.add_argument("--inpaint", action="store_true", help="inpaint the darkened letter region")
+    ap.add_argument("--i2i", type=float, default=0.0,
+                    help="img2img strength for the whole image after the overlay, as in method_overlay "
+                         "(0 = no redraw); every level of a group, level 0 included, uses the same seed")
     args = ap.parse_args()
+
+    if args.i2i:
+        from models import generate, load
+        pipe = load(args.model, "img2img")
+
+        def make_i2i(scene, letter, seed, level, param, base):
+            return generate(pipe, SCENES[scene], gen_seed(scene, letter, seed),
+                            image=overlay(base, letter, param), strength=args.i2i)
+
+        run_grid(method_name(f"overlay-wide-i2i{args.i2i:g}", args.model), make_i2i, AMPS_WIDE, "amp",
+                 base_model=args.model)
+        return
 
     if not args.inpaint:
         run_grid(method_name("overlay-wide", args.model),
