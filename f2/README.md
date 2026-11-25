@@ -10,7 +10,11 @@ f2/                          代码（进 git）
   models.py                  生成模型：sd15、rv51、sdxl 的加载和生成
   gen_bases.py               生成无字母底图
   method_overlay.py          方法：叠加（加 --i2i 就是叠加后重绘）
+  method_overlay_wide.py     方法：叠加，强度扩到 1.0（加 --inpaint 就是先压暗再局部重绘）
+  method_inpaint.py          方法：局部重绘字母区域（11-25 试跑：字母看不出来）
   method_template.py         新方法的模板
+  sanity_blur.py             天花板检查：灰底上的模糊字母，Qwen 能不能读
+  validate_metric.py         难度指标检验：换方法后，同一难度下准确率是否一致
   import_controlnet_sweep.py 登记旧的 ControlNet 图
   check_data.py              第一关：格式检查
   visibility.py              难度指标
@@ -106,12 +110,12 @@ python qc_report.py <名字> [...]    # 读评测结果，出图，写 summary.c
 
 ```bash
 cd f2
-cp method_template.py method_inpaint.py   # 改文件里标了 (1)(2)(3) 的三处
+cp method_template.py method_mine.py      # 改文件里标了 (1)(2)(3) 的三处
 python gen_bases.py --model sd15          # 如果要用底图，而且还没生成
-python method_inpaint.py --model sd15
-python check_data.py inpaint_sd15         # 第一关
-python eval_f2.py inpaint_sd15            # Qwen 评测，约 1 分钟
-python qc_report.py inpaint_sd15          # 第二关
+python method_mine.py --model sd15
+python check_data.py mine_sd15            # 第一关
+python eval_f2.py mine_sd15               # Qwen 评测，约 1 分钟
+python qc_report.py mine_sd15             # 第二关
 ```
 
 提交 `f2/` 里的代码和 `f2/out/<名字>/`。`data/` 不提交。
