@@ -6,9 +6,10 @@ __pycache__/
 
 # papers and course handouts stay local (copyright)
 /*.pdf
+planning/pdf/
 
 # meeting transcripts (names, private chat)
-会议记录*.txt
+meetings/
 
 # LaTeX build files
 proposal/*.aux
