@@ -1,4 +1,4 @@
 method,n_images,hp_drift_median,edge_corr_top,tex_gap_top,lp_signal_top,monotonic_rho,tm_acc_level0,tm_acc_top,n_mid_levels,qwen_native_top3,qwen_32px_top3,qwen_gap,qwen_mass_min,pass_one_variable,pass_monotonic,pass_hidden_edges,pass_visible_far,pass_smooth
-overlay_sd15,126,0.026,0.002,0.347,0.556,1.0,0.111,0.944,2,0.222,0.259,0.037,0.295,PASS,PASS,PASS,PASS,FAIL
-overlay-i2i0.3_sd15,126,0.193,0.003,0.384,0.55,1.0,0.111,0.944,2,0.259,0.204,-0.056,0.291,FAIL,PASS,PASS,PASS,FAIL
-controlnet-v0_sd15,84,1.499,0.003,0.707,0.4,0.714,0.083,1.0,3,0.528,0.694,0.167,0.266,FAIL,FAIL,PASS,PASS,PASS
+overlay_sd15,126,0.026,0.002,0.347,0.556,1.0,0.111,0.944,2,0.296,0.407,0.111,0.955,PASS,PASS,PASS,PASS,FAIL
+overlay-i2i0.3_sd15,126,0.193,0.003,0.384,0.55,1.0,0.111,0.944,2,0.315,0.315,0.0,0.955,FAIL,PASS,PASS,PASS,FAIL
+controlnet-v0_sd15,84,1.499,0.003,0.707,0.4,0.714,0.083,1.0,3,0.444,0.528,0.083,0.934,FAIL,FAIL,PASS,PASS,PASS

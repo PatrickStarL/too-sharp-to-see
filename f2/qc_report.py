@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 from scipy.stats import spearmanr
 
-from common import DATA, QC_OUT, load_lum, load_rgb, read_meta
+from common import DATA, LETTERS, QC_OUT, load_lum, load_rgb, read_meta
 from visibility import metrics
 
 # reference palette (dataviz skill, light mode); scene colors validated all-pairs for 3 slots
@@ -67,15 +67,27 @@ def load_eval(method):
     if not f.exists():
         return None
     ev = list(csv.DictReader(open(f)))
+    if "lpA" not in ev[0]:
+        raise SystemExit(f"{f} is in the old format (numbered options); rerun  python eval_f2.py {method}")
     for e in ev:
-        e["level"], e["answer"] = int(e["level"]), int(e["answer"])
-        e["lp"] = np.array([float(e[f"lp{i}"]) for i in range(1, 5)])
+        e["level"] = int(e["level"])
+        lp = np.array([float(e[f"lp{L}"]) for L in e["options"]])
+        e["lp4"] = dict(zip(e["options"], lp - np.logaddexp.reduce(lp)))  # log-softmax over the 4 offered
     for v in {e["view"] for e in ev}:
         sel = [e for e in ev if e["view"] == v]
-        prior = np.mean([e["lp"] for e in sel if e["level"] == 0], 0)  # answer-position bias
+        # per-letter answer bias, estimated on letter-free (level-0) images, and only over the images
+        # where that letter was offered (target letters are always offered, so a plain mean would be biased)
+        offers = {}
         for e in sel:
-            e["correct_raw"] = int(e["lp"].argmax() == e["answer"])
-            e["correct"] = int((e["lp"] - prior).argmax() == e["answer"])
+            if e["level"] == 0:
+                for L, x in e["lp4"].items():
+                    offers.setdefault(L, []).append(x)
+        prior = {L: np.mean(x) for L, x in offers.items()}
+        fallback = np.mean([x for xs in offers.values() for x in xs])
+        for e in sel:
+            e["correct_raw"] = int(max(e["lp4"], key=e["lp4"].get) == e["letter"])
+            cal = {L: x - prior.get(L, fallback) for L, x in e["lp4"].items()}
+            e["correct"] = int(max(cal, key=cal.get) == e["letter"])
     return ev
 
 
