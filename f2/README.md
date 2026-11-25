@@ -18,6 +18,8 @@ f2/                          代码（进 git）
   metric_check.py            难度指标肉眼检查：同一指标值、不同场景，看起来和测出来是否一样难
   semantic.py                语义伪装分数（CLIP）：字母内部是否仍像场景 -> out/<名字>/semantic.csv
   camouflage_check.py        信号 x 伪装：强度 x 重绘强度的对照图、热力图、回归
+  formal_camo.py             正式实验：涂黑 vs 伪装（重绘 0.7），forest/snow x 10 字母 x 10 种子；
+                             生成、格式检查、按实测信号和伪装挑图、配对比较 -> out/formal/
   import_controlnet_sweep.py 登记旧的 ControlNet 图
   check_data.py              第一关：格式检查
   visibility.py              难度指标
