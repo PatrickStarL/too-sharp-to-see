@@ -11,10 +11,14 @@ Grid: scenes forest and snow (the village redraw breaks the letter into objects)
 Images are SELECTED by measured signal and camouflage only, never by Qwen's answers:
   signal      ideal-observer v (demo/ideal_observer.py); "strong" = v >= V_STRONG
   camouflage  tex_gap (visibility.py) and sem_gap (semantic.py); low = disguised
-  illusion set   illusion images, amp 0.4-0.75, strong signal, and tex_gap and sem_gap both below the
-                 25th percentile of strong-signal paint images
+  illusion set   forest illusion images, amp 0.4-0.75, signal as for the strict pairs below, and
+                 tex_gap and sem_gap both below the median of strong-signal paint images
   matched pairs  each strong-signal illusion image (amp 0.4-0.75) with the paint image of the same
                  scene, letter and seed whose v is closest (|dv| <= DV_MAX)
+  strict pairs   forest only, and illusion v above the largest letter-free v of that letter by
+                 STRICT_ABOVE_NULL. The ideal observer knows the letter's exact shape and position, so
+                 it is more lenient than a person: in snow the redraw often turns the letter into a
+                 valley it still scores. strict_pairs_sheet.jpg shows every strict pair for an eye check.
 
 Steps (on the GPU machine, from f2/):
   python formal_camo.py gen paint          # also generates the missing base scenes
@@ -43,7 +47,9 @@ NAMES = {"paint": "formal-paint_sd15", "illusion": f"formal-i2i{I2I:g}_sd15"}
 V_STRONG = 0.12          # ideal-observer margin; letter-free images stay below ~0.06 in the pilot
 AMP_ILLUSION = (0.4, 0.75)
 DV_MAX = 0.02
-CAMO_PCT = 25
+STRICT_ABOVE_NULL = 0.05  # strict pairs: v above the largest letter-free v of the same letter by this much
+CAMO_PCT = 50
+SELECT_SCENES = ("forest",)   # snow redraws often break the letter shape (eye check)
 GUESS = 0.25
 
 
@@ -247,16 +253,60 @@ def analyze(paint_name, illusion_name, out, n_boot):
                     f"{np.mean([i['native'] for _, i in ps]):.2f}   32px {np.mean([p['px32'] for p, _ in ps]):.2f} -> "
                     f"{np.mean([i['px32'] for _, i in ps]):.2f}")
 
+    # 2b. stricter pairs. Letter-free images already reach v ~0.12-0.15 for T, M and H, so require
+    # v above the largest letter-free v of the same letter. Forest only: in snow the redraw often turns
+    # the letter into a valley that the ideal observer (which knows the exact shape and position)
+    # still scores, but that a person cannot read (eye check of the 11-25 formal run).
+    nmax = {}
+    for r in rows:
+        if r["level"] == 0:
+            nmax[r["letter"]] = max(nmax.get(r["letter"], -1.0), r["v"])
+    strict = [(p, i) for p, i in pairs if p["scene"] == "forest" and i["v"] - nmax[i["letter"]] >= STRICT_ABOVE_NULL]
+    per_letter = ", ".join(f"{L} {sum(i['letter'] == L for _, i in strict)}" for L in F_LETTERS)
+    say(f"\n2b. Strict pairs: forest only, illusion v >= letter-free max of that letter + {STRICT_ABOVE_NULL}: "
+        f"{len(strict)}  ({per_letter})")
+    for view in ("native", "px32"):
+        a = np.array([p[view] for p, _ in strict])
+        b = np.array([i[view] for _, i in strict])
+        n10, n01 = int(((a == 1) & (b == 0)).sum()), int(((a == 0) & (b == 1)).sum())
+        pv = binomtest(n10, n10 + n01).pvalue if n10 + n01 else 1.0
+        say(f"   {view:6s} paint {a.mean():.2f}  illusion {b.mean():.2f}   McNemar p = {pv:.2g}")
+    with open(out / "strict_pairs.csv", "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["scene", "letter", "seed", "paint_file", "paint_v", "paint_native", "paint_px32",
+                    "illusion_file", "illusion_v", "illusion_native", "illusion_px32"])
+        w.writerows([p["scene"], p["letter"], p["seed"], p["file"], round(p["v"], 4), p["native"], p["px32"],
+                     i["file"], round(i["v"], 4), i["native"], i["px32"]] for p, i in strict)
+    if strict:   # every strict pair side by side, for the team's eye check
+        nc = 8
+        nr = (2 * len(strict) + nc - 1) // nc
+        fig, axes = plt.subplots(nr, nc, figsize=(nc * 1.45, nr * 1.65), squeeze=False)
+        for ax in axes.flat:
+            ax.axis("off")
+        for k, (p, i) in enumerate(strict):
+            for j, (r, lab) in enumerate(((p, "paint"), (i, "illus"))):
+                ax = axes.flat[2 * k + j]
+                ax.imshow(Image.open(DATA / r["method"] / r["file"]).resize((144, 144), Image.LANCZOS))
+                mk = lambda c: "✓" if c else "·"   # noqa: E731
+                ax.set_title(f"{lab} {r['letter']} k{r['seed']} v{r['v']:.2f}\nnat {mk(r['native'])} 32 {mk(r['px32'])}",
+                             fontsize=5.5, pad=1.5)
+        fig.suptitle("Strict matched pairs (forest): painted vs disguised letter, same letter/seed/signal", fontsize=9)
+        fig.tight_layout(rect=(0, 0, 1, 0.99))
+        fig.savefig(out / "strict_pairs_sheet.jpg", dpi=90, pil_kwargs=dict(quality=80))
+        plt.close(fig)
+
     # 3. the selected illusion set (by measurement only) and camouflage dose
     strong_paint = [r for r in let if r["cond"] == "paint" and r["v"] >= V_STRONG]
     tex_max = np.percentile([r["tex_gap"] for r in strong_paint], CAMO_PCT)
     sem_max = np.percentile([r["sem_gap"] for r in strong_paint], CAMO_PCT)
     strong_ill = [r for r in let if r["cond"] == "illusion" and r["v"] >= V_STRONG
                   and AMP_ILLUSION[0] <= r["amp"] <= AMP_ILLUSION[1]]
-    sel = [r for r in strong_ill if r["tex_gap"] <= tex_max and r["sem_gap"] <= sem_max]
-    per_scene = ", ".join(f"{s} {sum(r['scene'] == s for r in sel)}" for s in F_SCENES)
-    say(f"\n3. Selected illusion set: strong signal, amp {AMP_ILLUSION[0]}-{AMP_ILLUSION[1]}, tex_gap <= {tex_max:.2f} and "
-        f"sem_gap <= {sem_max:.2f} ({CAMO_PCT}th pct of strong painted letters): {len(sel)} images ({per_scene})")
+    sel = [r for r in strong_ill if r["scene"] in SELECT_SCENES and r["v"] - nmax[r["letter"]] >= STRICT_ABOVE_NULL
+           and r["tex_gap"] <= tex_max and r["sem_gap"] <= sem_max]
+    per_letter = ", ".join(f"{L} {sum(r['letter'] == L for r in sel)}" for L in F_LETTERS)
+    say(f"\n3. Selected illusion set: {'/'.join(SELECT_SCENES)}, amp {AMP_ILLUSION[0]}-{AMP_ILLUSION[1]}, v >= letter-free max "
+        f"+ {STRICT_ABOVE_NULL}, tex_gap <= {tex_max:.2f} and sem_gap <= {sem_max:.2f} ({CAMO_PCT}th pct of strong "
+        f"painted letters): {len(sel)} images ({per_letter})")
     if sel:
         say(f"   Qwen native {np.mean([r['native'] for r in sel]):.2f}, 32px {np.mean([r['px32'] for r in sel]):.2f}; "
             f"strong painted letters: native {np.mean([r['native'] for r in strong_paint]):.2f}, "
