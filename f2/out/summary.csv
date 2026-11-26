@@ -2,3 +2,4 @@ method,n_images,hp_drift_median,edge_corr_top,tex_gap_top,lp_signal_top,monotoni
 overlay_sd15,126,0.026,0.002,0.347,0.556,1.0,0.111,0.944,2,0.296,0.407,0.111,0.955,PASS,PASS,PASS,PASS,FAIL
 overlay-i2i0.3_sd15,126,0.193,0.003,0.384,0.55,1.0,0.111,0.944,2,0.315,0.315,0.0,0.955,FAIL,PASS,PASS,PASS,FAIL
 controlnet-v0_sd15,84,1.499,0.003,0.707,0.4,0.714,0.083,1.0,3,0.444,0.528,0.083,0.934,FAIL,FAIL,PASS,PASS,PASS
+inpaint-guided_sd15,126,0.05,0.002,0.316,0.541,1.0,0.111,0.944,2,0.315,0.333,0.019,0.952,PASS,PASS,PASS,PASS,FAIL
