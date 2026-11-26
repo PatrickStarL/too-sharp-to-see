@@ -3,9 +3,13 @@ build the images with run_grid() and it will. See f2/README.md.
 
 Layout under DATA (= data/f2, or the F2_DATA environment variable):
   bases/<model>/<scene>_k<seed>.png                 letter-free base scenes
-  <method>_<model>/<scene>_<letter>_k<seed>_L<level>.png
+  <method>_<model>/<scene>_<symbol>_k<seed>_L<level>.png
   <method>_<model>/meta.csv                         one row per image, columns META_COLS
 `file` in meta.csv is relative to the method folder; `base` is relative to DATA (or absolute).
+
+A "symbol" is a capital letter (LETTERS) or a digit (DIGITS). For backward compatibility the meta.csv
+column and most argument names are still called `letter`; they hold digits too. Letters and digits are
+never mixed in one question: the 4 options always come from the same set as the target.
 """
 import csv
 import os
@@ -22,7 +26,10 @@ from scipy.ndimage import gaussian_filter
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(REPO / "demo"))
-from stimuli import LETTERS, letter_mask  # noqa: E402  (reuse the F1 letter renderer)
+from stimuli import LETTERS, letter_mask  # noqa: E402  (reuse the F1 letter renderer; it draws digits too)
+
+DIGITS = list("23456789")       # 0 and 1 left out: they look like O and I, and 1 is too thin
+SYMBOLS = LETTERS + DIGITS      # letters first, so seeds of existing letter images do not change
 
 DATA = Path(os.environ.get("F2_DATA", REPO / "data" / "f2"))
 QC_OUT = HERE / "out"
@@ -36,6 +43,8 @@ SCENES = {
     "snow": "a snowy mountain range with rocky ridges and glaciers, aerial photograph, highly detailed",
 }
 PILOT_LETTERS = ["A", "K", "R"]
+PILOT_DIGITS = ["3", "5", "8"]
+PILOT_SYMBOLS = PILOT_LETTERS + PILOT_DIGITS
 SEEDS = [0, 1]
 N_LEVELS = 7                    # level 0 = no letter, levels 1..6 = increasingly visible
 LETTER_FRAC = 0.7               # letter height as a fraction of the image
@@ -62,6 +71,19 @@ def model_of(name):
     return name.rsplit("_", 1)[1]
 
 
+def symbol_set(symbol):
+    """The set a symbol's options come from: LETTERS for a letter, DIGITS for a digit."""
+    if symbol in LETTERS:
+        return LETTERS
+    if symbol in DIGITS:
+        return DIGITS
+    raise ValueError(f"unknown symbol {symbol!r}")
+
+
+def kind_of(symbol):
+    return "letter" if symbol in LETTERS else "digit"
+
+
 def image_name(scene, letter, seed, level):
     return f"{scene}_{letter}_k{seed}_L{level}.png"
 
@@ -78,7 +100,7 @@ def base_seed(scene, seed):
 def gen_seed(scene, letter, seed):
     """Noise seed for one (scene, letter, seed) group. All 7 levels of a group must use it,
     so that only the difficulty parameter differs between levels."""
-    return 10_000 * list(SCENES).index(scene) + 100 * seed + LETTERS.index(letter)
+    return 10_000 * list(SCENES).index(scene) + 100 * seed + SYMBOLS.index(letter)
 
 
 def mask(letter, size=SIZE, blur=0.0):
@@ -88,9 +110,11 @@ def mask(letter, size=SIZE, blur=0.0):
 
 
 def options_for(key, letter):
-    """4-way choice: target + 3 distractors, fixed per key so every method and model gets the same question."""
+    """4-way choice: target + 3 distractors from the same set (letters or digits), fixed per key so every
+    method and model gets the same question."""
     rng = np.random.default_rng(zlib.crc32(str(key).encode()))
-    opts = [letter] + [str(x) for x in rng.choice([l for l in LETTERS if l != letter], 3, replace=False)]
+    pool = [l for l in symbol_set(letter) if l != letter]
+    opts = [letter] + [str(x) for x in rng.choice(pool, 3, replace=False)]
     rng.shuffle(opts)
     return opts, opts.index(letter)
 
@@ -130,7 +154,7 @@ def read_meta(method_dir):
     return rows
 
 
-def run_grid(name, make, levels, param_name, base_model=None):
+def run_grid(name, make, levels, param_name, base_model=None, symbols=None):
     """Generate the full pilot grid for one method and write its meta.csv.
 
     name        folder name, <method>_<model>
@@ -139,8 +163,11 @@ def run_grid(name, make, levels, param_name, base_model=None):
     param_name  what the values mean, e.g. "amp" or "cn_scale"
     base_model  model key of the shared base scenes, if the method starts from them (base is then a
                 512 x 512 PIL image, else None)
+    symbols     subset of PILOT_SYMBOLS for a quick pilot (the folder then fails check_data until a
+                full run fills it in)
     Existing images are skipped, so an interrupted run can be resumed.
     """
+    symbols = symbols or PILOT_SYMBOLS
     check_name(name)
     if len(levels) != N_LEVELS or any(b <= a for a, b in zip(levels, levels[1:])):
         raise ValueError(f"levels must be {N_LEVELS} increasing values, got {levels}")
@@ -155,7 +182,7 @@ def run_grid(name, make, levels, param_name, base_model=None):
                 if not bp.exists():
                     raise FileNotFoundError(f"{bp} missing: run  python gen_bases.py --model {base_model}")
                 base = load_rgb(bp)
-            for letter in PILOT_LETTERS:
+            for letter in symbols:
                 for level, p in enumerate(levels):
                     f = image_name(scene, letter, seed, level)
                     if not (out / f).exists():

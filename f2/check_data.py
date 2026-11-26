@@ -1,7 +1,7 @@
 """Check that F2 method folders follow the data standard (format only; quality is qc_report.py).
 
 Checks: folder name; meta.csv columns; every image exists and is a 512 x 512 RGB PNG; full pilot grid
-(scenes x letters x seeds x 7 levels) with no duplicates; difficulty values increase with level and
+(scenes x symbols x seeds x 7 levels; symbols = 3 letters + 3 digits) with no duplicates; difficulty values increase with level and
 are the same for every group at a given level; level-0 value is the smallest; base images exist.
 Usage: python check_data.py overlay_sd15 [more names ...]     (exit code 1 if anything fails)
 """
@@ -13,7 +13,7 @@ from itertools import product
 
 from PIL import Image
 
-from common import (DATA, META_COLS, N_LEVELS, PILOT_LETTERS, SCENES, SEEDS, SIZE, check_name,
+from common import (DATA, META_COLS, N_LEVELS, PILOT_SYMBOLS, SCENES, SEEDS, SIZE, check_name,
                     read_meta)
 
 
@@ -53,7 +53,7 @@ def check(name):
     dup = [k for k, v in cells.items() if len(v) > 1]
     if dup:
         problems.append(f"{len(dup)} duplicate cells, e.g. {dup[0]}")
-    want = set(product(SCENES, PILOT_LETTERS, SEEDS, range(N_LEVELS)))
+    want = set(product(SCENES, PILOT_SYMBOLS, SEEDS, range(N_LEVELS)))
     missing, extra = want - set(cells), set(cells) - want
     if missing:
         sc = sorted({m[0] for m in missing})

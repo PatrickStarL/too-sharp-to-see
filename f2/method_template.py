@@ -23,7 +23,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="sd15", choices=list(MODELS))
     model = ap.parse_args().model
-    pipe = load(model, "inpaint")             # one of: txt2img, img2img, inpaint, controlnet
+    pipe = load(model, "inpaint")             # one of models.KINDS: txt2img, img2img, inpaint, controlnet, cn_img2img
 
     def make(scene, letter, seed, level, param, base):
         # (3) return one PIL image. Example for inpainting:

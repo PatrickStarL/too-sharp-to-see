@@ -13,7 +13,8 @@ All metrics compare the image with the letter mask; `ref` is the letter-free ima
               shows up as different texture (typical for inpainting).
   hp_drift    rms(high-pass img - high-pass ref) / rms(high-pass ref): how much of the fine detail
               changed compared with level 0. ~0 means "only the hidden letter changed".
-  tm_correct  1 if template matching on a 32 px view picks the right letter out of 10 (chance 0.1).
+  tm_correct  1 if template matching on a 32 px view picks the right symbol among its set
+              (10 letters, chance 0.10; or 8 digits, chance 0.125).
   tm_margin   |corr with true template| - best |corr| with any other template.
 """
 from functools import lru_cache
@@ -22,7 +23,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 
-from common import LETTERS, SIZE, mask
+from common import SIZE, mask, symbol_set
 
 SIG_LP = SIZE / 64   # 8 px: keeps roughly what survives a 32 px view
 SIG_HP = SIZE / 256  # 2 px: fine texture
@@ -56,7 +57,7 @@ def _tex_log_ratio(x, inside):
 
 def template_match(x, letter):
     v = _small(x)
-    scores = {L: abs(_corr(v, _tmpl(L)["small"])) for L in LETTERS}
+    scores = {L: abs(_corr(v, _tmpl(L)["small"])) for L in symbol_set(letter)}
     best = max(scores, key=scores.get)
     other = max(s for L, s in scores.items() if L != letter)
     return int(best == letter), scores[letter] - other

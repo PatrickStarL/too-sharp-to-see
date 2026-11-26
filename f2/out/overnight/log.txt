@@ -1,0 +1,485 @@
+[11-25 01:39:59] === overnight run, 87 steps, starting at 1; HF_HOME=E:\824_cache\hf
+[11-25 01:39:59] --- step 1/87: Qwen sanity check (clean letters and digits)  (eval_f2.py --sanity)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  6.33it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00, 12.05it/s]
+[PASS] clean letters, native  n=30  acc=1.00  mass median=0.99 min=0.99
+[PASS] clean digits, native  n=24  acc=1.00  mass median=0.99 min=0.98
+[PASS] clean letters, 32px    n=30  acc=1.00  mass median=0.99 min=0.98
+[PASS] clean digits, 32px    n=24  acc=1.00  mass median=0.99 min=0.98
+[11-25 01:40:43]     ok in 0.7 min
+[11-25 01:40:43] --- step 2/87: bases sd15  (gen_bases.py --model sd15)
+0 base images to generate -> C:\Users\asus\Desktop\824project\data\f2\bases\sd15
+[11-25 01:40:59]     ok in 0.3 min
+[11-25 01:40:59] --- step 3/87: bases rv51  (gen_bases.py --model rv51)
+6 base images to generate -> C:\Users\asus\Desktop\824project\data\f2\bases\rv51
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  40%|¨€¨€¨€¨€      | 2/5 [00:01<00:01,  1.75it/s]Loading pipeline components...:  80%|¨€¨€¨€¨€¨€¨€¨€¨€  | 4/5 [00:09<00:02,  2.75s/it]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 5/5 [00:09<00:00,  1.94s/it]
+done in 18s
+[11-25 01:41:47]     ok in 0.8 min
+[11-25 01:41:47] --- step 4/87: eval controlnet-v0_sd15  (eval_f2.py controlnet-v0_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.88it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  7.23it/s]
+controlnet-v0_sd15: 168 passes in 33s, option mass median 0.98 min 0.93 -> C:\Users\asus\Desktop\824project\f2\out\controlnet-v0_sd15\eval_qwen2vl2b.csv
+[11-25 01:42:45]     ok in 1.0 min
+[11-25 01:42:45] --- step 5/87: qc controlnet-v0_sd15  (qc_report.py controlnet-v0_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=controlnet-v0_sd15 n_images=84 hp_drift_median=1.499 edge_corr_top=0.003 tex_gap_top=0.707 lp_signal_top=0.4 monotonic_rho=0.714 tm_acc_level0=0.083 tm_acc_top=1.0 n_mid_levels=3 qwen_native_top3=0.444 qwen_32px_top3=0.528 qwen_gap=0.083 qwen_mass_min=0.934 qwen_raw_level0_native=0.167 qwen_raw_level0_32px=0.083 qwen_letter_native_top3=0.444 qwen_letter_32px_top3=0.528 clip_drop_level0=0.0 clip_drop_top=0.016 pass_one_variable=FAIL pass_monotonic=FAIL pass_hidden_edges=PASS pass_visible_far=PASS pass_smooth=PASS pass_realistic=PASS
+[11-25 01:43:14]     ok in 0.5 min
+[11-25 01:43:14] --- step 7/87: generate overlay_sd15  (method_overlay.py --model sd15)
+  20 new images [1s]
+  40 new images [3s]
+  60 new images [4s]
+  80 new images [5s]
+  100 new images [7s]
+  120 new images [9s]
+overlay_sd15: 252 images (126 new) in C:\Users\asus\Desktop\824project\data\f2\overlay_sd15 [9s]
+[11-25 01:43:24]     ok in 0.2 min
+[11-25 01:43:24] --- step 8/87: check overlay_sd15  (check_data.py overlay_sd15)
+[PASS] overlay_sd15
+[11-25 01:43:25]     ok in 0.0 min
+[11-25 01:43:25] --- step 9/87: eval overlay_sd15  (eval_f2.py overlay_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  4.38it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  8.42it/s]
+overlay_sd15: 504 passes in 99s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\overlay_sd15\eval_qwen2vl2b.csv
+[11-25 01:45:25]     ok in 2.0 min
+[11-25 01:45:25] --- step 10/87: qc overlay_sd15  (qc_report.py overlay_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay_sd15 n_images=252 hp_drift_median=0.025 edge_corr_top=0.003 tex_gap_top=0.303 lp_signal_top=0.522 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.889 n_mid_levels=3 qwen_native_top3=0.278 qwen_32px_top3=0.324 qwen_gap=0.046 qwen_mass_min=0.953 qwen_raw_level0_native=0.306 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.296 qwen_letter_32px_top3=0.407 qwen_digit_native_top3=0.259 qwen_digit_32px_top3=0.241 clip_drop_level0=0.0 clip_drop_top=-0.003 pass_one_variable=PASS pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 01:46:13]     ok in 0.8 min
+[11-25 01:46:14] --- step 12/87: generate overlay_rv51  (method_overlay.py --model rv51)
+  20 new images [2s]
+  40 new images [4s]
+  60 new images [5s]
+  80 new images [7s]
+  100 new images [8s]
+  120 new images [10s]
+  140 new images [11s]
+  160 new images [13s]
+  180 new images [14s]
+  200 new images [16s]
+  220 new images [18s]
+  240 new images [20s]
+overlay_rv51: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay_rv51 [21s]
+[11-25 01:46:35]     ok in 0.4 min
+[11-25 01:46:35] --- step 13/87: check overlay_rv51  (check_data.py overlay_rv51)
+[PASS] overlay_rv51
+[11-25 01:46:36]     ok in 0.0 min
+[11-25 01:46:36] --- step 14/87: eval overlay_rv51  (eval_f2.py overlay_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  4.21it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  7.44it/s]
+overlay_rv51: 504 passes in 96s, option mass median 0.98 min 0.96 -> C:\Users\asus\Desktop\824project\f2\out\overlay_rv51\eval_qwen2vl2b.csv
+[11-25 01:48:34]     ok in 2.0 min
+[11-25 01:48:34] --- step 15/87: qc overlay_rv51  (qc_report.py overlay_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay_rv51 n_images=252 hp_drift_median=0.03 edge_corr_top=0.002 tex_gap_top=0.355 lp_signal_top=0.49 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.833 n_mid_levels=3 qwen_native_top3=0.25 qwen_32px_top3=0.343 qwen_gap=0.093 qwen_mass_min=0.956 qwen_raw_level0_native=0.306 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.352 qwen_letter_32px_top3=0.333 qwen_digit_native_top3=0.148 qwen_digit_32px_top3=0.352 clip_drop_level0=-0.0 clip_drop_top=0.007 pass_one_variable=PASS pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 01:49:19]     ok in 0.7 min
+[11-25 01:49:20] --- step 17/87: generate overlay-i2i0.3_sd15  (method_overlay.py --model sd15 --i2i 0.3)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|¨€¨€¨€¨€¨€     | 3/6 [00:00<00:00, 10.24it/s]Loading pipeline components...:  83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 5/6 [00:00<00:00, 12.81it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 12.88it/s]
+  20 new images [22s]
+  40 new images [43s]
+  60 new images [65s]
+  80 new images [87s]
+  100 new images [109s]
+  120 new images [132s]
+overlay-i2i0.3_sd15: 252 images (126 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-i2i0.3_sd15 [139s]
+[11-25 01:51:56]     ok in 2.6 min
+[11-25 01:51:56] --- step 18/87: check overlay-i2i0.3_sd15  (check_data.py overlay-i2i0.3_sd15)
+[PASS] overlay-i2i0.3_sd15
+[11-25 01:51:57]     ok in 0.0 min
+[11-25 01:51:57] --- step 19/87: eval overlay-i2i0.3_sd15  (eval_f2.py overlay-i2i0.3_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  4.02it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  7.28it/s]
+overlay-i2i0.3_sd15: 504 passes in 99s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\overlay-i2i0.3_sd15\eval_qwen2vl2b.csv
+[11-25 01:53:59]     ok in 2.0 min
+[11-25 01:53:59] --- step 20/87: qc overlay-i2i0.3_sd15  (qc_report.py overlay-i2i0.3_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-i2i0.3_sd15 n_images=252 hp_drift_median=0.184 edge_corr_top=0.002 tex_gap_top=0.343 lp_signal_top=0.514 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.861 n_mid_levels=3 qwen_native_top3=0.25 qwen_32px_top3=0.306 qwen_gap=0.056 qwen_mass_min=0.954 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.315 qwen_letter_32px_top3=0.315 qwen_digit_native_top3=0.185 qwen_digit_32px_top3=0.296 clip_drop_level0=-0.004 clip_drop_top=-0.005 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 01:54:45]     ok in 0.8 min
+[11-25 01:54:46] --- step 22/87: generate overlay-i2i0.2_sd15  (method_overlay.py --model sd15 --i2i 0.2)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|¨€¨€¨€¨€¨€     | 3/6 [00:00<00:00, 24.06it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 12.13it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.10it/s]
+  20 new images [18s]
+  40 new images [35s]
+  60 new images [53s]
+  80 new images [70s]
+  100 new images [88s]
+  120 new images [106s]
+  140 new images [124s]
+  160 new images [142s]
+  180 new images [160s]
+  200 new images [179s]
+  220 new images [198s]
+  240 new images [216s]
+overlay-i2i0.2_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-i2i0.2_sd15 [228s]
+[11-25 01:58:51]     ok in 4.1 min
+[11-25 01:58:51] --- step 23/87: check overlay-i2i0.2_sd15  (check_data.py overlay-i2i0.2_sd15)
+[PASS] overlay-i2i0.2_sd15
+[11-25 01:58:53]     ok in 0.0 min
+[11-25 01:58:53] --- step 24/87: eval overlay-i2i0.2_sd15  (eval_f2.py overlay-i2i0.2_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.74it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.88it/s]
+overlay-i2i0.2_sd15: 504 passes in 100s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\overlay-i2i0.2_sd15\eval_qwen2vl2b.csv
+[11-25 02:00:56]     ok in 2.1 min
+[11-25 02:00:56] --- step 25/87: qc overlay-i2i0.2_sd15  (qc_report.py overlay-i2i0.2_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-i2i0.2_sd15 n_images=252 hp_drift_median=0.17 edge_corr_top=0.002 tex_gap_top=0.354 lp_signal_top=0.518 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.889 n_mid_levels=3 qwen_native_top3=0.25 qwen_32px_top3=0.315 qwen_gap=0.065 qwen_mass_min=0.955 qwen_raw_level0_native=0.278 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.296 qwen_letter_32px_top3=0.37 qwen_digit_native_top3=0.204 qwen_digit_32px_top3=0.259 clip_drop_level0=-0.005 clip_drop_top=-0.005 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 02:01:44]     ok in 0.8 min
+[11-25 02:01:45] --- step 27/87: generate overlay-i2i0.4_sd15  (method_overlay.py --model sd15 --i2i 0.4)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  67%|¨€¨€¨€¨€¨€¨€¨ƒ   | 4/6 [00:00<00:00, 13.45it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.36it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.38it/s]
+  20 new images [28s]
+  40 new images [56s]
+  60 new images [85s]
+  80 new images [114s]
+  100 new images [143s]
+  120 new images [172s]
+  140 new images [201s]
+  160 new images [231s]
+  180 new images [261s]
+  200 new images [292s]
+  220 new images [322s]
+  240 new images [353s]
+overlay-i2i0.4_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-i2i0.4_sd15 [371s]
+[11-25 02:08:13]     ok in 6.5 min
+[11-25 02:08:13] --- step 28/87: check overlay-i2i0.4_sd15  (check_data.py overlay-i2i0.4_sd15)
+[PASS] overlay-i2i0.4_sd15
+[11-25 02:08:15]     ok in 0.0 min
+[11-25 02:08:15] --- step 29/87: eval overlay-i2i0.4_sd15  (eval_f2.py overlay-i2i0.4_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.64it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.87it/s]
+overlay-i2i0.4_sd15: 504 passes in 101s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\overlay-i2i0.4_sd15\eval_qwen2vl2b.csv
+[11-25 02:10:20]     ok in 2.1 min
+[11-25 02:10:20] --- step 30/87: qc overlay-i2i0.4_sd15  (qc_report.py overlay-i2i0.4_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-i2i0.4_sd15 n_images=252 hp_drift_median=0.235 edge_corr_top=0.003 tex_gap_top=0.278 lp_signal_top=0.493 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.806 n_mid_levels=3 qwen_native_top3=0.259 qwen_32px_top3=0.278 qwen_gap=0.019 qwen_mass_min=0.954 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.25 qwen_letter_native_top3=0.315 qwen_letter_32px_top3=0.315 qwen_digit_native_top3=0.204 qwen_digit_32px_top3=0.241 clip_drop_level0=-0.002 clip_drop_top=-0.004 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 02:11:08]     ok in 0.8 min
+[11-25 02:11:09] --- step 32/87: generate overlay-coarse0.5-mid0.5-i2i0.4_sd15  (method_overlay.py --model sd15 --keep-coarse 0.5 --center 0.5 --i2i 0.4)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|¨€¨€¨€¨€¨€     | 3/6 [00:00<00:00, 21.70it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 12.84it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.68it/s]
+  20 new images [29s]
+  40 new images [59s]
+  60 new images [88s]
+  80 new images [119s]
+  100 new images [149s]
+  120 new images [179s]
+  140 new images [210s]
+  160 new images [241s]
+  180 new images [273s]
+  200 new images [304s]
+  220 new images [336s]
+  240 new images [367s]
+overlay-coarse0.5-mid0.5-i2i0.4_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-coarse0.5-mid0.5-i2i0.4_sd15 [386s]
+[11-25 02:17:53]     ok in 6.7 min
+[11-25 02:17:53] --- step 33/87: check overlay-coarse0.5-mid0.5-i2i0.4_sd15  (check_data.py overlay-coarse0.5-mid0.5-i2i0.4_sd15)
+[PASS] overlay-coarse0.5-mid0.5-i2i0.4_sd15
+[11-25 02:17:55]     ok in 0.0 min
+[11-25 02:17:55] --- step 34/87: eval overlay-coarse0.5-mid0.5-i2i0.4_sd15  (eval_f2.py overlay-coarse0.5-mid0.5-i2i0.4_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.67it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.88it/s]
+overlay-coarse0.5-mid0.5-i2i0.4_sd15: 504 passes in 101s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\overlay-coarse0.5-mid0.5-i2i0.4_sd15\eval_qwen2vl2b.csv
+[11-25 02:19:59]     ok in 2.1 min
+[11-25 02:19:59] --- step 35/87: qc overlay-coarse0.5-mid0.5-i2i0.4_sd15  (qc_report.py overlay-coarse0.5-mid0.5-i2i0.4_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-coarse0.5-mid0.5-i2i0.4_sd15 n_images=252 hp_drift_median=0.244 edge_corr_top=0.003 tex_gap_top=0.129 lp_signal_top=0.72 monotonic_rho=1.0 tm_acc_level0=0.056 tm_acc_top=0.972 n_mid_levels=2 qwen_native_top3=0.222 qwen_32px_top3=0.361 qwen_gap=0.139 qwen_mass_min=0.953 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.278 qwen_letter_32px_top3=0.37 qwen_digit_native_top3=0.167 qwen_digit_32px_top3=0.352 clip_drop_level0=-0.016 clip_drop_top=-0.008 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=PASS pass_smooth=FAIL pass_realistic=PASS
+[11-25 02:20:47]     ok in 0.8 min
+[11-25 02:20:48] --- step 37/87: generate overlay-coarse0.5-mid0.5-i2i0.5_sd15  (method_overlay.py --model sd15 --keep-coarse 0.5 --center 0.5 --i2i 0.5)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|¨€¨€¨€¨€¨€     | 3/6 [00:00<00:00, 16.25it/s]Loading pipeline components...:  83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 5/6 [00:00<00:00, 12.45it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.45it/s]
+  20 new images [34s]
+  40 new images [67s]
+  60 new images [101s]
+  80 new images [136s]
+  100 new images [171s]
+  120 new images [206s]
+  140 new images [242s]
+  160 new images [278s]
+  180 new images [314s]
+  200 new images [350s]
+  220 new images [386s]
+  240 new images [423s]
+overlay-coarse0.5-mid0.5-i2i0.5_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-coarse0.5-mid0.5-i2i0.5_sd15 [445s]
+[11-25 02:28:31]     ok in 7.7 min
+[11-25 02:28:31] --- step 38/87: check overlay-coarse0.5-mid0.5-i2i0.5_sd15  (check_data.py overlay-coarse0.5-mid0.5-i2i0.5_sd15)
+[PASS] overlay-coarse0.5-mid0.5-i2i0.5_sd15
+[11-25 02:28:32]     ok in 0.0 min
+[11-25 02:28:32] --- step 39/87: eval overlay-coarse0.5-mid0.5-i2i0.5_sd15  (eval_f2.py overlay-coarse0.5-mid0.5-i2i0.5_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.77it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.91it/s]
+overlay-coarse0.5-mid0.5-i2i0.5_sd15: 504 passes in 101s, option mass median 0.98 min 0.94 -> C:\Users\asus\Desktop\824project\f2\out\overlay-coarse0.5-mid0.5-i2i0.5_sd15\eval_qwen2vl2b.csv
+[11-25 02:30:38]     ok in 2.1 min
+[11-25 02:30:38] --- step 40/87: qc overlay-coarse0.5-mid0.5-i2i0.5_sd15  (qc_report.py overlay-coarse0.5-mid0.5-i2i0.5_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-coarse0.5-mid0.5-i2i0.5_sd15 n_images=252 hp_drift_median=0.36 edge_corr_top=0.003 tex_gap_top=0.097 lp_signal_top=0.656 monotonic_rho=1.0 tm_acc_level0=0.0 tm_acc_top=0.972 n_mid_levels=3 qwen_native_top3=0.241 qwen_32px_top3=0.306 qwen_gap=0.065 qwen_mass_min=0.942 qwen_raw_level0_native=0.278 qwen_raw_level0_32px=0.25 qwen_letter_native_top3=0.296 qwen_letter_32px_top3=0.333 qwen_digit_native_top3=0.185 qwen_digit_32px_top3=0.278 clip_drop_level0=-0.013 clip_drop_top=-0.011 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=PASS pass_smooth=PASS pass_realistic=PASS
+[11-25 02:31:26]     ok in 0.8 min
+[11-25 02:31:28] --- step 42/87: generate cnredraw-s0.5_sd15  (method_cn_redraw.py --model sd15 --strength 0.5)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  33%|¨€¨€¨€¨†      | 2/6 [00:00<00:00, 13.23it/s]Loading pipeline components...:  83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 5/6 [00:00<00:00, 11.62it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.95it/s]
+  20 new images [42s]
+  40 new images [85s]
+  60 new images [128s]
+  80 new images [173s]
+  100 new images [217s]
+  120 new images [262s]
+  140 new images [307s]
+  160 new images [353s]
+  180 new images [399s]
+  200 new images [445s]
+  220 new images [490s]
+  240 new images [536s]
+cnredraw-s0.5_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\cnredraw-s0.5_sd15 [564s]
+[11-25 02:41:14]     ok in 9.8 min
+[11-25 02:41:14] --- step 43/87: check cnredraw-s0.5_sd15  (check_data.py cnredraw-s0.5_sd15)
+[PASS] cnredraw-s0.5_sd15
+[11-25 02:41:15]     ok in 0.0 min
+[11-25 02:41:15] --- step 44/87: eval cnredraw-s0.5_sd15  (eval_f2.py cnredraw-s0.5_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.78it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  7.07it/s]
+cnredraw-s0.5_sd15: 504 passes in 101s, option mass median 0.98 min 0.96 -> C:\Users\asus\Desktop\824project\f2\out\cnredraw-s0.5_sd15\eval_qwen2vl2b.csv
+[11-25 02:43:22]     ok in 2.1 min
+[11-25 02:43:22] --- step 45/87: qc cnredraw-s0.5_sd15  (qc_report.py cnredraw-s0.5_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=cnredraw-s0.5_sd15 n_images=252 hp_drift_median=0.553 edge_corr_top=0.003 tex_gap_top=-0.007 lp_signal_top=0.13 monotonic_rho=1.0 tm_acc_level0=0.056 tm_acc_top=0.25 n_mid_levels=1 qwen_native_top3=0.241 qwen_32px_top3=0.269 qwen_gap=0.028 qwen_mass_min=0.956 qwen_raw_level0_native=0.278 qwen_raw_level0_32px=0.278 qwen_letter_native_top3=0.296 qwen_letter_32px_top3=0.278 qwen_digit_native_top3=0.185 qwen_digit_32px_top3=0.259 clip_drop_level0=-0.0 clip_drop_top=-0.011 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=FAIL pass_realistic=PASS
+[11-25 02:44:10]     ok in 0.8 min
+[11-25 02:44:12] --- step 47/87: generate cnredraw-s0.7_sd15  (method_cn_redraw.py --model sd15 --strength 0.7)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  33%|¨€¨€¨€¨†      | 2/6 [00:00<00:00, 12.86it/s]Loading pipeline components...:  67%|¨€¨€¨€¨€¨€¨€¨ƒ   | 4/6 [00:00<00:00, 10.62it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 14.04it/s]
+  20 new images [57s]
+  40 new images [115s]
+  60 new images [175s]
+  80 new images [236s]
+  100 new images [297s]
+  120 new images [359s]
+  140 new images [420s]
+  160 new images [482s]
+  180 new images [544s]
+  200 new images [606s]
+  220 new images [669s]
+  240 new images [731s]
+cnredraw-s0.7_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\cnredraw-s0.7_sd15 [769s]
+[11-25 02:57:22]     ok in 13.2 min
+[11-25 02:57:22] --- step 48/87: check cnredraw-s0.7_sd15  (check_data.py cnredraw-s0.7_sd15)
+[PASS] cnredraw-s0.7_sd15
+[11-25 02:57:23]     ok in 0.0 min
+[11-25 02:57:23] --- step 49/87: eval cnredraw-s0.7_sd15  (eval_f2.py cnredraw-s0.7_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.73it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.98it/s]
+cnredraw-s0.7_sd15: 504 passes in 101s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\cnredraw-s0.7_sd15\eval_qwen2vl2b.csv
+[11-25 02:59:29]     ok in 2.1 min
+[11-25 02:59:29] --- step 50/87: qc cnredraw-s0.7_sd15  (qc_report.py cnredraw-s0.7_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=cnredraw-s0.7_sd15 n_images=252 hp_drift_median=1.041 edge_corr_top=0.004 tex_gap_top=0.341 lp_signal_top=0.362 monotonic_rho=0.999 tm_acc_level0=0.028 tm_acc_top=0.833 n_mid_levels=3 qwen_native_top3=0.25 qwen_32px_top3=0.259 qwen_gap=0.009 qwen_mass_min=0.952 qwen_raw_level0_native=0.278 qwen_raw_level0_32px=0.278 qwen_letter_native_top3=0.352 qwen_letter_32px_top3=0.278 qwen_digit_native_top3=0.148 qwen_digit_32px_top3=0.241 clip_drop_level0=0.004 clip_drop_top=-0.005 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 03:00:17]     ok in 0.8 min
+[11-25 03:00:19] --- step 52/87: generate cnredraw-s0.7-e0.6_sd15  (method_cn_redraw.py --model sd15 --strength 0.7 --end 0.6)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|¨€¨€¨€¨€¨€     | 3/6 [00:00<00:00, 20.54it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.19it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 13.94it/s]
+  20 new images [57s]
+  40 new images [115s]
+  60 new images [175s]
+  80 new images [236s]
+  100 new images [297s]
+  120 new images [358s]
+  140 new images [420s]
+  160 new images [482s]
+  180 new images [544s]
+  200 new images [606s]
+  220 new images [668s]
+  240 new images [731s]
+cnredraw-s0.7-e0.6_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\cnredraw-s0.7-e0.6_sd15 [768s]
+[11-25 03:13:29]     ok in 13.2 min
+[11-25 03:13:29] --- step 53/87: check cnredraw-s0.7-e0.6_sd15  (check_data.py cnredraw-s0.7-e0.6_sd15)
+[PASS] cnredraw-s0.7-e0.6_sd15
+[11-25 03:13:30]     ok in 0.0 min
+[11-25 03:13:30] --- step 54/87: eval cnredraw-s0.7-e0.6_sd15  (eval_f2.py cnredraw-s0.7-e0.6_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.63it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.79it/s]
+cnredraw-s0.7-e0.6_sd15: 504 passes in 101s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\cnredraw-s0.7-e0.6_sd15\eval_qwen2vl2b.csv
+[11-25 03:15:37]     ok in 2.1 min
+[11-25 03:15:37] --- step 55/87: qc cnredraw-s0.7-e0.6_sd15  (qc_report.py cnredraw-s0.7-e0.6_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=cnredraw-s0.7-e0.6_sd15 n_images=252 hp_drift_median=1.035 edge_corr_top=0.004 tex_gap_top=0.33 lp_signal_top=0.353 monotonic_rho=1.0 tm_acc_level0=0.028 tm_acc_top=0.833 n_mid_levels=3 qwen_native_top3=0.25 qwen_32px_top3=0.269 qwen_gap=0.019 qwen_mass_min=0.954 qwen_raw_level0_native=0.278 qwen_raw_level0_32px=0.278 qwen_letter_native_top3=0.352 qwen_letter_32px_top3=0.296 qwen_digit_native_top3=0.148 qwen_digit_32px_top3=0.241 clip_drop_level0=0.004 clip_drop_top=-0.003 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 03:16:25]     ok in 0.8 min
+[11-25 03:16:27] --- step 57/87: generate overlay-i2i0.3_rv51  (method_overlay.py --model rv51 --i2i 0.3)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  40%|¨€¨€¨€¨€      | 2/5 [00:07<00:10,  3.63s/it]Loading pipeline components...:  80%|¨€¨€¨€¨€¨€¨€¨€¨€  | 4/5 [00:08<00:01,  1.83s/it]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 5/5 [00:08<00:00,  1.69s/it]
+  20 new images [23s]
+  40 new images [45s]
+  60 new images [67s]
+  80 new images [90s]
+  100 new images [113s]
+  120 new images [136s]
+  140 new images [159s]
+  160 new images [182s]
+  180 new images [205s]
+  200 new images [229s]
+  220 new images [253s]
+  240 new images [277s]
+overlay-i2i0.3_rv51: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-i2i0.3_rv51 [291s]
+[11-25 03:21:43]     ok in 5.3 min
+[11-25 03:21:43] --- step 58/87: check overlay-i2i0.3_rv51  (check_data.py overlay-i2i0.3_rv51)
+[PASS] overlay-i2i0.3_rv51
+[11-25 03:21:44]     ok in 0.0 min
+[11-25 03:21:44] --- step 59/87: eval overlay-i2i0.3_rv51  (eval_f2.py overlay-i2i0.3_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.74it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.87it/s]
+overlay-i2i0.3_rv51: 504 passes in 101s, option mass median 0.98 min 0.96 -> C:\Users\asus\Desktop\824project\f2\out\overlay-i2i0.3_rv51\eval_qwen2vl2b.csv
+[11-25 03:23:49]     ok in 2.1 min
+[11-25 03:23:49] --- step 60/87: qc overlay-i2i0.3_rv51  (qc_report.py overlay-i2i0.3_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-i2i0.3_rv51 n_images=252 hp_drift_median=0.186 edge_corr_top=0.002 tex_gap_top=0.31 lp_signal_top=0.478 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.806 n_mid_levels=3 qwen_native_top3=0.287 qwen_32px_top3=0.25 qwen_gap=-0.037 qwen_mass_min=0.956 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.352 qwen_letter_32px_top3=0.315 qwen_digit_native_top3=0.222 qwen_digit_32px_top3=0.185 clip_drop_level0=0.001 clip_drop_top=0.003 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 03:24:37]     ok in 0.8 min
+[11-25 03:24:40] --- step 62/87: generate overlay-coarse0.5-mid0.5-i2i0.5_rv51  (method_overlay.py --model rv51 --keep-coarse 0.5 --center 0.5 --i2i 0.5)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  40%|¨€¨€¨€¨€      | 2/5 [00:07<00:11,  3.90s/it]Loading pipeline components...:  60%|¨€¨€¨€¨€¨€¨€    | 3/5 [00:08<00:05,  2.76s/it]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 5/5 [00:09<00:00,  1.29s/it]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 5/5 [00:09<00:00,  1.82s/it]
+  20 new images [35s]
+  40 new images [69s]
+  60 new images [104s]
+  80 new images [139s]
+  100 new images [174s]
+  120 new images [209s]
+  140 new images [245s]
+  160 new images [281s]
+  180 new images [317s]
+  200 new images [353s]
+  220 new images [390s]
+  240 new images [426s]
+overlay-coarse0.5-mid0.5-i2i0.5_rv51: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-coarse0.5-mid0.5-i2i0.5_rv51 [448s]
+[11-25 03:32:34]     ok in 7.9 min
+[11-25 03:32:34] --- step 63/87: check overlay-coarse0.5-mid0.5-i2i0.5_rv51  (check_data.py overlay-coarse0.5-mid0.5-i2i0.5_rv51)
+[PASS] overlay-coarse0.5-mid0.5-i2i0.5_rv51
+[11-25 03:32:35]     ok in 0.0 min
+[11-25 03:32:35] --- step 64/87: eval overlay-coarse0.5-mid0.5-i2i0.5_rv51  (eval_f2.py overlay-coarse0.5-mid0.5-i2i0.5_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.67it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.88it/s]
+overlay-coarse0.5-mid0.5-i2i0.5_rv51: 504 passes in 102s, option mass median 0.98 min 0.96 -> C:\Users\asus\Desktop\824project\f2\out\overlay-coarse0.5-mid0.5-i2i0.5_rv51\eval_qwen2vl2b.csv
+[11-25 03:34:42]     ok in 2.1 min
+[11-25 03:34:42] --- step 65/87: qc overlay-coarse0.5-mid0.5-i2i0.5_rv51  (qc_report.py overlay-coarse0.5-mid0.5-i2i0.5_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-coarse0.5-mid0.5-i2i0.5_rv51 n_images=252 hp_drift_median=0.506 edge_corr_top=0.003 tex_gap_top=0.023 lp_signal_top=0.568 monotonic_rho=1.0 tm_acc_level0=0.111 tm_acc_top=0.833 n_mid_levels=2 qwen_native_top3=0.269 qwen_32px_top3=0.222 qwen_gap=-0.046 qwen_mass_min=0.955 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.306 qwen_letter_native_top3=0.315 qwen_letter_32px_top3=0.259 qwen_digit_native_top3=0.222 qwen_digit_32px_top3=0.185 clip_drop_level0=-0.002 clip_drop_top=0.004 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=FAIL pass_realistic=PASS
+[11-25 03:35:30]     ok in 0.8 min
+[11-25 03:35:33] --- step 67/87: generate cnredraw-s0.7_rv51  (method_cn_redraw.py --model rv51 --strength 0.7)
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  80%|¨€¨€¨€¨€¨€¨€¨€¨€  | 4/5 [00:01<00:00,  3.47it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 5/5 [00:09<00:00,  2.30s/it]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 5/5 [00:09<00:00,  1.82s/it]
+  20 new images [58s]
+  40 new images [116s]
+  60 new images [176s]
+  80 new images [237s]
+  100 new images [299s]
+  120 new images [361s]
+  140 new images [423s]
+  160 new images [484s]
+  180 new images [547s]
+  200 new images [609s]
+  220 new images [671s]
+  240 new images [733s]
+cnredraw-s0.7_rv51: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\cnredraw-s0.7_rv51 [771s]
+[11-25 03:48:54]     ok in 13.4 min
+[11-25 03:48:54] --- step 68/87: check cnredraw-s0.7_rv51  (check_data.py cnredraw-s0.7_rv51)
+[PASS] cnredraw-s0.7_rv51
+[11-25 03:48:55]     ok in 0.0 min
+[11-25 03:48:55] --- step 69/87: eval cnredraw-s0.7_rv51  (eval_f2.py cnredraw-s0.7_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.67it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.79it/s]
+cnredraw-s0.7_rv51: 504 passes in 101s, option mass median 0.98 min 0.96 -> C:\Users\asus\Desktop\824project\f2\out\cnredraw-s0.7_rv51\eval_qwen2vl2b.csv
+[11-25 03:51:03]     ok in 2.1 min
+[11-25 03:51:03] --- step 70/87: qc cnredraw-s0.7_rv51  (qc_report.py cnredraw-s0.7_rv51)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=cnredraw-s0.7_rv51 n_images=252 hp_drift_median=1.305 edge_corr_top=0.003 tex_gap_top=0.353 lp_signal_top=0.332 monotonic_rho=0.992 tm_acc_level0=0.139 tm_acc_top=0.944 n_mid_levels=3 qwen_native_top3=0.25 qwen_32px_top3=0.241 qwen_gap=-0.009 qwen_mass_min=0.956 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.25 qwen_letter_native_top3=0.37 qwen_letter_32px_top3=0.278 qwen_digit_native_top3=0.13 qwen_digit_32px_top3=0.204 clip_drop_level0=0.006 clip_drop_top=0.001 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=PASS pass_smooth=PASS pass_realistic=PASS
+[11-25 03:51:50]     ok in 0.8 min
+[11-25 03:51:54] --- step 72/87: generate inpaint-s0.5_sd15  (method_inpaint.py --model sd15 --strength 0.5)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  50%|¨€¨€¨€¨€¨€     | 3/6 [00:00<00:00, 10.50it/s]Loading pipeline components...:  83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 5/6 [00:00<00:00, 12.79it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 14.03it/s]
+  20 new images [34s]
+  40 new images [69s]
+  60 new images [104s]
+  80 new images [139s]
+  100 new images [175s]
+  120 new images [212s]
+  140 new images [248s]
+  160 new images [285s]
+  180 new images [322s]
+  200 new images [360s]
+  220 new images [397s]
+  240 new images [435s]
+inpaint-s0.5_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\inpaint-s0.5_sd15 [457s]
+[11-25 03:59:48]     ok in 7.9 min
+[11-25 03:59:48] --- step 73/87: check inpaint-s0.5_sd15  (check_data.py inpaint-s0.5_sd15)
+[PASS] inpaint-s0.5_sd15
+[11-25 03:59:50]     ok in 0.0 min
+[11-25 03:59:50] --- step 74/87: eval inpaint-s0.5_sd15  (eval_f2.py inpaint-s0.5_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.67it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.88it/s]
+inpaint-s0.5_sd15: 504 passes in 101s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\inpaint-s0.5_sd15\eval_qwen2vl2b.csv
+[11-25 04:01:55]     ok in 2.1 min
+[11-25 04:01:55] --- step 75/87: qc inpaint-s0.5_sd15  (qc_report.py inpaint-s0.5_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=inpaint-s0.5_sd15 n_images=252 hp_drift_median=0.139 edge_corr_top=0.003 tex_gap_top=0.241 lp_signal_top=0.291 monotonic_rho=1.0 tm_acc_level0=0.083 tm_acc_top=0.75 n_mid_levels=3 qwen_native_top3=0.213 qwen_32px_top3=0.315 qwen_gap=0.102 qwen_mass_min=0.955 qwen_raw_level0_native=0.333 qwen_raw_level0_32px=0.278 qwen_letter_native_top3=0.296 qwen_letter_32px_top3=0.352 qwen_digit_native_top3=0.13 qwen_digit_32px_top3=0.278 clip_drop_level0=0.0 clip_drop_top=-0.004 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=PASS pass_realistic=PASS
+[11-25 04:02:42]     ok in 0.8 min
+[11-25 04:02:45] --- step 77/87: generate inpaint-s0.75_sd15  (method_inpaint.py --model sd15 --strength 0.75)
+Loading pipeline components...:   0%|          | 0/6 [00:00<?, ?it/s]Loading pipeline components...:  17%|¨€¨ƒ        | 1/6 [00:00<00:00,  5.16it/s]Loading pipeline components...:  67%|¨€¨€¨€¨€¨€¨€¨ƒ   | 4/6 [00:00<00:00, 12.36it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:00<00:00, 14.14it/s]
+  20 new images [47s]
+  40 new images [95s]
+  60 new images [143s]
+  80 new images [193s]
+  100 new images [244s]
+  120 new images [294s]
+  140 new images [345s]
+  160 new images [396s]
+  180 new images [447s]
+  200 new images [498s]
+  220 new images [550s]
+  240 new images [601s]
+inpaint-s0.75_sd15: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\inpaint-s0.75_sd15 [632s]
+[11-25 04:13:35]     ok in 10.8 min
+[11-25 04:13:35] --- step 78/87: check inpaint-s0.75_sd15  (check_data.py inpaint-s0.75_sd15)
+[PASS] inpaint-s0.75_sd15
+[11-25 04:13:36]     ok in 0.0 min
+[11-25 04:13:36] --- step 79/87: eval inpaint-s0.75_sd15  (eval_f2.py inpaint-s0.75_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.62it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.86it/s]
+inpaint-s0.75_sd15: 504 passes in 101s, option mass median 0.98 min 0.95 -> C:\Users\asus\Desktop\824project\f2\out\inpaint-s0.75_sd15\eval_qwen2vl2b.csv
+[11-25 04:15:42]     ok in 2.1 min
+[11-25 04:15:42] --- step 80/87: qc inpaint-s0.75_sd15  (qc_report.py inpaint-s0.75_sd15)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=inpaint-s0.75_sd15 n_images=252 hp_drift_median=0.166 edge_corr_top=0.002 tex_gap_top=0.159 lp_signal_top=0.226 monotonic_rho=1.0 tm_acc_level0=0.056 tm_acc_top=0.556 n_mid_levels=2 qwen_native_top3=0.315 qwen_32px_top3=0.241 qwen_gap=-0.074 qwen_mass_min=0.953 qwen_raw_level0_native=0.361 qwen_raw_level0_32px=0.278 qwen_letter_native_top3=0.37 qwen_letter_32px_top3=0.278 qwen_digit_native_top3=0.259 qwen_digit_32px_top3=0.204 clip_drop_level0=0.0 clip_drop_top=-0.002 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=FAIL pass_smooth=FAIL pass_realistic=PASS
+[11-25 04:16:29]     ok in 0.8 min
+[11-25 04:16:33] --- step 82/87: bases sdxl  (gen_bases.py --model sdxl)
+6 base images to generate -> C:\Users\asus\Desktop\824project\data\f2\bases\sdxl
+Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Fetching 18 files:  11%|¨€         | 2/18 [00:00<00:04,  3.74it/s]Fetching 18 files:  22%|¨€¨€¨‡       | 4/18 [03:13<13:18, 57.01s/it]Fetching 18 files:  33%|¨€¨€¨€¨†      | 6/18 [03:31<06:59, 35.00s/it]Fetching 18 files:  89%|¨€¨€¨€¨€¨€¨€¨€¨€¨ | 16/18 [05:30<00:34, 17.31s/it]Fetching 18 files: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 18/18 [05:30<00:00, 18.36s/it]
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]Loading pipeline components...:  14%|¨€¨…        | 1/7 [00:00<00:02,  2.83it/s]Loading pipeline components...:  57%|¨€¨€¨€¨€¨€¨ƒ    | 4/7 [00:00<00:00,  6.37it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 7/7 [00:00<00:00, 10.32it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 7/7 [00:00<00:00,  8.51it/s]
+done in 172s
+[11-25 04:25:36]     ok in 9.1 min
+[11-25 04:25:36] --- step 83/87: generate overlay-i2i0.3_sdxl  (method_overlay.py --model sdxl --i2i 0.3)
+Loading pipeline components...:   0%|          | 0/7 [00:00<?, ?it/s]Loading pipeline components...:  43%|¨€¨€¨€¨€¨†     | 3/7 [00:00<00:00,  9.49it/s]Loading pipeline components...:  71%|¨€¨€¨€¨€¨€¨€¨€¨‡  | 5/7 [00:00<00:00,  5.72it/s]Loading pipeline components...: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 7/7 [00:00<00:00,  7.86it/s]
+  20 new images [252s]
+  40 new images [485s]
+  60 new images [721s]
+  80 new images [970s]
+  100 new images [1209s]
+  120 new images [1442s]
+  140 new images [1676s]
+  160 new images [1910s]
+  180 new images [2143s]
+  200 new images [2378s]
+  220 new images [2612s]
+  240 new images [2846s]
+overlay-i2i0.3_sdxl: 252 images (252 new) in C:\Users\asus\Desktop\824project\data\f2\overlay-i2i0.3_sdxl [2986s]
+[11-25 05:15:47]     ok in 50.2 min
+[11-25 05:15:47] --- step 84/87: check overlay-i2i0.3_sdxl  (check_data.py overlay-i2i0.3_sdxl)
+[PASS] overlay-i2i0.3_sdxl
+[11-25 05:15:49]     ok in 0.0 min
+[11-25 05:15:49] --- step 85/87: eval overlay-i2i0.3_sdxl  (eval_f2.py overlay-i2i0.3_sdxl)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|¨€¨€¨€¨€¨€     | 1/2 [00:00<00:00,  3.60it/s]Loading checkpoint shards: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 2/2 [00:00<00:00,  6.64it/s]
+overlay-i2i0.3_sdxl: 504 passes in 99s, option mass median 0.98 min 0.96 -> C:\Users\asus\Desktop\824project\f2\out\overlay-i2i0.3_sdxl\eval_qwen2vl2b.csv
+[11-25 05:17:54]     ok in 2.1 min
+[11-25 05:17:54] --- step 86/87: qc overlay-i2i0.3_sdxl  (qc_report.py overlay-i2i0.3_sdxl)
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+method=overlay-i2i0.3_sdxl n_images=252 hp_drift_median=0.157 edge_corr_top=0.003 tex_gap_top=0.222 lp_signal_top=0.547 monotonic_rho=1.0 tm_acc_level0=0.056 tm_acc_top=0.944 n_mid_levels=2 qwen_native_top3=0.287 qwen_32px_top3=0.417 qwen_gap=0.13 qwen_mass_min=0.957 qwen_raw_level0_native=0.306 qwen_raw_level0_32px=0.278 qwen_letter_native_top3=0.389 qwen_letter_32px_top3=0.407 qwen_digit_native_top3=0.185 qwen_digit_32px_top3=0.426 clip_drop_level0=-0.003 clip_drop_top=-0.001 pass_one_variable=FAIL pass_monotonic=PASS pass_hidden_edges=PASS pass_visible_far=PASS pass_smooth=FAIL pass_realistic=PASS
+[11-25 05:18:40]     ok in 0.8 min
+[11-25 05:18:48] === done
