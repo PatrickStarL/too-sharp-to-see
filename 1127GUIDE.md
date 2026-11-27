@@ -26,7 +26,7 @@
    * 整张图都被重绘，不只是字母区域（这一点用 `formal_mix` 对照来检查）。
    * 只测了 Qwen2-VL-2B 一个 VLM。
 
-   **这次的样本就是为了解决前两个问题：** 换成 40 张真实照片作底图，在多个模型和多种写法上各跑一些。
+   **这次的样本就是为了解决前两个问题：** 换成两套真实照片作底图——40 张 COCO（复杂场景）和 100 张 Unsplash 风景（简单场景），在多个模型和多种写法上各跑一些。
 
 ## 1. 分支里有什么
 
@@ -145,7 +145,7 @@ pip install -r requirements.txt      # torch 先按自己的 CUDA 版本单独�
 
 * **torch 至少 2.6。** 新版 transformers 用低版本 torch 加载不了 CLIP 的权重，`semantic.py` 会报错。requirements 里写的是 2.8。
 * **第一次运行会自动下载模型。** SD1.5 约 2 GB，RV5.1 约 2–4 GB，QR Code Monster 约 1.5 GB，CLIP 约 0.6 GB，Qwen2-VL-2B 约 4.5 GB。这些模型都不需要登录 Hugging Face。
-* **底图不用另外下载。** 40 张 COCO 照片的地址在 `f2/out/coco/bases.csv` 里，第一次运行时会自动下载、裁剪到 `data/f2/bases/coco/`，需要能联网。
+* **底图不用另外下载。** 照片的地址在 `f2/out/coco/bases.csv` 和 `f2/out/land/bases.csv` 里，第一次运行时会自动下载、裁剪到 `data/f2/bases/coco/` 和 `data/f2/bases/land/`，需要能联网。Unsplash 的条款不允许再分发数据集，所以 git 里只存链接，原图不要传到公开的地方。
 
 ### 3.2 第一次运行先自检（在 `f2/` 目录下）
 
@@ -159,15 +159,21 @@ python eval_f2.py --sanity     # 白底黑字的干净字母，原图和 32px �
 
 ```bash
 cd f2
-python coco_screen.py run sd15 --cfg a0.4,a0.55          # 只跑指定的条件
-python coco_screen.py run rv51 --cfg b,c,d,dleak
-python coco_screen.py gen paint                          # 涂黑组（CPU，几秒），对照图里会多一列
+python coco_screen.py run sd15 --cfg a0.4,a0.55          # 只跑指定的条件（COCO 底图）
+python coco_screen.py run sd15 --cfg a0.4,a0.55 --set land   # 同样的条件，风景底图
+python coco_screen.py gen paint                          # 涂黑组（CPU，几秒），对照图里会多一列；风景加 --set land
 python coco_screen.py analyze                            # 汇总所有已有结果 -> out/coco/report.txt、对照图
+python coco_screen.py analyze --set land                 # -> out/land/report.txt
 python coco_screen.py sheet --level 3                    # 只重画某一档的对照图
 python coco_screen.py folders sd15                       # 列出本机已生成的文件夹
 ```
 
-**底图：** 40 张 COCO 2017 验证集的照片，见 `f2/out/coco/bases.jpg`。
+**两套底图**，用 `--set` 选，默认是 `coco`：
+
+* **`coco`（复杂场景）：** 40 张 COCO 2017 验证集的照片，见 `f2/out/coco/bases.jpg`。
+* **`land`（简单场景）：** 100 张 Unsplash Lite 的风景照，见 `f2/out/land/bases.jpg`。分 10 类：森林、河、湖、瀑布、山、海、沙漠、草地、雪、岩石，每类 10 张，每类里 10 个字母各出现一次。没有人、动物、建筑、车和文字，也没有黑白照片；有 7 张是肉眼检查后换掉的。prompt 用照片自带的一句描述，比如 `brown sand dune`。
+
+COCO 底图的组成：
 
 | 场景组 | 张数 |
 |---|---|
@@ -176,7 +182,7 @@ python coco_screen.py folders sd15                       # 列出本机已生成
 | 室内 | 8 |
 | 近景：食物、动物群、花 | 8 |
 
-选图规则：人物占画面不超过 2%；画面里本身有文字的照片都排除了。每张底图配一个字母，10 个字母轮流用，所以每个字母出现 4 次。prompt 用这张照片的第一条 caption。
+COCO 的选图规则：人物占画面不超过 2%；画面里本身有文字的照片都排除了。每张底图配一个字母，10 个字母轮流用，所以每个字母出现 4 次。prompt 用这张照片的第一条 caption。
 
 **条件**（`--cfg` 的名字）。压暗强度分 4 档：0、0.4、0.55、0.75。
 
@@ -192,7 +198,21 @@ python coco_screen.py folders sd15                       # 列出本机已生成
 
 SDXL 只跑 `a0.55` 和 `a0.7` 两个强度，其他条件和 SD1.5 一样。
 
-每个条件每个模型生成 160 张（40 张底图 × 4 档），`dleak` 是 80 张。结果写在 `f2/out/coco-<条件>_<模型>/`：Qwen 评测是 `eval_qwen2vl2b.csv`，指标是 `scores.csv`。
+每个条件每个模型：COCO 生成 160 张（40 × 4 档），风景 400 张（100 × 4 档）；`dleak` 分别是 80 张和 200 张。结果写在 `f2/out/coco-<条件>_<模型>/` 和 `f2/out/land-<条件>_<模型>/`：Qwen 评测是 `eval_qwen2vl2b.csv`，指标是 `scores.csv`。
+
+**第一批结果（SD1.5、COCO、prompt 写法，11-27 夜）：**
+
+| 条件 | 字母保住的比例 | Qwen 原图 / 32px（字母保住的图） |
+|---|---|---|
+| 涂黑 | 0.92 | 0.66 / 0.88 |
+| `b` | 0.78 | 0.37 / 0.43 |
+| `c` | 0.78 | 0.33 / 0.45 |
+| `d` | 0.78 | 0.59 / 0.66 |
+
+* b、c 会把暗的字母画成场景里的物体，比如黑狗、公交车尾部、红绿灯，眯眼几乎救不回来。但在 COCO 这种复杂场景里，有些字母变成物体后，形状也没了。
+* d 会让 SD 直接画出清楚的黑体字母，不再是隐藏的字母，所以不适合做错觉条件。
+* dleak 里一个字母都没出现，说明 prompt 本身不会泄露字母。
+* c 和 b 几乎一样。
 
 ### 3.4 其他脚本速查（在 `f2/` 目录下）
 
@@ -218,33 +238,35 @@ Qingyang 负责 prompt 写法，以及只能在 AWS 上跑的部分；这些已�
 
 | 任务 | 内容 | 命令（在 `f2/` 下） | 张数 | 显存 | 预计时间（8 GB 卡） | 认领 |
 |---|---|---|---|---|---|---|
-| **prompt 写法** + AWS 部分 | 方法 2：prompt 写法（SD1.5、RV5.1）；2×2 对照 `formal_mix`；涂黑组的评测和打分；SDXL 的全部条件；汇总和 review 材料 | AWS 脚本自动跑 | 1,120 + 拼接 2,800 + SDXL 1,200 | 24 GB | AWS 上约 5 小时 | Qingyang |
-| **任务 1** | 方法 1：重绘强度扫描，SD1.5 | `python coco_screen.py run sd15 --cfg a0.4,a0.55,a0.7,a0.85` | 640 | ≥ 6 GB | 约 1 小时 | |
-| **任务 2** | 方法 1：重绘强度扫描，RV5.1（写实版 SD1.5） | `python coco_screen.py run rv51 --cfg a0.4,a0.55,a0.7,a0.85` | 640 | ≥ 6 GB | 约 1 小时 | |
-| **任务 3** | 方法 3：ControlNet 错觉（QR Code Monster），SD1.5 和 RV5.1 | `python coco_screen.py run sd15 --cfg qr,qre`<br>`python coco_screen.py run rv51 --cfg qr,qre` | 640 | ≥ 8 GB | 约 1 小时 | |
+| **prompt 写法** + AWS 部分 | 方法 2：prompt 写法（SD1.5、RV5.1，两套底图）；2×2 对照 `formal_mix`；涂黑组的评测和打分；SDXL（COCO 全部条件，风景选 4 个条件）；汇总和 review 材料 | AWS 脚本自动跑 | 约 9,000 | 24 GB | AWS 上约 9 小时 | Qingyang |
+| **任务 1** | 方法 1：重绘强度扫描，SD1.5 | `python coco_screen.py run sd15 --cfg a0.4,a0.55,a0.7,a0.85`<br>`python coco_screen.py run sd15 --cfg a0.4,a0.55,a0.7,a0.85 --set land` | 640 + 1,600 | ≥ 6 GB | 约 2.5 小时 | |
+| **任务 2** | 方法 1：重绘强度扫描，RV5.1（写实版 SD1.5） | `python coco_screen.py run rv51 --cfg a0.4,a0.55,a0.7,a0.85`<br>`python coco_screen.py run rv51 --cfg a0.4,a0.55,a0.7,a0.85 --set land` | 640 + 1,600 | ≥ 6 GB | 约 2.5 小时 | |
+| **任务 3** | 方法 3：ControlNet 错觉（QR Code Monster），SD1.5 和 RV5.1 | `python coco_screen.py run sd15 --cfg qr,qre`<br>`python coco_screen.py run rv51 --cfg qr,qre`<br>再各跑一遍，末尾加 `--set land` | 640 + 1,600 | ≥ 8 GB | 约 3 小时 | |
 
-开始前每人先跑一次 `python coco_screen.py gen paint`（CPU，几秒钟），这样自己的对照图里会有涂黑那一列作参照。涂黑组的评测和打分由 Qingyang 统一做。
+时间紧的话，先跑风景底图（`--set land`）：内容简单，更接近我们要的"藏在风景里的字母"。
+
+开始前每人先跑一次 `python coco_screen.py gen paint` 和 `python coco_screen.py gen paint --set land`（CPU，几秒钟），这样自己的对照图里会有涂黑那一列作参照。涂黑组的评测和打分由 Qingyang 统一做。
 
 先做完的人，可以开始第 5 节的"第二、三个 VLM"。
 
 ### 4.2 跑完之后怎么交
 
-1. **提交结果。** 只加你自己那几个条件的文件夹，**不要**提交 `out/coco/` 和 `out/coco-paint_sd15/`，这两个由 Qingyang 统一生成，避免冲突。下面的命令在仓库根目录 `squintVLM/` 下运行：
+1. **提交结果。** 只加你自己那几个条件的文件夹，**不要**提交 `out/coco/`、`out/land/` 和两个涂黑组文件夹（`*-paint_sd15`），这些由 Qingyang 统一生成，避免冲突。下面的命令在仓库根目录 `squintVLM/` 下运行：
    ```bash
-   git add f2/out/coco-a*_sd15                              # 任务 1
-   git add f2/out/coco-a*_rv51                              # 任务 2
-   git add f2/out/coco-qr_* f2/out/coco-qre_*               # 任务 3
+   git add f2/out/coco-a*_sd15 f2/out/land-a*_sd15          # 任务 1
+   git add f2/out/coco-a*_rv51 f2/out/land-a*_rv51          # 任务 2
+   git add f2/out/*-qr_* f2/out/*-qre_*                     # 任务 3
    git commit -m "F2 coco screen: <条件> on sd15 and rv51"
    git push -u origin <你的名字>-coco
    ```
-2. **上传原图。** 把 `data/f2/` 下自己的 `coco-<条件>_<模型>` 文件夹打包，传到网盘的 `F2/coco_screen/`。对照图和合并分析要用到原图。
-3. **在群里说一声。** Qingyang 会合并各分支，跑 `python coco_screen.py analyze`，把汇总表和对照图放进 `f2/out/coco/`。
+2. **上传原图。** 把 `data/f2/` 下自己的 `coco-<条件>_<模型>` 和 `land-<条件>_<模型>` 文件夹打包，传到组里的网盘 `F2/coco_screen/`（只在组内共享）。对照图和合并分析要用到原图。
+3. **在群里说一声。** Qingyang 会合并各分支，分别跑 `analyze` 和 `analyze --set land`，把汇总表和对照图放进 `f2/out/coco/` 和 `f2/out/land/`。
 
 自己想先看结果的话，可以在本地跑 `python coco_screen.py analyze`，它只汇总你本机已有的条件。
 
 ### 4.3 review 看什么（11-28）
 
-**先看数字**，在 `f2/out/coco/report.txt` 里：
+**先看数字**，在 `f2/out/coco/report.txt` 和 `f2/out/land/report.txt` 里：
 
 | 列 | 意思 | 好的条件应该 |
 |---|---|---|
@@ -252,10 +274,10 @@ Qingyang 负责 prompt 写法，以及只能在 AWS 上跑的部分；这些已�
 | `native_s` / `32_s` | 只算字母保住的图，Qwen 原图和 32px 的准确率 | 原图接近瞎猜（0.25）；32px 也救不回来，这才是"错觉" |
 | `tex` / `sem` | 伪装分数的中位数 | 低 |
 | 和涂黑配对 | 同一张底图、同一档，涂黑 vs 这个条件 | 涂黑高、这个条件低，差距越大越好 |
-| 按场景组 | 自然、城市、室内、近景分别统计 | 看哪类场景适合藏字母 |
+| 按场景组 | COCO 分自然、城市、室内、近景；风景分 10 类 | 看哪类场景适合藏字母 |
 | `dleak` | 不压暗、只靠 prompt 时的 v 和 Qwen 准确率 | 都接近无字母的水平；如果明显更高，说明 prompt 自己就把字母画出来了，d 条件作废 |
 
-**再用肉眼看对照图**，在 `f2/out/coco/sheet_<模型>_L2.jpg` 和 `_L3.jpg`。每人给自己负责的条件打分：
+**再用肉眼看对照图**，在 `f2/out/coco/` 和 `f2/out/land/` 下的 `sheet_<模型>_L2.jpg` 和 `_L3.jpg`。每人给自己负责的条件打分：
 
 | 条件 | 人眼能认出字母（0 认不出 / 1 勉强 / 2 能） | 画面自然（0 / 1 / 2） | 字母变成了明显的物体，比如湖、路 | 出现了真的文字 | 备注 |
 |---|---|---|---|---|---|
