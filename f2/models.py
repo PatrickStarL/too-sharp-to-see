@@ -57,7 +57,10 @@ def load(model, kind):
         pipe = cls.from_pretrained(m["repo"], controlnet=cn, **kw)
     else:
         raise ValueError(f"kind must be one of {KINDS}")
-    pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, use_karras_sigmas=True)
+    # algorithm_type is explicit because Realistic Vision ships a DEIS scheduler config, which DPMSolver rejects;
+    # sd15 and sdxl configs have no algorithm_type, so for them this is the default and changes nothing
+    pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, use_karras_sigmas=True,
+                                                             algorithm_type="dpmsolver++")
     pipe.set_progress_bar_config(disable=True)
     if m["xl"]:
         pipe.enable_model_cpu_offload()   # fits SDXL in 8 GB, at the cost of speed

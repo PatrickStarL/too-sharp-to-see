@@ -1,0 +1,41 @@
+scene,group,letter,coco_id,caption,coco_url
+c225184,nature,A,225184,A dog herding a group of sheep in a meadow,http://images.cocodataset.org/val2017/000000225184.jpg
+c229753,nature,E,229753,Two tall giraffes are next to bare trees,http://images.cocodataset.org/val2017/000000229753.jpg
+c552902,nature,H,552902,a zebra grazes on some green grass next to some trees,http://images.cocodataset.org/val2017/000000552902.jpg
+c152771,nature,K,152771,A bike in the middle of an empty parking lot next to trees,http://images.cocodataset.org/val2017/000000152771.jpg
+c474170,nature,M,474170,A couple of elephants standing on a lush green forest,http://images.cocodataset.org/val2017/000000474170.jpg
+c356261,nature,O,356261,A small buckskin horse walking slowly down a hill,http://images.cocodataset.org/val2017/000000356261.jpg
+c529105,nature,R,529105,A brown horse laying in a field of lush vegetation,http://images.cocodataset.org/val2017/000000529105.jpg
+c191614,nature,S,191614,A horse standing in a lush green grass field,http://images.cocodataset.org/val2017/000000191614.jpg
+c215245,nature,T,215245,A group of zebra's playing and grazing in a field,http://images.cocodataset.org/val2017/000000215245.jpg
+c547886,nature,X,547886,Four people on horses walking on beach next to water,http://images.cocodataset.org/val2017/000000547886.jpg
+c9769,nature,A,9769,The pick up truck is plowing the snow,http://images.cocodataset.org/val2017/000000009769.jpg
+c108864,nature,E,108864,Two elephants cross tusks in confrontation in a field,http://images.cocodataset.org/val2017/000000108864.jpg
+c361268,nature,H,361268,A cow grazing on the grass on the side of a side walk,http://images.cocodataset.org/val2017/000000361268.jpg
+c204329,nature,K,204329,"A blue, yellow and green surfboard sticking out of a sandy beach",http://images.cocodataset.org/val2017/000000204329.jpg
+c372307,nature,M,372307,A horse standing in the grass in a fenced in area,http://images.cocodataset.org/val2017/000000372307.jpg
+c229997,nature,O,229997,A bear sitting in the grass surrounded by five vultures,http://images.cocodataset.org/val2017/000000229997.jpg
+c15517,urban,R,15517,Buses parked on a road outside a large bus station,http://images.cocodataset.org/val2017/000000015517.jpg
+c433204,urban,S,433204,a person riding a motorcycle on a city road with a sky background,http://images.cocodataset.org/val2017/000000433204.jpg
+c115946,urban,T,115946,A street intersection with old buildings in the background,http://images.cocodataset.org/val2017/000000115946.jpg
+c170545,urban,X,170545,A pay phone sitting on the side of a street,http://images.cocodataset.org/val2017/000000170545.jpg
+c127624,urban,A,127624,A train next to a train station with city in background,http://images.cocodataset.org/val2017/000000127624.jpg
+c260266,urban,E,260266,The traffic signal is at the intersection near a large building,http://images.cocodataset.org/val2017/000000260266.jpg
+c109827,urban,H,109827,A teddy bear leaning against a tree next to the road,http://images.cocodataset.org/val2017/000000109827.jpg
+c140420,urban,K,140420,A motorcycle is parked on a dirt road in a forest,http://images.cocodataset.org/val2017/000000140420.jpg
+c480122,indoor,M,480122,A bowl of bananas sitting on the kitchen table,http://images.cocodataset.org/val2017/000000480122.jpg
+c298396,indoor,O,298396,Kitchen area with counter top space and dining room table,http://images.cocodataset.org/val2017/000000298396.jpg
+c384651,indoor,R,384651,A bedroom with a bed next to a  night stand with a lamp,http://images.cocodataset.org/val2017/000000384651.jpg
+c53505,indoor,S,53505,A toilet sitting underneath a medicine cabinet in a bathroom,http://images.cocodataset.org/val2017/000000053505.jpg
+c327769,indoor,T,327769,A cat lying down in a sink in a bathroom,http://images.cocodataset.org/val2017/000000327769.jpg
+c491071,indoor,X,491071,A bathroom vanity with a his and hers sink,http://images.cocodataset.org/val2017/000000491071.jpg
+c565776,indoor,A,565776,A kitchen with a center white island topped with a bowl of greens,http://images.cocodataset.org/val2017/000000565776.jpg
+c90108,indoor,E,90108,A white bathroom sink sitting under a bathroom window,http://images.cocodataset.org/val2017/000000090108.jpg
+c6012,closeup,H,6012,There are bananas around another piece of fruit,http://images.cocodataset.org/val2017/000000006012.jpg
+c128598,closeup,K,128598,"A group of red, yellow and orange fruit  mixed together",http://images.cocodataset.org/val2017/000000128598.jpg
+c197022,closeup,M,197022,I want the pizza that has extra cheese on it,http://images.cocodataset.org/val2017/000000197022.jpg
+c504580,closeup,O,504580,Two giraffes during day in field of grasses,http://images.cocodataset.org/val2017/000000504580.jpg
+c372718,closeup,R,372718,A clear vase that has some flowers in it,http://images.cocodataset.org/val2017/000000372718.jpg
+c551822,closeup,S,551822,A sandwich and sauce on a white plate,http://images.cocodataset.org/val2017/000000551822.jpg
+c447313,closeup,T,447313,Three zebras eating hay at the edge of a forest,http://images.cocodataset.org/val2017/000000447313.jpg
+c98633,closeup,X,98633,A white piece of cake sitting on top of a plate,http://images.cocodataset.org/val2017/000000098633.jpg

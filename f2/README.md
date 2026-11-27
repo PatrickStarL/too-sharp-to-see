@@ -20,6 +20,10 @@ f2/                          代码（进 git）
   camouflage_check.py        信号 x 伪装：强度 x 重绘强度的对照图、热力图、回归
   formal_camo.py             正式实验：涂黑 vs 伪装（重绘 0.7），forest/snow x 10 字母 x 10 种子；
                              生成、格式检查、按实测信号和伪装挑图、配对比较 -> out/formal/
+  formal_mix.py              正式实验的对照：字母区域和其余场景分别取涂黑图或伪装图，拼成 2x2，
+                             看伪装效果来自字母本身还是整图重绘 -> out/formal_mix/
+  coco_screen.py             多场景筛选：40 张 COCO 真实照片作底图，比较 SD1.5 / RV5.1 / SDXL、
+                             重绘强度、prompt 写法和 ControlNet -> out/coco/（用法见仓库根目录 1127GUIDE.md）
   import_controlnet_sweep.py 登记旧的 ControlNet 图
   check_data.py              第一关：格式检查
   visibility.py              难度指标
