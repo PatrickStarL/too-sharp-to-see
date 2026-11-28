@@ -1,6 +1,6 @@
 # 任务 2：RV5.1 重绘强度扫描（COCO 筛选）
 
-用 Realistic Vision V5.1 重绘 40 张压暗了字母的 COCO 照片，比较 4 个重绘强度，共 640 张图。任务说明见 [1127GUIDE.md](../1127GUIDE.md) 第 4 节。
+用 Realistic Vision V5.1 重绘 40 张压暗了字母的 COCO 照片，比较 4 个重绘强度，共 640 张图。任务说明见 [1127GUIDE.md](1127GUIDE.md) 第 4 节。
 
 - **汇报页**（结论、对照图、数字、局限）：https://claude.ai/artifact/Nnci7hR8BRgSWaxzex7mua
 - **图像浏览器**（全部 640 张，可筛选）：https://claude.ai/artifact/NCHSSaLVwjrPE2K1ELCemQ#group
