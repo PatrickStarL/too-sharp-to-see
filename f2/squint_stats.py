@@ -31,7 +31,8 @@ from common import DATA, QC_OUT
 
 MAIN, PAINT = "land2-qsc1024_sdxl", "formal-paint_sd15"
 SCALES = [None, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25]          # graded set: control strength per level
-MODELS = [("qwen2vl2b", "2B"), ("qwen25vl3b", "3B"), ("qwen2vl7b", "7B")]
+MODELS = [("qwen2vl2b", "2B"), ("qwen25vl3b", "3B"), ("qwen2vl7b", "7B"),
+          ("qwen25vl3b_glob", "3B whole")]   # 3B with whole-image attention in all layers (eval_global.py)
 VIEWS5 = ["native", "112px", "32px", "112px_16tok", "32px_16tok"]
 GUESS, CRIT = 0.25, 0.625
 OUT = QC_OUT / "stats"

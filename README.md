@@ -27,6 +27,8 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `run_2x2.py` | 2×2 实验：token 数 × 频率（F1） |
 | `run_2x2_3b.py` | 同样的 2×2，换成 Qwen2.5-VL-3B（不改 `run_2x2.py`） |
 | `run_hcbench.py` | 在 HC-Bench 上复现缩小效果（4 选 1） |
+| `run_hcbench_3b.py` | 同样的 HC-Bench 实验，换成 Qwen2.5-VL-3B，结果在 `out/hcbench_3b/` |
+| `run_2x2_window.py` | 3B 的窗口注意力对照（F1，同一批图）：448/224/112px 低通，以及 448px 时 32 层都改成全图注意力；结果在 `out/2x2_window_3b/` |
 | `gen_controlnet.py` | 旧的 ControlNet 扫强度生成（SD1.5 + QR Code Monster），输出到 `E:/824_data/controlnet_sweep` |
 | `out/` | 以上脚本的结果和图 |
 
@@ -65,6 +67,8 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `f2/eval_f2.py` | Qwen2-VL-2B 四选一评测，原图和 32px 两种视图（都是 448px、256 个 token） |
 | `f2/eval_7b.py`、`f2/eval_3b.py` | 同样的评测，换成 Qwen2-VL-7B、Qwen2.5-VL-3B（不改 `eval_f2.py`） |
 | `f2/squint_stats.py` | 只用 CPU 的分析：门槛估计（按场景重抽样求区间）、同一档内细节和准确率的关系、正式集同背景对照；输出 `f2/out/stats/` |
+| `f2/eval_global.py` | Qwen2.5-VL-3B 在分级集上改成 32 层都做全图注意力（原图和 32px），和原版比；`analyze` 出逐档对比 |
+| `f2/curated.py` | 精选集（E8+）：`prep <文件夹>` 把交来的图裁成正方形、存成 512px PNG、写 meta.csv，放到 `data/f2/curated_gpt/`；评测后 `analyze` 出准确率和配对检验，`sheet` 出案例页 `f2/out/curated/cases_<name>.jpg` |
 | `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
 | `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
 | `f2/subtle_gallery.py` | 本地 HTML 图库，生成在 `data/` 下，不进 git |
@@ -91,6 +95,7 @@ AWS 机器（g6.xlarge）只有 16 GB 内存，一次只能跑一个模型任务
 |---|---|
 | `f2/aws/run_qsc.sh [PX] [3b]` | `qs_scale.py`：先跑 40 张底图的试点，再跑其余 160 张；每段都包括生成、2B 评测、打分。加 `3b` 时接着跑 Qwen2.5-VL-3B（同 `run_3b.sh`） |
 | `f2/aws/run_extra.sh [STEP ...]` | 1：F1 的 2×2 每格 100 张（2B）；2：同样用 3B；3：7B 跑分级集的 5 种视图。默认三步都跑，约 1 小时 |
+| `f2/aws/run_more.sh [STEP ...]` | c：精选集用 2B、3B、7B 评测（需要先把 `data/f2/curated_gpt/` 传上去，没有就跳过）；w：`run_2x2_window.py`；g：`eval_global.py`；h：HC-Bench 用 3B。默认四步都跑，约 45 分钟 |
 | `f2/aws/run_e2.sh [NAME ...]` | `eval_tokens.py`：2B、3B 各跑干净字母自检和 5 种视图，默认分级集 |
 | `f2/aws/run_3b.sh` | Qwen2.5-VL-3B：干净字母自检，然后评测分级数据集和正式集的两组（画上去、重绘） |
 
