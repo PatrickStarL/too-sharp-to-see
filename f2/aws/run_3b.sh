@@ -1,0 +1,15 @@
+#!/bin/bash
+# On AWS, after run_qsc.sh: Qwen2.5-VL-3B clean-letter check, then the graded set and the formal pair.
+# Ends with a 5-min sync window and auto-shutdown.
+set -uo pipefail
+source /opt/pytorch/bin/activate
+export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
+cd $HOME/squintVLM/f2
+stamp() { date -u '+%F %T'; }
+end() { echo "=== $1 end (5-min sync window) $(stamp)"; sleep 300; sudo shutdown -h +5; }
+trap 'end INTERRUPTED; exit 1' INT TERM
+
+echo "=== start 3B $(stamp)"
+python eval_3b.py --sanity land2-qsc768_sdxl formal-paint_sd15 formal-i2i0.7_sd15 || { end FAILED-3B; exit 1; }
+echo "ALL DONE 3B $(stamp)"
+end ALL

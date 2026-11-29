@@ -136,7 +136,7 @@ def acc_by(name, keep=None, tag="qwen2vl2b"):
     return out
 
 
-def analyze(px):
+def analyze(px, tag="qwen2vl2b"):
     name = name_of(px)
     OUT.mkdir(parents=True, exist_ok=True)
     lines = []
@@ -145,15 +145,15 @@ def analyze(px):
         print(s, flush=True)
         lines.append(s)
 
-    acc = acc_by(name)
+    acc = acc_by(name, tag=tag)
     if not acc:
-        raise SystemExit(f"no evaluation for {name} yet")
+        raise SystemExit(f"no {tag} evaluation for {name} yet")
     v = {}
     f = QC_OUT / name / "scores.csv"
     if f.exists():
         for r in csv.DictReader(open(f)):
             v.setdefault(int(r["level"]), []).append(float(r["v"]))
-    say(f"{name}: Qwen2-VL-2B, 4-way (chance 0.25), calibrated on level 0; 95% Wilson intervals")
+    say(f"{name}: {tag}, 4-way (chance 0.25), calibrated on level 0; 95% Wilson intervals")
     say(f"{'level':>5s} {'scale':>5s} {'n':>4s} {'native':>18s} {'32px':>18s} {'gain':>6s} {'ideal v':>8s}")
     for L in range(len(SCALES)):
         a, b = acc.get((L, "native"), []), acc.get((L, "32px"), [])
@@ -168,10 +168,10 @@ def analyze(px):
 
     # same scenes, seed, caption and settings at 1024 px: land-qs1.5_sdxl level 3 (dark 128, scale 1.5)
     ref = "land-qs1.5_sdxl"
-    if px != 1024 and (QC_OUT / ref / "eval_qwen2vl2b.csv").exists():
+    if px != 1024 and (QC_OUT / ref / f"eval_{tag}.csv").exists():
         sub = set(ss.SUB)
-        a768 = acc_by(name, lambda e: e["scene"] in sub)
-        a1024 = acc_by(ref, lambda e: e["scene"] in sub)
+        a768 = acc_by(name, lambda e: e["scene"] in sub, tag)
+        a1024 = acc_by(ref, lambda e: e["scene"] in sub, tag)
         say(f"\n{px} vs 1024 px on the 20 shared scenes, level 3 (dark 128, scale 1.5), n = 20 each:")
         for view in ("native", "32px"):
             x, y = a768.get((3, view), []), a1024.get((3, view), [])
@@ -179,8 +179,9 @@ def analyze(px):
                 say(f"  {view:6s}  {px}: {np.mean(x):.2f}   1024: {np.mean(y):.2f}")
         compare_sheet(px, ref)
     levels_sheet(px)
-    (OUT / f"report_{px}.txt").write_text("\n".join(lines) + "\n")
-    print(OUT / f"report_{px}.txt")
+    rep = OUT / (f"report_{px}.txt" if tag == "qwen2vl2b" else f"report_{px}_{tag}.txt")
+    rep.write_text("\n".join(lines) + "\n")
+    print(rep)
 
 
 def _sq(x):
@@ -236,6 +237,7 @@ def main():
     ap.add_argument("cmd", choices=["plan", "run", "gen", "analyze"])
     ap.add_argument("--px", type=int, default=768, help="SDXL generation size (1024 = native)")
     ap.add_argument("--limit", type=int, default=None, help="only the first N bases (40 = pilot)")
+    ap.add_argument("--vlm", default="qwen2vl2b", help="analyze: evaluation tag (qwen2vl2b, qwen25vl3b, ...)")
     a = ap.parse_args()
     if a.cmd == "plan":
         plan()
@@ -244,7 +246,7 @@ def main():
     elif a.cmd == "run":
         run(a.px, a.limit)
     else:
-        analyze(a.px)
+        analyze(a.px, a.vlm)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,8 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | 位置 | 内容 |
 |---|---|
 | [1126TASKS.md](1126TASKS.md) | 本周任务、数据统计表、时间线 |
-| `f2/` | F2（自然场景隐藏字母）的工具：底图生成、生成方法、难度指标、Qwen 评测、质检报告 |
+| `f2/` | F2（自然场景隐藏字母）的工具：底图生成、生成方法、难度指标、Qwen 评测、质检报告；模型和脚本见下面"F2 的模型和脚本" |
+| `f2/aws/` | 在 AWS 上跑的脚本（结束前留 5 分钟同步结果，然后自动关机） |
 | `f2/out/` | 每种 F2 方法的对照图、指标图，以及汇总表 `summary.csv`；`explore/` 是 11-23 的探索图 |
 | `demo/` | 提案阶段的实验代码和结果（F1 刺激、2×2、HC-Bench、旧 ControlNet 生成） |
 | `proposal/` | 提案的 LaTeX 源文件和 PDF |
@@ -27,6 +28,66 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `run_hcbench.py` | 在 HC-Bench 上复现缩小效果（4 选 1） |
 | `gen_controlnet.py` | 旧的 ControlNet 扫强度生成（SD1.5 + QR Code Monster），输出到 `E:/824_data/controlnet_sweep` |
 | `out/` | 以上脚本的结果和图 |
+
+## F2 的模型和脚本
+
+### 模型（Hugging Face）
+
+| 用途 | 模型 |
+|---|---|
+| 生成底座 | [stabilityai/stable-diffusion-xl-base-1.0](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0)（fp16） |
+| SDXL 的 VAE | [madebyollin/sdxl-vae-fp16-fix](https://huggingface.co/madebyollin/sdxl-vae-fp16-fix) |
+| ControlNet（qr 和 qs 共用） | [monster-labs/control_v1p_sdxl_qrcode_monster](https://huggingface.co/monster-labs/control_v1p_sdxl_qrcode_monster) |
+| SD1.5 版 ControlNet（柔和控制图下画不出字母，qs 不用） | [monster-labs/control_v1p_sd15_qrcode_monster](https://huggingface.co/monster-labs/control_v1p_sd15_qrcode_monster)（子文件夹 `v2`） |
+| 评测 | [Qwen/Qwen2-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct)、[Qwen/Qwen2-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2-VL-7B-Instruct)、[Qwen/Qwen2.5-VL-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct) |
+
+### 生成设置
+
+- 25 步，CFG 7.5，DPM++ 2M Karras 调度器，fp16。SDXL 原生尺寸 1024；`qs_scale.py` 默认用 768（`--px`）。所有图都存成 512×512。
+- 负面提示词见 `common.py` 的 `NEGATIVE`，里面禁了 text、letters 等词。
+- 控制图有两种：
+  - **qr**：灰底 128 上的锐利黑字母（`coco_screen.control_image`）。
+  - **qs**：灰底 128 减去"暗度 × 字母掩模"，字母边缘模糊 0.05（`subtle_screen.control_soft`）。
+- 第 0 档是同一种子、没有字母的图。qs 的第 0 档用平灰控制图。
+- qr 和 qs 都只用底图的文字描述做文生图，不用照片本身，所以生成的图里没有 Unsplash 像素。
+- 速度（AWS L4，SDXL + ControlNet）：1024px 每张约 15 秒，768px 每张约 8.3 秒。
+
+### 脚本
+
+| 文件 | 作用 |
+|---|---|
+| `f2/models.py` | 模型配置、`load()` 加载管线、`generate()` 生成一张图 |
+| `f2/common.py` | 字母掩模 `mask()`、负面提示词、文件命名、选项生成 |
+| `f2/coco_screen.py` | 多场景筛选：COCO 40 张 + 风景 100 张（`--set land`），多种生成方法；评测、打分、汇总 |
+| `f2/subtle_screen.py` | 11-28 的柔和字母筛选：qs1.1 / qs1.5（暗度 0/32/64/128）、柔和叠加、叠加后重绘 |
+| `f2/qs_scale.py` | 分级数据集：qs 控制图暗度固定为 128，控制强度 1.0–2.25 共 6 档，外加第 0 档；200 张底图（100 条描述 × 2 个种子），共 1,400 张 |
+| `f2/eval_f2.py` | Qwen2-VL-2B 四选一评测，原图和 32px 两种视图（都是 448px、256 个 token） |
+| `f2/eval_7b.py`、`f2/eval_3b.py` | 同样的评测，换成 Qwen2-VL-7B、Qwen2.5-VL-3B（不改 `eval_f2.py`） |
+| `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
+| `f2/subtle_gallery.py` | 本地 HTML 图库，生成在 `data/` 下，不进 git |
+
+生成一张 qs 图的最简写法：
+
+```python
+from models import load, generate
+import subtle_screen as ss
+pipe = load("sdxl", "controlnet")
+ctrl = ss.control_soft("A", 128)       # 柔和字母控制图
+img = generate(pipe, caption, seed, image=ctrl, controlnet_conditioning_scale=1.5)
+```
+
+### 在 AWS 上跑
+
+AWS 机器（g6.xlarge）只有 16 GB 内存，一次只能跑一个模型任务。
+
+1. 在本机把代码传上去：`rsync -av --exclude data --exclude .git --exclude __pycache__ squintVLM/ ubuntu@HOST:~/squintVLM/`，再把 `f2/aws/` 里要用的脚本传到 `~/`。
+2. 在机器上后台运行，断开 SSH 也不会停：`setsid nohup ~/run_qsc.sh > ~/run_qsc.log 2>&1 < /dev/null &`
+3. 日志里出现 "sync window" 后，有 5 分钟时间把结果 rsync 回本机（`data/f2/<文件夹>/` 和 `f2/out/<文件夹>/`），之后机器自动关机。
+
+| 脚本 | 内容 |
+|---|---|
+| `f2/aws/run_qsc.sh` | `qs_scale.py`：先跑 40 张底图的试点，再跑其余 160 张；每段都包括生成、2B 评测、打分 |
+| `f2/aws/run_3b.sh` | Qwen2.5-VL-3B：干净字母自检，然后评测分级数据集和正式集的两组（画上去、重绘） |
 
 ## 环境
 
@@ -47,5 +108,5 @@ huggingface-cli download JohnnyZeppelin/HC-Bench --repo-type dataset
 ## 已有结果（Qwen2-VL-2B）
 
 - **HC-Bench**（4 选 1，随机 0.25）：原尺寸 448px 时物体 0.34、文字 0.32；缩小后最高物体 0.82、文字 0.89。
-- **2×2（F1，10 选 1，随机 0.10，强度 0.2）**：448px 原图 0.33，448px 模糊 0.83，112px 模糊 0.87，112px 保留纹理 0.33。主要因素是纹理，不是 token 数。
+- **2×2（F1，10 选 1，随机 0.10，强度 0.2）**：448px 原图 0.33，448px 模糊 0.83，112px 模糊 0.87，112px 保留纹理 0.33。强度 0.3 时四格是 0.67、1.00、1.00、0.93，只减少 token 也有明显帮助。所以只能说主要因素是纹理，不能说和 token 数无关。每格 30 张。
 - **F2**：生成方法还在比较，见 [1126TASKS.md](1126TASKS.md) 第三节。
