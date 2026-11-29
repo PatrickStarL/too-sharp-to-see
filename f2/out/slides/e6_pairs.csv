@@ -1,0 +1,6 @@
+letter,paint_file,illusion_file,paint_v,illusion_v,2B_paint_native,2B_paint_px32,2B_illusion_native,2B_illusion_px32,3B_paint_native,3B_paint_px32,3B_illusion_native,3B_illusion_px32
+T,forest_T_k7_L5.png,forest_T_k7_L4.png,0.4207,0.4282,1,1,0,1,1,1,0,0
+M,forest_M_k1_L4.png,forest_M_k1_L5.png,0.4031,0.4,1,1,0,0,0,1,0,0
+O,forest_O_k7_L5.png,forest_O_k7_L5.png,0.3972,0.3986,1,1,1,1,1,1,0,0
+A,forest_A_k6_L2.png,forest_A_k6_L3.png,0.3053,0.3077,1,1,0,1,1,1,0,1
+H,forest_H_k7_L3.png,forest_H_k7_L5.png,0.2704,0.2785,1,1,1,1,1,1,1,1

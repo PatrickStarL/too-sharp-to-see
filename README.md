@@ -68,6 +68,7 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `f2/eval_7b.py`、`f2/eval_3b.py` | 同样的评测，换成 Qwen2-VL-7B、Qwen2.5-VL-3B（不改 `eval_f2.py`） |
 | `f2/squint_stats.py` | 只用 CPU 的分析：门槛估计（按场景重抽样求区间）、同一档内细节和准确率的关系、正式集同背景对照；输出 `f2/out/stats/` |
 | `f2/eval_global.py` | Qwen2.5-VL-3B 在分级集上改成 32 层都做全图注意力（原图和 32px），和原版比；`analyze` 出逐档对比 |
+| `f2/slide_figs.py` | 汇报用图的底稿（只用 CPU）：分级曲线、门槛、两张 2×2、同背景对照、画上去 vs 藏成物体和配对样图；输出 `f2/out/slides/`，每张图配一份同名 CSV |
 | `f2/curated.py` | 精选集（E8+）：`prep <文件夹>` 把交来的图裁成正方形、存成 512px PNG、写 meta.csv，放到 `data/f2/curated_gpt/`；评测后 `analyze` 出准确率和配对检验，`sheet` 出案例页 `f2/out/curated/cases_<name>.jpg` |
 | `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
 | `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
