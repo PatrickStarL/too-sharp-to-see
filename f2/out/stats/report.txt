@@ -1,0 +1,44 @@
+== 1. Thresholds on the graded set (control strength where accuracy = 0.625; levels 1-6 = 1.0 ... 2.25)
+   level = 1 + (strength - 1) / 0.25; '>' = beyond the strongest level. 95% CI: 200 scenes resampled.
+
+   2B:
+     native       threshold >2.25 (>L6)      95% CI [2.19 (L5.8), >2.25 (>L6)]
+     112px        threshold 2.15 (L5.6)      95% CI [2.07 (L5.3), 2.23 (L5.9)]
+     32px         threshold 1.73 (L3.9)      95% CI [1.67 (L3.7), 1.80 (L4.2)]
+     112px_16tok  threshold >2.25 (>L6)      95% CI [2.17 (L5.7), >2.25 (>L6)]
+     32px_16tok   threshold 1.82 (L4.3)      95% CI [1.76 (L4.1), 1.89 (L4.6)]
+     native - 32px: +0.55 strength (95% CI lower bound +0.45; share of resamples > 0: 1.000)
+
+   3B:
+     native       threshold >2.25 (>L6)      95% CI [>2.25 (>L6), >2.25 (>L6)]
+     112px        threshold >2.25 (>L6)      95% CI [2.22 (L5.9), >2.25 (>L6)]
+     32px         threshold 1.96 (L4.9)      95% CI [1.90 (L4.6), 2.02 (L5.1)]
+     112px_16tok  threshold 2.16 (L5.7)      95% CI [2.10 (L5.4), 2.24 (L6.0)]
+     32px_16tok   threshold 1.90 (L4.6)      95% CI [1.83 (L4.3), 1.98 (L4.9)]
+     native - 32px: +0.70 strength (95% CI lower bound +0.46; share of resamples > 0: 1.000)
+
+== 2. Within a level, are images with more fine detail harder? (graded set)
+   detail D by level (median [IQR]): L0 10.9 [8.0, 14.7]; L1 15.6 [12.2, 19.4]; L2 13.2 [10.5, 17.9]; L3 11.3 [8.9, 15.9]; L4 9.8 [7.6, 13.3]; L5 8.3 [6.2, 11.1]; L6 6.9 [5.0, 9.6]
+   (D falls at high levels: the scene washes out as the letter gets stronger.)
+   2B native accuracy by D tertile within level (low / mid / high detail): 0.46 / 0.37 / 0.39   logistic coef of z(D) -0.08 [-0.25, +0.10], p = 0.39; z(v) +0.31
+   2B 32px   accuracy by D tertile within level (low / mid / high detail): 0.67 / 0.64 / 0.61   logistic coef of z(D) -0.06 [-0.26, +0.14], p = 0.54; z(v) +0.65
+   3B native accuracy by D tertile within level (low / mid / high detail): 0.36 / 0.28 / 0.29   logistic coef of z(D) -0.17 [-0.34, +0.01], p = 0.068; z(v) +0.16
+   3B 32px   accuracy by D tertile within level (low / mid / high detail): 0.57 / 0.48 / 0.47   logistic coef of z(D) -0.17 [-0.37, +0.04], p = 0.11; z(v) +0.42
+
+== 3. Same background: formal painted set (only the dark letter changes between levels)
+   2B: level (amp)   native   32px   gap   detail D
+       L0 (0.00)     0.22   0.20  -0.02     33.4   n=200
+       L1 (0.11)     0.26   0.38  +0.12     33.0   n=200
+       L2 (0.25)     0.32   0.64  +0.33     32.0   n=200
+       L3 (0.40)     0.51   0.89  +0.38     30.8   n=200
+       L4 (0.55)     0.69   0.98  +0.30     29.6   n=200
+       L5 (0.75)     0.94   1.00  +0.06     27.9   n=200
+       L6 (1.00)     0.97   1.00  +0.03     26.4   n=200
+   3B: level (amp)   native   32px   gap   detail D
+       L0 (0.00)     0.18   0.24  +0.06     33.4   n=200
+       L1 (0.11)     0.25   0.26  +0.01     33.0   n=200
+       L2 (0.25)     0.28   0.52  +0.24     32.0   n=200
+       L3 (0.40)     0.42   0.76  +0.34     30.8   n=200
+       L4 (0.55)     0.61   0.97  +0.36     29.6   n=200
+       L5 (0.75)     0.83   0.99  +0.16     27.9   n=200
+       L6 (1.00)     0.93   0.98  +0.05     26.4   n=200

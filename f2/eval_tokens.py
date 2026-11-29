@@ -20,6 +20,7 @@ files, and the clean-letter check sanity_<model>_e2.txt (all 5 views; the 16-tok
 Usage (from f2/):
   python eval_tokens.py --model 2b --sanity land2-qsc1024_sdxl     # GPU
   python eval_tokens.py --model 3b --sanity land2-qsc1024_sdxl
+  python eval_tokens.py --model 7b --sanity land2-qsc1024_sdxl     # 16 GB of weights, loaded straight to the GPU
   python eval_tokens.py analyze land2-qsc1024_sdxl                 # CPU: out/e2/report_<name>.txt
   python eval_tokens.py examples land2-qsc1024_sdxl                # CPU: out/e2/views_<name>.jpg
 """
@@ -34,7 +35,8 @@ VIEWS = {"native": (None, NATIVE), "112px": (112, NATIVE), "32px": (32, NATIVE),
          "112px_16tok": (112, SMALL), "32px_16tok": (32, SMALL)}
 TOKENS = {NATIVE: 256, SMALL: 16}
 MODELS = {"2b": ("Qwen/Qwen2-VL-2B-Instruct", "qwen2vl2b"),
-          "3b": ("Qwen/Qwen2.5-VL-3B-Instruct", "qwen25vl3b")}
+          "3b": ("Qwen/Qwen2.5-VL-3B-Instruct", "qwen25vl3b"),
+          "7b": ("Qwen/Qwen2-VL-7B-Instruct", "qwen2vl7b")}
 LEVELS_2X2 = (3, 4, 5)   # pooled for the 2x2 table: the levels where native and 32px differ most
 
 
@@ -56,6 +58,11 @@ def run(model_key, rest):
     if model_key == "3b":
         from transformers import Qwen2_5_VLForConditionalGeneration
         eval_f2.Qwen2VLForConditionalGeneration = Qwen2_5_VLForConditionalGeneration
+    if model_key == "7b":   # as eval_7b.py: load the 16 GB of weights straight onto the GPU (the AWS box has 16 GB RAM)
+        import functools
+        Q = eval_f2.Qwen2VLForConditionalGeneration
+        load = Q.from_pretrained.__func__
+        Q.from_pretrained = classmethod(functools.partial(lambda f, cls, *a, **k: f(cls, *a, device_map="cuda", **k), load))
 
     class Proc:   # eval_f2.Qwen pins min_pixels to 448 x 448, which would upscale a 112 px input
         @staticmethod
