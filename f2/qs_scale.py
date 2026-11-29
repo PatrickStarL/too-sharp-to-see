@@ -193,7 +193,8 @@ def analyze(px, tag="qwen2vl2b"):
         for L in range(len(SCALES)):
             say(f"{L:5d} {np.mean(x[(L, 'native')]):12.2f} {np.mean(y[(L, 'native')]):12.2f} "
                 f"{np.mean(x[(L, '32px')]):10.2f} {np.mean(y[(L, '32px')]):10.2f}")
-    levels_sheet(px)
+    if (DATA / name).exists():   # the sheet needs the images (data/ is not in git); skip it rather than save a blank one
+        levels_sheet(px)
     rep = OUT / (f"report_{px}.txt" if tag == "qwen2vl2b" else f"report_{px}_{tag}.txt")
     rep.write_text("\n".join(lines) + "\n")
     print(rep)

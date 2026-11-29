@@ -63,6 +63,7 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `f2/qs_scale.py` | 分级数据集：qs 控制图暗度固定为 128，控制强度 1.0–2.25 共 6 档，外加第 0 档；200 张底图（100 条描述 × 2 个种子），共 1,400 张 |
 | `f2/eval_f2.py` | Qwen2-VL-2B 四选一评测，原图和 32px 两种视图（都是 448px、256 个 token） |
 | `f2/eval_7b.py`、`f2/eval_3b.py` | 同样的评测，换成 Qwen2-VL-7B、Qwen2.5-VL-3B（不改 `eval_f2.py`） |
+| `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
 | `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
 | `f2/subtle_gallery.py` | 本地 HTML 图库，生成在 `data/` 下，不进 git |
 
@@ -87,6 +88,7 @@ AWS 机器（g6.xlarge）只有 16 GB 内存，一次只能跑一个模型任务
 | 脚本 | 内容 |
 |---|---|
 | `f2/aws/run_qsc.sh [PX] [3b]` | `qs_scale.py`：先跑 40 张底图的试点，再跑其余 160 张；每段都包括生成、2B 评测、打分。加 `3b` 时接着跑 Qwen2.5-VL-3B（同 `run_3b.sh`） |
+| `f2/aws/run_e2.sh [NAME ...]` | `eval_tokens.py`：2B、3B 各跑干净字母自检和 5 种视图，默认分级集 |
 | `f2/aws/run_3b.sh` | Qwen2.5-VL-3B：干净字母自检，然后评测分级数据集和正式集的两组（画上去、重绘） |
 
 ## 环境
