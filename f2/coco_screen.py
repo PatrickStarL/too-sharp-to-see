@@ -81,7 +81,7 @@ NO_TEXT = r"\b(sign|signs|text|written|words|word|letter|letters|logo|banner|gra
           r"numbers|clock|license|menu|book|books|screen|laptop|computer|tv|television|monitor)\b"
 EXCLUDE = {573391, 110784, 511453, 530836, 8629}   # eye check: text in the photo (timestamp, signs, labels, ad), photo collage
 AMPS = [0.0, 0.4, 0.55, 0.75]
-STRENGTHS = {"sd15": [0.4, 0.55, 0.7, 0.85], "rv51": [0.4, 0.55, 0.7, 0.85], "sdxl": [0.55, 0.7]}
+STRENGTHS = {"sd15": [0.4, 0.55, 0.7, 0.85], "rv51": [0.4, 0.55, 0.7, 0.85], "sdxl": [0.55, 0.7, 0.85, 0.9]}
 I2I = 0.7
 NEG_NO_TEXT = "watermark, signature, lowres, blurry, deformed"
 SHADOW = "with deep dark shadows"
@@ -353,6 +353,10 @@ def gen(model, cfgs=None):
 def score(model, cfgs=None):
     """Per image: tex_gap, lp_signal, tm_margin (visibility.py, vs level 0), sem_gap and feat_gap (CLIP crops
     vs the caption), ideal-observer v, and the letter-free margins of level-0 images (the null)."""
+    score_folders(folders(model, cfgs))
+
+
+def score_folders(names):
     from multiprocessing import Pool
 
     import semantic
@@ -360,7 +364,7 @@ def score(model, cfgs=None):
     caps = {b["scene"]: b["caption"] for b in bases()}
     semantic.SCENES = caps            # CLIP compares crops with the caption instead of the scene prompt
     clip = semantic.Clip()
-    for name in folders(model, cfgs):
+    for name in names:
         if not (DATA / name / "meta.csv").exists():
             continue
         rows = read_meta(DATA / name)
@@ -395,27 +399,58 @@ def _ideal(args):
 
 # ------------------------------------------------------------------ analysis
 def load_all():
-    from qc_report import load_eval
+    return load_folders([n for m in ("paint", "sd15", "rv51", "sdxl") for n in folders(m)])
+
+
+VLM = "qwen2vl2b"   # which eval_<tag>.csv the analysis reads (eval_7b.py writes qwen2vl7b)
+
+
+def load_eval(name, tag=None):
+    """Like qc_report.load_eval (same per-letter bias calibration on level-0 images), for any VLM tag."""
+    f = QC_OUT / name / f"eval_{tag or VLM}.csv"
+    if not f.exists():
+        return None
+    ev = list(csv.DictReader(open(f)))
+    for e in ev:
+        e["level"] = int(e["level"])
+        lp = np.array([float(e[f"lp{L}"]) for L in e["options"]])
+        e["lp4"] = dict(zip(e["options"], lp - np.logaddexp.reduce(lp)))
+    for v in {e["view"] for e in ev}:
+        sel = [e for e in ev if e["view"] == v]
+        offers = {}
+        for e in sel:
+            if e["level"] == 0:
+                for L, x in e["lp4"].items():
+                    offers.setdefault(L, []).append(x)
+        prior = {L: np.mean(x) for L, x in offers.items()}
+        fallback = np.mean([x for xs in offers.values() for x in xs])
+        for e in sel:
+            cal = {L: x - prior.get(L, fallback) for L, x in e["lp4"].items()}
+            e["correct"] = int(max(cal, key=cal.get) == e["letter"])
+    return ev
+
+
+def load_folders(names):
+    """Scores + VLM correctness per image, for the folders that have both; only scenes of bases()."""
     info = {b["scene"]: b for b in bases()}
     data = {}
-    for m in ("paint", "sd15", "rv51", "sdxl"):
-        for name in folders(m):
-            f = QC_OUT / name / "scores.csv"
-            ev = load_eval(name) if (QC_OUT / name / "eval_qwen2vl2b.csv").exists() else None
-            if not f.exists() or ev is None:
-                continue
-            acc = {}
-            for e in ev:
-                acc.setdefault(e["file"], {})[e["view"]] = e["correct"]
-            rows = list(csv.DictReader(open(f)))
-            for r in rows:
-                r["level"], r["amp"] = int(r["level"]), float(r["amp"])
-                for k in ("v", "tex_gap", "sem_gap", "feat_gap", "tm_margin"):
-                    r[k] = float(r[k])
-                r["null"] = [float(x) for x in r["null"].split()]
-                r["native"], r["px32"] = acc[r["file"]]["native"], acc[r["file"]]["32px"]
-                r["group"] = info[r["scene"]]["group"]
-            data[name] = rows
+    for name in names:
+        f = QC_OUT / name / "scores.csv"
+        ev = load_eval(name)
+        if not f.exists() or ev is None:
+            continue
+        acc = {}
+        for e in ev:
+            acc.setdefault(e["file"], {})[e["view"]] = e["correct"]
+        rows = [r for r in csv.DictReader(open(f)) if r["scene"] in info]
+        for r in rows:
+            r["level"], r["amp"] = int(r["level"]), float(r["amp"])
+            for k in ("v", "tex_gap", "sem_gap", "feat_gap", "tm_margin"):
+                r[k] = float(r[k])
+            r["null"] = [float(x) for x in r["null"].split()]
+            r["native"], r["px32"] = acc[r["file"]]["native"], acc[r["file"]]["32px"]
+            r["group"] = info[r["scene"]]["group"]
+        data[name] = rows
     return data
 
 

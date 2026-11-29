@@ -1,0 +1,50 @@
+Letter region R: union of all letter halos (mask > 0.05), grown 0.04 and feathered 0.02 of the image size; mean R = 0.50
+Cells: paint = letter region painted, rest original (formal-paint_sd15); camo-in = letter region redrawn, rest original (formal-mix-camoin_sd15); paint-in = letter region painted, rest redrawn (formal-mix-paintin_sd15); illusion = letter region redrawn, rest redrawn (formal-i2i0.7_sd15)
+
+1. Accuracy by level (both scenes; median ideal v in brackets)
+   native
+     paint     0.22 [-0.03]  0.26 [+0.08]  0.32 [+0.15]  0.51 [+0.19]  0.69 [+0.20]  0.94 [+0.19]  0.97 [+0.18]
+     camo-in   0.22 [-0.03]  0.24 [-0.01]  0.26 [+0.07]  0.27 [+0.14]  0.29 [+0.18]  0.39 [+0.18]  0.45 [+0.18]
+     paint-in  0.21 [-0.03]  0.28 [+0.08]  0.28 [+0.15]  0.47 [+0.18]  0.67 [+0.19]  0.94 [+0.19]  0.96 [+0.18]
+     illusion  0.21 [-0.03]  0.29 [-0.01]  0.25 [+0.06]  0.27 [+0.13]  0.30 [+0.17]  0.38 [+0.18]  0.42 [+0.17]
+   px32
+     paint     0.20 [-0.03]  0.38 [+0.08]  0.64 [+0.15]  0.89 [+0.19]  0.98 [+0.20]  1.00 [+0.19]  1.00 [+0.18]
+     camo-in   0.23 [-0.03]  0.28 [-0.01]  0.24 [+0.07]  0.34 [+0.14]  0.47 [+0.18]  0.63 [+0.18]  0.68 [+0.18]
+     paint-in  0.23 [-0.03]  0.36 [+0.08]  0.55 [+0.15]  0.84 [+0.18]  0.98 [+0.19]  1.00 [+0.19]  1.00 [+0.18]
+     illusion  0.20 [-0.03]  0.26 [-0.01]  0.25 [+0.06]  0.30 [+0.13]  0.33 [+0.17]  0.53 [+0.18]  0.67 [+0.17]
+
+2. 2 x 2 at the illusion amplitudes (levels [3, 4, 5]), both scenes: 600 images per cell
+   native letter painted: original 0.71  redrawn rest 0.69   |   letter redrawn: original 0.32  redrawn rest 0.32
+        effect of letter region, rest original : paint 0.71 -> camo-in 0.32  (257 vs 18 discordant, McNemar p = 2.5e-55)
+        effect of letter region, rest redrawn  : paint-in 0.69 -> illusion 0.32  (248 vs 23 discordant, McNemar p = 7.8e-49)
+        effect of rest of scene, letter painted: paint 0.71 -> paint-in 0.69  (32 vs 19 discordant, McNemar p = 0.092)
+        effect of rest of scene, letter redrawn: camo-in 0.32 -> illusion 0.32  (38 vs 39 discordant, McNemar p = 1)
+   px32   letter painted: original 0.96  redrawn rest 0.94   |   letter redrawn: original 0.48  redrawn rest 0.39
+        effect of letter region, rest original : paint 0.96 -> camo-in 0.48  (291 vs 5 discordant, McNemar p = 2.9e-79)
+        effect of letter region, rest redrawn  : paint-in 0.94 -> illusion 0.39  (339 vs 7 discordant, McNemar p = 1.6e-90)
+        effect of rest of scene, letter painted: paint 0.96 -> paint-in 0.94  (12 vs 2 discordant, McNemar p = 0.013)
+        effect of rest of scene, letter redrawn: camo-in 0.48 -> illusion 0.39  (80 vs 24 discordant, McNemar p = 3.2e-08)
+
+3. Same, forest only: 300 images per cell
+   native letter painted: original 0.86  redrawn rest 0.83   |   letter redrawn: original 0.35  redrawn rest 0.34
+        effect of letter region, rest original : paint 0.86 -> camo-in 0.35  (156 vs 3 discordant, McNemar p = 1.8e-42)
+        effect of letter region, rest redrawn  : paint-in 0.83 -> illusion 0.34  (150 vs 5 discordant, McNemar p = 3.2e-38)
+        effect of rest of scene, letter painted: paint 0.86 -> paint-in 0.83  (15 vs 5 discordant, McNemar p = 0.041)
+        effect of rest of scene, letter redrawn: camo-in 0.35 -> illusion 0.34  (20 vs 18 discordant, McNemar p = 0.87)
+   px32   letter painted: original 0.98  redrawn rest 0.96   |   letter redrawn: original 0.56  redrawn rest 0.45
+        effect of letter region, rest original : paint 0.98 -> camo-in 0.56  (127 vs 0 discordant, McNemar p = 1.2e-38)
+        effect of letter region, rest redrawn  : paint-in 0.96 -> illusion 0.45  (155 vs 1 discordant, McNemar p = 3.4e-45)
+        effect of rest of scene, letter painted: paint 0.98 -> paint-in 0.96  (6 vs 0 discordant, McNemar p = 0.031)
+        effect of rest of scene, letter redrawn: camo-in 0.56 -> illusion 0.45  (41 vs 8 discordant, McNemar p = 2e-06)
+
+4. Same, snow only: 300 images per cell
+   native letter painted: original 0.57  redrawn rest 0.56   |   letter redrawn: original 0.28  redrawn rest 0.29
+        effect of letter region, rest original : paint 0.57 -> camo-in 0.28  (101 vs 15 discordant, McNemar p = 7.8e-17)
+        effect of letter region, rest redrawn  : paint-in 0.56 -> illusion 0.29  (98 vs 18 discordant, McNemar p = 1.6e-14)
+        effect of rest of scene, letter painted: paint 0.57 -> paint-in 0.56  (17 vs 14 discordant, McNemar p = 0.72)
+        effect of rest of scene, letter redrawn: camo-in 0.28 -> illusion 0.29  (18 vs 21 discordant, McNemar p = 0.75)
+   px32   letter painted: original 0.93  redrawn rest 0.92   |   letter redrawn: original 0.40  redrawn rest 0.32
+        effect of letter region, rest original : paint 0.93 -> camo-in 0.40  (164 vs 5 discordant, McNemar p = 3e-42)
+        effect of letter region, rest redrawn  : paint-in 0.92 -> illusion 0.32  (184 vs 6 discordant, McNemar p = 7.9e-47)
+        effect of rest of scene, letter painted: paint 0.93 -> paint-in 0.92  (6 vs 2 discordant, McNemar p = 0.29)
+        effect of rest of scene, letter redrawn: camo-in 0.40 -> illusion 0.32  (39 vs 16 discordant, McNemar p = 0.0027)

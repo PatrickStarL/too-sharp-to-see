@@ -1,0 +1,42 @@
+100 land bases (forest 10, river 10, lake 10, waterfall 10, mountain 10, ocean 10, desert 10, field 10, snow 10, rock 10); amps [0.4, 0.55, 0.75]
+survives = ideal v above the 99th pct of letter-free v for that letter + 0.02  (cut 0.059-0.191)
+Qwen accuracy is 4-way, calibrated on each folder's level 0; chance 0.25
+
+folder                    n  surv      v   tex   sem native  32px  n_s  nat_s  32_s
+land-paint_sd15         300  0.95  0.212  1.33  2.53   0.82  0.98  284   0.83  0.98
+land-b_sd15             300  0.85  0.188  0.55  3.60   0.47  0.62  255   0.49  0.67
+land-c_sd15             300  0.84  0.184  0.49  3.52   0.44  0.65  252   0.48  0.70
+land-d_sd15             300  0.88  0.204  0.63  3.83   0.76  0.84  264   0.80  0.87
+land-dleak_sd15         100  0.00 -0.039 -0.01  0.07   0.24  0.27    0    nan   nan
+land-b_rv51             300  0.79  0.164  0.35  3.44   0.35  0.47  236   0.39  0.52
+land-c_rv51             300  0.81  0.161  0.31  3.34   0.36  0.53  244   0.41  0.59
+land-d_rv51             300  0.86  0.195  0.47  3.83   0.72  0.78  259   0.77  0.82
+land-dleak_rv51         100  0.00 -0.038  0.07  0.02   0.28  0.30    0    nan   nan
+land-a0.85_sdxl         300  0.75  0.154  0.26  2.99   0.39  0.47  224   0.44  0.55
+land-a0.9_sdxl          300  0.64  0.125  0.17  2.63   0.37  0.40  193   0.40  0.47
+land-qr_sdxl            300  0.83  0.189  0.17  0.32   0.43  0.71  250   0.44  0.77
+
+columns: surv = share of letter images whose letter survives; v, tex, sem = medians; native/32px = Qwen on all letter images; *_s = only on images whose letter survives
+dleak level 1 has no overlay: the letter comes from the prompt alone; qr/qre levels are ControlNet scales [0.8, 1.1, 1.4], not overlay amplitudes
+
+By scene group, letter images whose letter survives (n, native, 32px):
+   land-paint_sd15        forest 30 0.90 0.97 | river 27 0.56 0.89 | lake 26 0.88 1.00 | waterfall 29 0.62 1.00 | mountain 30 0.93 1.00 | ocean 27 0.78 0.96 | desert 30 1.00 1.00 | field 27 0.96 1.00 | snow 30 0.87 1.00 | rock 28 0.75 0.96
+   land-b_sd15            forest 26 0.62 0.77 | river 22 0.32 0.36 | lake 23 0.57 0.78 | waterfall 24 0.25 0.54 | mountain 29 0.72 0.72 | ocean 21 0.48 0.62 | desert 29 0.52 0.69 | field 26 0.58 0.73 | snow 28 0.43 0.75 | rock 27 0.37 0.63
+   land-c_sd15            forest 27 0.52 0.74 | river 22 0.36 0.50 | lake 22 0.59 0.77 | waterfall 24 0.17 0.54 | mountain 29 0.76 0.90 | ocean 20 0.55 0.60 | desert 27 0.48 0.81 | field 26 0.58 0.62 | snow 29 0.41 0.83 | rock 26 0.35 0.58
+   land-d_sd15            forest 26 0.88 0.92 | river 24 0.71 0.75 | lake 25 0.84 1.00 | waterfall 24 0.58 0.67 | mountain 29 0.97 0.97 | ocean 22 0.68 0.77 | desert 30 0.87 0.97 | field 28 0.93 1.00 | snow 29 0.79 0.90 | rock 27 0.67 0.70
+   land-b_rv51            forest 21 0.62 0.52 | river 23 0.22 0.35 | lake 21 0.38 0.62 | waterfall 19 0.11 0.37 | mountain 27 0.48 0.56 | ocean 22 0.18 0.45 | desert 29 0.52 0.55 | field 23 0.61 0.57 | snow 26 0.50 0.77 | rock 25 0.16 0.40
+   land-c_rv51            forest 24 0.58 0.62 | river 23 0.39 0.39 | lake 21 0.38 0.71 | waterfall 19 0.16 0.42 | mountain 30 0.53 0.60 | ocean 20 0.15 0.50 | desert 28 0.43 0.64 | field 24 0.58 0.62 | snow 27 0.37 0.89 | rock 28 0.36 0.43
+   land-d_rv51            forest 25 0.80 0.84 | river 24 0.62 0.79 | lake 23 0.91 0.96 | waterfall 20 0.60 0.55 | mountain 30 0.87 0.87 | ocean 22 0.73 0.68 | desert 30 0.83 0.93 | field 27 0.93 0.96 | snow 29 0.97 0.97 | rock 29 0.41 0.55
+   land-a0.85_sdxl        forest 26 0.42 0.42 | river 25 0.44 0.52 | lake 16 0.62 0.81 | waterfall 22 0.32 0.45 | mountain 24 0.33 0.58 | ocean 19 0.47 0.58 | desert 26 0.50 0.58 | field 22 0.32 0.55 | snow 25 0.56 0.56 | rock 19 0.47 0.53
+   land-a0.9_sdxl         forest 17 0.35 0.41 | river 19 0.47 0.47 | lake 14 0.43 0.57 | waterfall 20 0.30 0.40 | mountain 18 0.17 0.28 | ocean 18 0.33 0.44 | desert 25 0.60 0.52 | field 22 0.41 0.55 | snow 22 0.45 0.59 | rock 18 0.44 0.44
+   land-qr_sdxl           forest 24 0.50 0.79 | river 26 0.31 0.65 | lake 24 0.33 0.75 | waterfall 26 0.35 0.62 | mountain 23 0.48 0.78 | ocean 27 0.44 0.70 | desert 23 0.65 1.00 | field 25 0.56 0.72 | snow 27 0.30 0.85 | rock 25 0.56 0.88
+
+Paired with paint (same base, letter, level; letter survives in both): native / 32px
+   land-b_sd15            n=255  paint 0.84 / 0.98   this 0.49 / 0.67
+   land-c_sd15            n=252  paint 0.85 / 0.98   this 0.48 / 0.70
+   land-d_sd15            n=263  paint 0.84 / 0.98   this 0.80 / 0.87
+   land-b_rv51            n=236  paint 0.86 / 0.98   this 0.39 / 0.52
+   land-c_rv51            n=243  paint 0.84 / 0.98   this 0.41 / 0.59
+   land-d_rv51            n=258  paint 0.86 / 0.98   this 0.78 / 0.82
+   land-a0.85_sdxl        n=224  paint 0.85 / 0.98   this 0.44 / 0.55
+   land-a0.9_sdxl         n=193  paint 0.84 / 0.97   this 0.40 / 0.47
