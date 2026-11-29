@@ -25,7 +25,7 @@ Steps (on the GPU machine, from f2/):
   python formal_camo.py gen illusion
   python formal_camo.py check formal-paint_sd15 formal-i2i0.7_sd15
   python eval_f2.py <name>; python qc_report.py <name>; python semantic.py <name>    (both names)
-  python formal_camo.py analyze            # -> out/formal/
+  python formal_camo.py analyze            # -> out/formal/  (--vlm qwen25vl3b -> out/formal_qwen25vl3b/)
 """
 import argparse
 import csv
@@ -51,6 +51,8 @@ STRICT_ABOVE_NULL = 0.05  # strict pairs: v above the largest letter-free v of t
 CAMO_PCT = 50
 SELECT_SCENES = ("forest",)   # snow redraws often break the letter shape (eye check)
 GUESS = 0.25
+VLM = "qwen2vl2b"          # evaluation tag; analyze --vlm qwen25vl3b reads eval_qwen25vl3b.csv
+VLM_NAME = {"qwen2vl2b": "Qwen2-VL-2B", "qwen2vl7b": "Qwen2-VL-7B", "qwen25vl3b": "Qwen2.5-VL-3B"}
 
 
 # ------------------------------------------------------------------ generation
@@ -116,8 +118,13 @@ def load_cond(name, cond):
     from ideal_observer import visibility
     met = {r["file"]: r for r in csv.DictReader(open(QC_OUT / name / "metrics.csv"))}
     sem = {r["file"]: r for r in csv.DictReader(open(QC_OUT / name / "semantic.csv"))}
+    if VLM != "qwen2vl2b":   # same per-letter calibration, other model's answers
+        from coco_screen import load_eval
+        ev_rows = load_eval(name, VLM)
+    else:
+        ev_rows = load_eval(name)
     ev = {}
-    for e in load_eval(name):
+    for e in ev_rows:
         ev.setdefault(e["file"], {})[e["view"]] = e["correct"]
     cache = QC_OUT / name / "ideal.csv"
     ideal = {r["file"]: float(r["ideal_v"]) for r in csv.DictReader(open(cache))} if cache.exists() else {}
@@ -210,7 +217,7 @@ def analyze(paint_name, illusion_name, out, n_boot):
                     label=f"{cond}  (threshold {fmt(thr)})")
         ax.axhline(GUESS, ls=":", c="gray", lw=1)
         ax.axvline(V_STRONG, ls="--", c="gray", lw=0.8)
-        ax.set(xlabel="ideal-observer signal v", title=f"Qwen2-VL-2B, {'native' if view == 'native' else '32 px'} view",
+        ax.set(xlabel="ideal-observer signal v", title=f"{VLM_NAME.get(VLM, VLM)}, {'native' if view == 'native' else '32 px'} view",
                ylim=(0, 1.03))
         ax.legend(fontsize=8, frameon=False, loc="upper left")
         for s in ("top", "right"):
@@ -357,13 +364,17 @@ def main():
     a.add_argument("--illusion", default=NAMES["illusion"])
     a.add_argument("--out", default=str(QC_OUT / "formal"))
     a.add_argument("--boot", type=int, default=300, help="bootstrap resamples for threshold CIs")
+    a.add_argument("--vlm", default="qwen2vl2b", help="evaluation tag; other than 2B writes to out/formal_<vlm>")
     args = ap.parse_args()
     if args.cmd == "gen":
         gen(args.cond)
     elif args.cmd == "check":
         check(args.names)
     else:
-        analyze(args.paint, args.illusion, Path(args.out), args.boot)
+        global VLM
+        VLM = args.vlm
+        out = Path(args.out) if VLM == "qwen2vl2b" or args.out != str(QC_OUT / "formal") else QC_OUT / f"formal_{VLM}"
+        analyze(args.paint, args.illusion, out, args.boot)
 
 
 if __name__ == "__main__":

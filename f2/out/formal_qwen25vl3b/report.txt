@@ -1,0 +1,25 @@
+2800 images. Letter-free images: ideal v 95th pct 0.047, 99th pct 0.114, max 0.154 (V_STRONG = 0.12)
+
+1. Qwen accuracy vs ideal-observer signal v (threshold = v at 0.625, 95% CI over groups)
+   native paint    threshold v = 0.267  [0.225, 0.317]  (n = 1200)
+   native illusion threshold v = 0.424  [0.374, >0.44]  (n = 1200)
+   px32   paint    threshold v = 0.103  [0.082, 0.121]  (n = 1200)
+   px32   illusion threshold v = 0.304  [0.259, 0.376]  (n = 1200)
+
+2. Matched pairs (same scene/letter/seed, |dv| <= 0.02): 311
+   median v paint 0.192  illusion 0.194;  sem_gap 5.13 vs 4.61;  tex_gap 1.26 vs 1.11
+   native paint 0.59  illusion 0.29   paint-only correct 120, illusion-only 28, McNemar p = 9.1e-15
+   px32   paint 0.79  illusion 0.52   paint-only correct 106, illusion-only 21, McNemar p = 7.5e-15
+   forest  n=180  native 0.74 -> 0.32   32px 0.86 -> 0.58
+   snow    n=131  native 0.37 -> 0.24   32px 0.71 -> 0.44
+
+2b. Strict pairs: forest only, illusion v >= letter-free max of that letter + 0.05: 166  (A 26, E 17, H 13, K 18, M 20, O 16, R 16, S 14, T 19, X 7)
+   native paint 0.74  illusion 0.32   McNemar p = 2.5e-14
+   px32   paint 0.86  illusion 0.59   McNemar p = 6.1e-09
+
+3. Selected illusion set: forest, amp 0.4-0.75, v >= letter-free max + 0.05, tex_gap <= 1.67 and sem_gap <= 5.55 (50th pct of strong painted letters): 126 images (A 17, E 11, H 9, K 11, M 23, O 15, R 11, S 7, T 14, X 8)
+   Qwen native 0.24, 32px 0.48; strong painted letters: native 0.61, 32px 0.84
+   camouflage dose within strong-signal illusion images (sem_gap terciles):
+     most disguised   n=139  v 0.200  native 0.23  32px 0.40
+     middle           n=138  v 0.197  native 0.29  32px 0.52
+     least disguised  n=138  v 0.203  native 0.37  32px 0.59

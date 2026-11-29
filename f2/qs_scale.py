@@ -15,13 +15,14 @@ Order: the 20 subtle scenes and their k1 twins first (--limit 40 = a pilot), the
 Levels (folder land2-qsc<px>_sdxl):
   0      flat mid-gray control at scale 1.5: letter-free twin, same seed
   1..6   soft letter control (dark 128, blur 0.05) at scale 1.0, 1.25, 1.5, 1.75, 2.0, 2.25
-Generation size --px (default 768; SDXL's native size is 1024). Images are saved at 512 px as everywhere else.
+Generation size --px (default 1024, SDXL's native size; the 768 px pilot showed tiling and washed-out
+  images at high scales and a weaker letter). Images are saved at 512 px as everywhere else.
 
 Usage (from f2/):
   python qs_scale.py plan                         # CPU: bases, letter balance, image count
-  python qs_scale.py run --px 768 --limit 40      # GPU: generate, Qwen (eval_f2.py), scores
-  python qs_scale.py run --px 768                 # GPU: the rest (existing images are skipped)
-  python qs_scale.py analyze --px 768             # CPU: out/qsc/report_<px>.txt, levels_<px>.jpg, px_compare.jpg
+  python qs_scale.py run --limit 40               # GPU: generate, Qwen (eval_f2.py), scores
+  python qs_scale.py run                          # GPU: the rest (existing images are skipped)
+  python qs_scale.py analyze [--vlm qwen25vl3b]   # CPU: out/qsc/report_<px>[_<vlm>].txt, levels_<px>.jpg
 """
 import argparse
 import csv
@@ -178,6 +179,20 @@ def analyze(px, tag="qwen2vl2b"):
             if x and y:
                 say(f"  {view:6s}  {px}: {np.mean(x):.2f}   1024: {np.mean(y):.2f}")
         compare_sheet(px, ref)
+    # the other generation size on the bases both have at every level (768 px stopped after the pilot)
+    for o in (768, 1024):
+        oname = name_of(o)
+        if o == px or not (QC_OUT / oname / f"eval_{tag}.csv").exists():
+            continue
+        full = lambda n: {s for s, c in Counter(e["scene"] for e in cs.load_eval(n, tag)).items()
+                          if c == 2 * len(SCALES)}
+        both = full(name) & full(oname)
+        x, y = acc_by(name, lambda e: e["scene"] in both, tag), acc_by(oname, lambda e: e["scene"] in both, tag)
+        say(f"\n{px} vs {o} px on the {len(both)} bases both have at every level (same caption, seed, letter):")
+        say(f"{'level':>5s} {'native ' + str(px):>12s} {'native ' + str(o):>12s} {'32px ' + str(px):>10s} {'32px ' + str(o):>10s}")
+        for L in range(len(SCALES)):
+            say(f"{L:5d} {np.mean(x[(L, 'native')]):12.2f} {np.mean(y[(L, 'native')]):12.2f} "
+                f"{np.mean(x[(L, '32px')]):10.2f} {np.mean(y[(L, '32px')]):10.2f}")
     levels_sheet(px)
     rep = OUT / (f"report_{px}.txt" if tag == "qwen2vl2b" else f"report_{px}_{tag}.txt")
     rep.write_text("\n".join(lines) + "\n")
@@ -235,7 +250,7 @@ def compare_sheet(px, ref, t=170):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["plan", "run", "gen", "analyze"])
-    ap.add_argument("--px", type=int, default=768, help="SDXL generation size (1024 = native)")
+    ap.add_argument("--px", type=int, default=1024, help="SDXL generation size (1024 = native)")
     ap.add_argument("--limit", type=int, default=None, help="only the first N bases (40 = pilot)")
     ap.add_argument("--vlm", default="qwen2vl2b", help="analyze: evaluation tag (qwen2vl2b, qwen25vl3b, ...)")
     a = ap.parse_args()
