@@ -40,3 +40,24 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.16   (only 32px_16tok right 123, only 112px_16tok right 29, McNemar p = 5.6e-15)
   native -> 112 px content, 256 tok: 112px - native = +0.04   (only 112px right 79, only native right 56, McNemar p = 0.058)
 
+land2-qsc1024_sdxl: qwen2vl7b_e2, 4-way (chance 0.25), calibrated per view on level 0. Token check: OK
+level       native        112px         32px  112px_16tok   32px_16tok
+    0         0.23         0.25         0.23         0.26         0.23
+    1         0.28         0.26         0.28         0.29         0.28
+    2         0.22         0.26         0.35         0.20         0.29
+    3         0.30         0.32         0.49         0.28         0.41
+    4         0.34         0.41         0.70         0.34         0.62
+    5         0.53         0.60         0.84         0.51         0.77
+    6         0.64         0.76         0.90         0.66         0.90
+
+2x2, levels 3+4+5 pooled (n = 600 per cell; native 0.39 [0.35,0.43]):
+                    content 112 px       content 32 px
+256 tokens        0.45 [0.41,0.49]    0.68 [0.64,0.72]
+16 tokens         0.38 [0.34,0.42]    0.60 [0.56,0.64]
+paired differences (same images):
+  fewer tokens, content 112 px:      112px_16tok - 112px = -0.07   (only 112px_16tok right 35, only 112px right 77, McNemar p = 9e-05)
+  fewer tokens, content 32 px:       32px_16tok - 32px = -0.08   (only 32px_16tok right 21, only 32px right 68, McNemar p = 6e-07)
+  less detail, 256 tokens:           32px - 112px = +0.23   (only 32px right 154, only 112px right 14, McNemar p = 5.5e-31)
+  less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.23   (only 32px_16tok right 157, only 112px_16tok right 22, McNemar p = 2.6e-26)
+  native -> 112 px content, 256 tok: 112px - native = +0.05   (only 112px right 61, only native right 28, McNemar p = 0.00061)
+
