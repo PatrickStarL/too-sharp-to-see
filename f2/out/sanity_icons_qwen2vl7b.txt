@@ -1,0 +1,4 @@
+clean icons, qwen2vl7b: 3 sizes x 14 classes x 2 views
+  native acc 1.00  option mass median 1.00 min 0.99
+  32px   acc 1.00  option mass median 1.00 min 0.99
+  per class (right of 6): heart 6  house 6  car 6  bird 6  apple 6  moon 6  anchor 6  plane 6  key 6  rocket 6  star 6  sun 6  leaf 6  hand 6

@@ -24,6 +24,17 @@ qwen25vl3b: level (amp)   icons native / 32px     letters native / 32px
    icons   threshold in v (acc 0.625): native 0.500, 32px 0.285
    letters threshold in v (acc 0.625): native 0.267, 32px 0.103
 
+qwen2vl7b: level (amp)   icons native / 32px     letters native / 32px
+   L0 (0.00)        0.31 / 0.29            nan / nan
+   L1 (0.11)        0.29 / 0.36            nan / nan
+   L2 (0.25)        0.26 / 0.47            nan / nan
+   L3 (0.40)        0.32 / 0.72            nan / nan
+   L4 (0.55)        0.51 / 0.82            nan / nan
+   L5 (0.75)        0.73 / 0.94            nan / nan
+   L6 (1.00)        0.81 / 0.92            nan / nan
+   icons, levels 2-4 (n=600): 32px - native +0.31 (McNemar p = 2.2e-34)
+   icons   threshold in v (acc 0.625): native 0.359, 32px 0.174
+
 pixel observer v by level (median): icons -0.036 0.078 0.179 0.228 0.243 0.245 0.239 | letters -0.033 0.080 0.153 0.187 0.197 0.188 0.180
 
 == IllusionBench-ICON sample: 6 categories x 4 strengths x 40, 4-way A-D (chance 0.25), uncalibrated
