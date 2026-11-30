@@ -1,0 +1,264 @@
+"""Layer probes in Qwen2-VL-2B: at which layer is the letter evidence still there, where does it get lost, and
+where do the letter kinds (painted / disguised) and the views (native / 32 px) part ways?
+
+  extract [--sets ...] [--limit N]   GPU: one forward pass per image and view with a neutral prompt (no answer
+                                     options); keeps, pooled to a 4 x 4 grid of the image, the patch embedding,
+                                     vision blocks 3, 7, ..., 31, the merger output and LLM layers 0, 4, ..., 28
+                                     at the image tokens, plus the last token of the LLM layers.
+                                     -> out/probe/feats/<set>_<view>.npz (float16; large, not for git)
+  probe                              CPU: linear probe per (set, view, layer), 5-fold cross-validation grouped by
+                                     base image (scene, seed): standardise -> PCA 256 -> logistic regression.
+                                       painted, disguised   letter identity, levels 1-6 (10-way; also scored 4-way
+                                                            on each image's own answer options, chance 0.25, to sit
+                                                            next to the model's answers); shuffled-label control
+                                       structure (E8)       letter present or not, L1 vs L0 twin (chance 0.5)
+                                     Baseline "pixels": the 32 x 32 grayscale image itself.
+                                     -> out/probe/probe.csv, report.txt
+  fig                                CPU -> out/probe/fig_probe.png (+ numbers in probe.csv)
+
+Views are those of eval_views.py (native, px32: 448 x 448, 256 visual tokens). The image tokens come before the
+question in the chat template, so their states do not depend on the prompt; the last token does.
+"""
+import argparse
+import csv
+import time
+
+import numpy as np
+
+from common import DATA, LETTERS, QC_OUT, image_name, load_rgb, options_for, read_meta
+
+OUT = QC_OUT / "probe"
+SETS = {"painted": "formal-paint_sd15", "disguised": "formal-i2i0.7_sd15", "structure": "curated_gpt"}
+VIEWS = ["native", "px32"]
+VBLOCKS = [3, 7, 11, 15, 19, 23, 27, 31]
+LLAYERS = [0, 4, 8, 12, 16, 20, 24, 28]
+PROMPT = ("This image may contain a large capital letter formed by the overall pattern of the scene. "
+          "Which letter is it? Answer with one letter only.")
+GRID = 4
+
+
+def layer_names():
+    return (["pixels", "v_embed"] + [f"v{b:02d}" for b in VBLOCKS] + ["merger"]
+            + [f"l{i:02d}" for i in LLAYERS] + [f"l{i:02d}_last" for i in LLAYERS])
+
+
+# ------------------------------------------------------------------ GPU: features
+def pool_vision(x, side):
+    """Vision tokens come in 2 x 2 merge windows: (h2, w2, dh, dw). -> (GRID * GRID * D,) mean-pooled."""
+    D, h2 = x.shape[-1], side // 2
+    g = x.reshape(h2, h2, 2, 2, D).permute(0, 2, 1, 3, 4).reshape(side, side, D)
+    k = side // GRID
+    return g.reshape(GRID, k, GRID, k, D).mean((1, 3)).reshape(-1)
+
+
+def pool_merged(x, side):
+    D, k = x.shape[-1], side // GRID
+    return x.reshape(side, side, D).reshape(GRID, k, GRID, k, D).mean((1, 3)).reshape(-1)
+
+
+def extract(sets, limit):
+    import torch
+    from PIL import Image
+
+    import eval_f2
+    import eval_views as ev
+    q = eval_f2.Qwen()
+    model, proc = q.model, q.proc
+    core = getattr(model, "model", model)
+    visual = core.visual
+    grab = {}
+    hooks = [visual.blocks[0].register_forward_pre_hook(lambda m, a: grab.__setitem__("v_embed", a[0]))]
+    for b in VBLOCKS:
+        hooks.append(visual.blocks[b].register_forward_hook(
+            lambda m, a, o, b=b: grab.__setitem__(f"v{b:02d}", o[0] if isinstance(o, tuple) else o)))
+    hooks.append(visual.merger.register_forward_hook(lambda m, a, o: grab.__setitem__("merger", o)))
+    img_id = model.config.image_token_id
+    names = [n for n in layer_names() if n != "pixels"]
+    OUT.joinpath("feats").mkdir(parents=True, exist_ok=True)
+    for key in sets:
+        rows = read_meta(DATA / SETS[key])
+        if limit:
+            rows = rows[:limit]
+        for view in VIEWS:
+            feats, meta, t0 = {n: [] for n in names + ["pixels"]}, [], time.time()
+            for r in rows:
+                img = ev.make_view(load_rgb(r["path"]), view)
+                msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": PROMPT}]}]
+                text = proc.apply_chat_template(msgs, add_generation_prompt=True)
+                inp = proc(text=[text], images=[img], return_tensors="pt").to("cuda")
+                _, gh, gw = [int(x) for x in inp["image_grid_thw"][0]]
+                assert gh == gw == 32, (gh, gw)
+                with torch.no_grad():
+                    out = model(**inp, output_hidden_states=True)
+                pos = (inp["input_ids"][0] == img_id).nonzero()[:, 0]
+                assert len(pos) == 256, len(pos)
+                vec = {"v_embed": pool_vision(grab["v_embed"].float(), gh)}
+                for b in VBLOCKS:
+                    vec[f"v{b:02d}"] = pool_vision(grab[f"v{b:02d}"].float(), gh)
+                vec["merger"] = pool_merged(grab["merger"].float(), gh // 2)
+                for i in LLAYERS:
+                    hs = out.hidden_states[i][0].float()
+                    vec[f"l{i:02d}"] = pool_merged(hs[pos], gh // 2)
+                    vec[f"l{i:02d}_last"] = hs[-1]
+                for n in names:
+                    feats[n].append(vec[n].cpu().numpy().astype(np.float16))
+                small = np.asarray(img.convert("L").resize((32, 32), Image.BOX), np.float16).reshape(-1) / 255
+                feats["pixels"].append(small)
+                meta.append((r["file"], r["scene"], r["letter"], r["seed"], r["level"]))
+            f = OUT / "feats" / f"{key}_{view}.npz"
+            np.savez(f, meta=np.array(meta, dtype=object), **{n: np.stack(v) for n, v in feats.items()})
+            print(f"{key} {view}: {len(rows)} images in {time.time() - t0:.0f}s -> {f}", flush=True)
+    for h in hooks:
+        h.remove()
+
+
+# ------------------------------------------------------------------ CPU: probes
+def fit_cv(X, y, groups, n_comp=256, seed=0):
+    """Out-of-fold class probabilities from standardise -> PCA -> logistic regression, 5 grouped folds."""
+    from sklearn.decomposition import PCA
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import GroupKFold
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    classes = np.unique(y)
+    P = np.zeros((len(y), len(classes)))
+    for tr, te in GroupKFold(5).split(X, y, groups):
+        k = min(n_comp, len(tr) - 1, X.shape[1])
+        m = make_pipeline(StandardScaler(), PCA(k, random_state=seed),
+                          LogisticRegression(C=0.5, max_iter=3000))
+        m.fit(X[tr], y[tr])
+        P[te] = m.predict_proba(X[te])
+    return classes, P
+
+
+def probe():
+    pairs = list(csv.DictReader(open(QC_OUT / "formal" / "strict_pairs.csv")))
+    pair_files = {"painted": {p["paint_file"] for p in pairs}, "disguised": {p["illusion_file"] for p in pairs}}
+    rows, lines, rng = [], [], np.random.default_rng(0)
+
+    def say(s=""):
+        print(s, flush=True)
+        lines.append(s)
+
+    for key in SETS:
+        for view in VIEWS:
+            f = OUT / "feats" / f"{key}_{view}.npz"
+            if not f.exists():
+                continue
+            z = np.load(f, allow_pickle=True)
+            meta = z["meta"]
+            file, scene, letter, seed, level = (np.array([m[i] for m in meta]) for i in range(5))
+            level, seed = level.astype(int), seed.astype(int)
+            if key == "structure":
+                sel = np.arange(len(meta))
+                y = (level > 0).astype(int)
+                groups = scene
+                task = "present (L1 vs L0), chance 0.50"
+            else:
+                sel = np.where(level > 0)[0]
+                y = np.array([LETTERS.index(L) for L in letter[sel]])
+                groups = np.array([f"{s}_{k}" for s, k in zip(scene[sel], seed[sel])])
+                task = "letter 10-way (chance 0.10) / 4-way on its options (chance 0.25)"
+            say(f"\n{key} ({SETS[key]}), {view}: n = {len(sel)}, {task}")
+            for name in layer_names():
+                X = z[name][sel].astype(np.float32)
+                t0 = time.time()
+                classes, P = fit_cv(X, y, groups)
+                acc = float(np.mean(classes[P.argmax(1)] == y))
+                row = dict(set=key, view=view, layer=name, n=len(sel), acc=round(acc, 4))
+                if key != "structure":
+                    acc4, ok_pair = [], []
+                    for j, i in enumerate(sel):
+                        opts, _ = options_for(image_name(scene[i], letter[i], seed[i], level[i]), letter[i])
+                        cols = [int(np.where(classes == LETTERS.index(o))[0][0]) for o in opts]
+                        hit = opts[int(np.argmax(P[j, cols]))] == letter[i]
+                        acc4.append(hit)
+                        if file[i] in pair_files[key]:
+                            ok_pair.append(hit)
+                    row.update(acc4=round(float(np.mean(acc4)), 4),
+                               acc4_pairs=round(float(np.mean(ok_pair)), 4) if ok_pair else "",
+                               n_pairs=len(ok_pair))
+                    for L in range(1, 7):
+                        m = level[sel] == L
+                        row[f"acc4_L{L}"] = round(float(np.mean(np.array(acc4)[m])), 4)
+                if name in ("pixels", "merger", "l28_last"):
+                    _, Ps = fit_cv(X, rng.permutation(y), groups)
+                    row["shuffled"] = round(float(np.mean(np.unique(y)[Ps.argmax(1)] == y)), 4)
+                rows.append(row)
+                say(f"  {name:9s} acc {acc:.2f}" + (f"  4-way {row['acc4']:.2f}  pairs {row['acc4_pairs']}"
+                                                     if key != "structure" else "")
+                    + (f"  shuffled {row['shuffled']:.2f}" if "shuffled" in row else "")
+                    + f"  ({time.time() - t0:.0f}s)")
+    if not rows:
+        raise SystemExit("no features in out/probe/feats/ yet: run `probe_layers.py extract` on the GPU first")
+    keys = sorted({k for r in rows for k in r}, key=lambda k: list(rows[0]).index(k) if k in rows[0] else 99)
+    with open(OUT / "probe.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keys, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    (OUT / "report.txt").write_text("\n".join(lines) + "\n")
+    print(OUT / "probe.csv", OUT / "report.txt")
+
+
+# ------------------------------------------------------------------ CPU: figure
+def fig():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import eval_views as ev
+    rows = list(csv.DictReader(open(OUT / "probe.csv")))
+    order = [n for n in layer_names() if not n.endswith("_last")]
+    lab = ["pixels", "embed"] + [f"V{b}" for b in VBLOCKS] + ["merger"] + [f"L{i}" for i in LLAYERS]
+    col = {"painted": ev.SET_COL["painted"], "disguised": ev.SET_COL["disguised"],
+           "structure": ev.SET_COL["structure"]}
+    fig_, axs = plt.subplots(1, 2, figsize=(13, 4.4), gridspec_kw={"width_ratios": [2, 1]})
+    ax = axs[0]
+    for key in ("painted", "disguised"):
+        for view, ls, mk in [("native", "-", "o"), ("px32", "--", "s")]:
+            d = {r["layer"]: float(r["acc4"]) for r in rows if r["set"] == key and r["view"] == view}
+            if d:
+                ax.plot(range(len(order)), [d.get(n, np.nan) for n in order], ls=ls, marker=mk, ms=6,
+                        color=col[key], lw=2, mec="white", label=f"{key}, {'native' if view == 'native' else '32 px'}")
+    ax.axhline(0.25, color=ev.MUTED, ls=":", lw=1)
+    ax.axvspan(1.5, 1.5 + len(VBLOCKS) + 0.5, color=ev.GRID, alpha=0.35, lw=0)
+    ax.text(5.5, 0.03, "vision encoder", ha="center", color=ev.MUTED, fontsize=9)
+    ax.text(len(order) - 4.5, 0.03, "language model (image tokens)", ha="center", color=ev.MUTED, fontsize=9)
+    ax.set_xticks(range(len(order)), lab, rotation=45, fontsize=9)
+    ax.set_ylim(0, 1.03)
+    ax.set_ylabel("probe accuracy, 4-way on the answer options")
+    ax.set_title("Letter identity, levels 1-6 (painted vs disguised)", fontsize=11)
+    ax.legend(frameon=False, fontsize=9, ncol=2, loc="lower left", bbox_to_anchor=(0, 0.07))
+    ax = axs[1]
+    for view, ls, mk in [("native", "-", "o"), ("px32", "--", "s")]:
+        d = {r["layer"]: float(r["acc"]) for r in rows if r["set"] == "structure" and r["view"] == view}
+        if d:
+            ax.plot(range(len(order)), [d.get(n, np.nan) for n in order], ls=ls, marker=mk, ms=6,
+                    color=col["structure"], lw=2, mec="white", label=f"E8, {'native' if view == 'native' else '32 px'}")
+    ax.axhline(0.5, color=ev.MUTED, ls=":", lw=1)
+    ax.set_xticks(range(len(order)), lab, rotation=45, fontsize=8)
+    ax.set_ylim(0.3, 1.03)
+    ax.set_title("E8: letter present (L1) vs absent (L0)", fontsize=11)
+    ax.legend(frameon=False, fontsize=9)
+    for a in axs:
+        a.grid(axis="y", color=ev.GRID, lw=0.8)
+        a.spines[["top", "right"]].set_visible(False)
+    fig_.suptitle("Qwen2-VL-2B: where the letter evidence is kept and where it is lost", fontsize=13)
+    fig_.tight_layout()
+    fig_.savefig(OUT / "fig_probe.png", dpi=200, bbox_inches="tight")
+    print(OUT / "fig_probe.png")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("cmd", choices=["extract", "probe", "fig"])
+    ap.add_argument("--sets", nargs="*", default=list(SETS), choices=list(SETS))
+    ap.add_argument("--limit", type=int, default=0, help="extract: only the first N images of each set (smoke test)")
+    a = ap.parse_args()
+    if a.cmd == "extract":
+        extract(a.sets, a.limit)
+    else:
+        (probe if a.cmd == "probe" else fig)()
+
+
+if __name__ == "__main__":
+    main()

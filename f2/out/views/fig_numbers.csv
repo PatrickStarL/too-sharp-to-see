@@ -1,0 +1,181 @@
+figure,model,set,view,k,n,acc,lo,hi
+bars,qwen2vl2b,painted,native,96,136,0.7059,0.6245,0.776
+bars,pixel observer,painted,native,136,136,1.0,,
+bars,qwen2vl2b,painted,px32,128,136,0.9412,0.8882,0.9699
+bars,pixel observer,painted,px32,136,136,1.0,,
+bars,qwen2vl2b,qr,native,106,300,0.3533,0.3014,0.409
+bars,pixel observer,qr,native,300,300,1.0,,
+bars,qwen2vl2b,qr,px32,182,300,0.6067,0.5504,0.6603
+bars,pixel observer,qr,px32,300,300,1.0,,
+bars,qwen2vl2b,disguised,native,52,166,0.3133,0.2476,0.3874
+bars,pixel observer,disguised,native,166,166,1.0,,
+bars,qwen2vl2b,disguised,px32,75,166,0.4518,0.378,0.5278
+bars,pixel observer,disguised,px32,166,166,1.0,,
+bars,qwen2vl2b,structure,native,65,110,0.5909,0.4975,0.6782
+bars,qwen2vl2b,structure,px32,64,110,0.5818,0.4884,0.6697
+bars,qwen25vl3b,painted,native,100,136,0.7353,0.6554,0.8022
+bars,qwen25vl3b,painted,px32,118,136,0.8676,0.8005,0.9146
+bars,qwen25vl3b,qr,native,91,300,0.3033,0.2541,0.3576
+bars,qwen25vl3b,qr,px32,129,300,0.43,0.3752,0.4866
+bars,qwen25vl3b,disguised,native,53,166,0.3193,0.2531,0.3936
+bars,qwen25vl3b,disguised,px32,100,166,0.6024,0.5265,0.6737
+bars,qwen25vl3b,structure,native,58,110,0.5273,0.4346,0.6181
+bars,qwen25vl3b,structure,px32,49,110,0.4455,0.356,0.5386
+bars,qwen2vl7b,painted,native,99,136,0.7279,0.6477,0.7957
+bars,qwen2vl7b,painted,px32,124,136,0.9118,0.8521,0.9488
+bars,qwen2vl7b,qr,native,115,300,0.3833,0.3301,0.4395
+bars,qwen2vl7b,qr,px32,184,300,0.6133,0.5571,0.6667
+bars,qwen2vl7b,disguised,native,61,166,0.3675,0.2979,0.443
+bars,qwen2vl7b,disguised,px32,103,166,0.6205,0.5447,0.6908
+bars,qwen2vl7b,structure,native,69,110,0.6273,0.5341,0.7119
+bars,qwen2vl7b,structure,px32,61,110,0.5545,0.4614,0.644
+band,qwen2vl2b,painted,native,96,136,0.7059,0.6245,0.776
+band,pixel observer,painted,native,136,136,1.0,,
+band,qwen2vl2b,painted,px32,128,136,0.9412,0.8882,0.9699
+band,pixel observer,painted,px32,136,136,1.0,,
+band,qwen2vl2b,painted,hp,87,136,0.6397,0.5562,0.7155
+band,pixel observer,painted,hp,136,136,1.0,,
+band,qwen2vl2b,qr,native,106,300,0.3533,0.3014,0.409
+band,pixel observer,qr,native,300,300,1.0,,
+band,qwen2vl2b,qr,px32,182,300,0.6067,0.5504,0.6603
+band,pixel observer,qr,px32,300,300,1.0,,
+band,qwen2vl2b,qr,hp,84,300,0.28,0.2322,0.3333
+band,pixel observer,qr,hp,300,300,1.0,,
+band,qwen2vl2b,disguised,native,52,166,0.3133,0.2476,0.3874
+band,pixel observer,disguised,native,166,166,1.0,,
+band,qwen2vl2b,disguised,px32,75,166,0.4518,0.378,0.5278
+band,pixel observer,disguised,px32,166,166,1.0,,
+band,qwen2vl2b,disguised,hp,78,166,0.4699,0.3955,0.5456
+band,pixel observer,disguised,hp,166,166,1.0,,
+band,qwen2vl2b,structure,native,65,110,0.5909,0.4975,0.6782
+band,qwen2vl2b,structure,px32,64,110,0.5818,0.4884,0.6697
+band,qwen2vl2b,structure,hp,67,110,0.6091,0.5157,0.6951
+band,qwen25vl3b,painted,native,100,136,0.7353,0.6554,0.8022
+band,qwen25vl3b,painted,px32,118,136,0.8676,0.8005,0.9146
+band,qwen25vl3b,painted,hp,94,136,0.6912,0.6092,0.7627
+band,qwen25vl3b,qr,native,91,300,0.3033,0.2541,0.3576
+band,qwen25vl3b,qr,px32,129,300,0.43,0.3752,0.4866
+band,qwen25vl3b,qr,hp,77,300,0.2567,0.2105,0.309
+band,qwen25vl3b,disguised,native,53,166,0.3193,0.2531,0.3936
+band,qwen25vl3b,disguised,px32,100,166,0.6024,0.5265,0.6737
+band,qwen25vl3b,disguised,hp,65,166,0.3916,0.3206,0.4675
+band,qwen25vl3b,structure,native,58,110,0.5273,0.4346,0.6181
+band,qwen25vl3b,structure,px32,49,110,0.4455,0.356,0.5386
+band,qwen25vl3b,structure,hp,52,110,0.4727,0.3819,0.5654
+band,qwen2vl7b,painted,native,99,136,0.7279,0.6477,0.7957
+band,qwen2vl7b,painted,px32,124,136,0.9118,0.8521,0.9488
+band,qwen2vl7b,painted,hp,95,136,0.6985,0.6168,0.7693
+band,qwen2vl7b,qr,native,115,300,0.3833,0.3301,0.4395
+band,qwen2vl7b,qr,px32,184,300,0.6133,0.5571,0.6667
+band,qwen2vl7b,qr,hp,74,300,0.2467,0.2013,0.2984
+band,qwen2vl7b,disguised,native,61,166,0.3675,0.2979,0.443
+band,qwen2vl7b,disguised,px32,103,166,0.6205,0.5447,0.6908
+band,qwen2vl7b,disguised,hp,84,166,0.506,0.4307,0.5811
+band,qwen2vl7b,structure,native,69,110,0.6273,0.5341,0.7119
+band,qwen2vl7b,structure,px32,61,110,0.5545,0.4614,0.644
+band,qwen2vl7b,structure,hp,67,110,0.6091,0.5157,0.6951
+scale,qwen2vl2b,painted,native,,,0.7059,,
+scale,qwen2vl2b,painted,px96,,,0.7941,,
+scale,qwen2vl2b,painted,px64,,,0.8456,,
+scale,qwen2vl2b,painted,px48,,,0.8603,,
+scale,qwen2vl2b,painted,px32,,,0.9412,,
+scale,qwen2vl2b,painted,px24,,,0.9044,,
+scale,qwen2vl2b,painted,px16,,,0.9412,,
+scale,qwen2vl2b,qr,native,,,0.3533,,
+scale,qwen2vl2b,qr,px96,,,0.4,,
+scale,qwen2vl2b,qr,px64,,,0.47,,
+scale,qwen2vl2b,qr,px48,,,0.52,,
+scale,qwen2vl2b,qr,px32,,,0.6067,,
+scale,qwen2vl2b,qr,px24,,,0.6233,,
+scale,qwen2vl2b,qr,px16,,,0.6167,,
+scale,qwen2vl2b,disguised,native,,,0.3133,,
+scale,qwen2vl2b,disguised,px96,,,0.3735,,
+scale,qwen2vl2b,disguised,px64,,,0.4518,,
+scale,qwen2vl2b,disguised,px48,,,0.4096,,
+scale,qwen2vl2b,disguised,px32,,,0.4518,,
+scale,qwen2vl2b,disguised,px24,,,0.5361,,
+scale,qwen2vl2b,disguised,px16,,,0.6928,,
+scale,qwen2vl2b,structure,native,,,0.5909,,
+scale,qwen2vl2b,structure,px96,,,0.7,,
+scale,qwen2vl2b,structure,px64,,,0.6727,,
+scale,qwen2vl2b,structure,px48,,,0.6727,,
+scale,qwen2vl2b,structure,px32,,,0.5818,,
+scale,qwen2vl2b,structure,px24,,,0.5273,,
+scale,qwen2vl2b,structure,px16,,,0.3364,,
+scale,pixel observer,painted,native,,,1.0,,
+scale,pixel observer,painted,px96,,,1.0,,
+scale,pixel observer,painted,px64,,,1.0,,
+scale,pixel observer,painted,px48,,,1.0,,
+scale,pixel observer,painted,px32,,,1.0,,
+scale,pixel observer,painted,px24,,,1.0,,
+scale,pixel observer,painted,px16,,,1.0,,
+scale,pixel observer,disguised,native,,,1.0,,
+scale,pixel observer,disguised,px96,,,1.0,,
+scale,pixel observer,disguised,px64,,,1.0,,
+scale,pixel observer,disguised,px48,,,1.0,,
+scale,pixel observer,disguised,px32,,,1.0,,
+scale,pixel observer,disguised,px24,,,1.0,,
+scale,pixel observer,disguised,px16,,,1.0,,
+scale,pixel observer,qr,native,,,1.0,,
+scale,pixel observer,qr,px96,,,1.0,,
+scale,pixel observer,qr,px64,,,1.0,,
+scale,pixel observer,qr,px48,,,1.0,,
+scale,pixel observer,qr,px32,,,1.0,,
+scale,pixel observer,qr,px24,,,1.0,,
+scale,pixel observer,qr,px16,,,1.0,,
+scale,qwen25vl3b,painted,native,,,0.7353,,
+scale,qwen25vl3b,painted,px96,,,0.7426,,
+scale,qwen25vl3b,painted,px64,,,0.7794,,
+scale,qwen25vl3b,painted,px48,,,0.8235,,
+scale,qwen25vl3b,painted,px32,,,0.8676,,
+scale,qwen25vl3b,painted,px24,,,0.8824,,
+scale,qwen25vl3b,painted,px16,,,0.8971,,
+scale,qwen25vl3b,qr,native,,,0.3033,,
+scale,qwen25vl3b,qr,px96,,,0.3167,,
+scale,qwen25vl3b,qr,px64,,,0.3933,,
+scale,qwen25vl3b,qr,px48,,,0.4067,,
+scale,qwen25vl3b,qr,px32,,,0.43,,
+scale,qwen25vl3b,qr,px24,,,0.5133,,
+scale,qwen25vl3b,qr,px16,,,0.62,,
+scale,qwen25vl3b,disguised,native,,,0.3193,,
+scale,qwen25vl3b,disguised,px96,,,0.4277,,
+scale,qwen25vl3b,disguised,px64,,,0.4398,,
+scale,qwen25vl3b,disguised,px48,,,0.5,,
+scale,qwen25vl3b,disguised,px32,,,0.6024,,
+scale,qwen25vl3b,disguised,px24,,,0.5843,,
+scale,qwen25vl3b,disguised,px16,,,0.6867,,
+scale,qwen25vl3b,structure,native,,,0.5273,,
+scale,qwen25vl3b,structure,px96,,,0.5636,,
+scale,qwen25vl3b,structure,px64,,,0.5091,,
+scale,qwen25vl3b,structure,px48,,,0.5364,,
+scale,qwen25vl3b,structure,px32,,,0.4455,,
+scale,qwen25vl3b,structure,px24,,,0.3455,,
+scale,qwen25vl3b,structure,px16,,,0.3091,,
+scale,qwen2vl7b,painted,native,,,0.7279,,
+scale,qwen2vl7b,painted,px96,,,0.8235,,
+scale,qwen2vl7b,painted,px64,,,0.8456,,
+scale,qwen2vl7b,painted,px48,,,0.875,,
+scale,qwen2vl7b,painted,px32,,,0.9118,,
+scale,qwen2vl7b,painted,px24,,,0.9044,,
+scale,qwen2vl7b,painted,px16,,,0.9559,,
+scale,qwen2vl7b,qr,native,,,0.3833,,
+scale,qwen2vl7b,qr,px96,,,0.3967,,
+scale,qwen2vl7b,qr,px64,,,0.4767,,
+scale,qwen2vl7b,qr,px48,,,0.5533,,
+scale,qwen2vl7b,qr,px32,,,0.6133,,
+scale,qwen2vl7b,qr,px24,,,0.6567,,
+scale,qwen2vl7b,qr,px16,,,0.65,,
+scale,qwen2vl7b,disguised,native,,,0.3675,,
+scale,qwen2vl7b,disguised,px96,,,0.4398,,
+scale,qwen2vl7b,disguised,px64,,,0.5301,,
+scale,qwen2vl7b,disguised,px48,,,0.5241,,
+scale,qwen2vl7b,disguised,px32,,,0.6205,,
+scale,qwen2vl7b,disguised,px24,,,0.7169,,
+scale,qwen2vl7b,disguised,px16,,,0.759,,
+scale,qwen2vl7b,structure,native,,,0.6273,,
+scale,qwen2vl7b,structure,px96,,,0.6818,,
+scale,qwen2vl7b,structure,px64,,,0.6727,,
+scale,qwen2vl7b,structure,px48,,,0.6727,,
+scale,qwen2vl7b,structure,px32,,,0.5545,,
+scale,qwen2vl7b,structure,px24,,,0.4636,,
+scale,qwen2vl7b,structure,px16,,,0.3545,,

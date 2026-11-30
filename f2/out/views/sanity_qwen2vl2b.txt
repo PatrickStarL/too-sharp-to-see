@@ -1,0 +1,11 @@
+clean letters, qwen2vl2b, 30 per view
+  native  acc 1.00  option mass median 0.99
+  px96    acc 1.00  option mass median 0.99
+  px64    acc 1.00  option mass median 0.99
+  px48    acc 1.00  option mass median 0.99
+  px32    acc 1.00  option mass median 0.99
+  px24    acc 1.00  option mass median 0.99
+  px16    acc 1.00  option mass median 0.99
+  hp      acc 0.97  option mass median 0.99
+  gray    acc 1.00  option mass median 0.99
+  gray32  acc 1.00  option mass median 0.99

@@ -72,6 +72,8 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `f2/eval_icons.py` | 图标评测：答案是物体名这个 token（和字母同样读法与校准）；`--sanity` 干净剪影自检，`--ib` 测 IllusionBench-ICON 抽样（960 张，CC BY-NC 4.0，`ib-fetch` 下载），`ideal` 算像素参照观察者 v，`analyze` 出 `f2/out/icons/report.txt` |
 | `f2/slide_figs.py` | 汇报用图的底稿（只用 CPU）：分级曲线、门槛、两张 2×2、同背景对照、画上去 vs 藏成物体和配对样图；输出 `f2/out/slides/`，每张图配一份同名 CSV |
 | `f2/curated.py` | 精选集（E8+）：`prep <文件夹>` 把交来的图裁成正方形、存成 512px PNG、写 meta.csv，放到 `data/f2/curated_gpt/`；评测后 `analyze` 出准确率和配对检验，`sheet` 出案例页 `f2/out/curated/cases_<name>.jpg` |
+| `f2/eval_views.py` | 11-30：四类字母（画上去、QR、伪装、E8 结构字母）× 10 种视图（原图、96–16px、只留高频、灰度、灰度 32px）。`run --model 2b/3b/7b` 评测（GPU），`observer` 像素观察者（四选一、自己选模糊档），`freq` 字母能量落在低频的比例，`analyze` 出报告，`fig` 出三张图；输出 `f2/out/views/`。`sheet` 出的样图含 E8 的图，不进 git |
+| `f2/probe_layers.py` | 11-30：Qwen2-VL-2B 逐层线性探针。`extract`（GPU）抽像素、编码器各层、merger、语言模型各层的特征（4×4 池化，`.npz` 很大，不进 git），`probe`（CPU）按底图分组 5 折交叉验证，`fig` 出图；输出 `f2/out/probe/` |
 | `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
 | `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
 | `f2/subtle_gallery.py` | 本地 HTML 图库，生成在 `data/` 下，不进 git |
@@ -101,6 +103,7 @@ AWS 机器（g6.xlarge）只有 16 GB 内存，一次只能跑一个模型任务
 | `f2/aws/run_more.sh [STEP ...]` | c：精选集用 2B、3B、7B 评测（需要先把 `data/f2/curated_gpt/` 传上去，没有就跳过）；w：`run_2x2_window.py`；g：`eval_global.py`；h：HC-Bench 用 3B；i：图标试点（生成 + 2B、3B、7B 自检和评测，需要把 `data/icons/` 传上去）；x：IllusionBench-ICON 抽样。默认全跑，约 1.5 小时 |
 | `f2/aws/run_e2.sh [NAME ...]` | `eval_tokens.py`：2B、3B 各跑干净字母自检和 5 种视图，默认分级集 |
 | `f2/aws/run_3b.sh` | Qwen2.5-VL-3B：干净字母自检，然后评测分级数据集和正式集的两组（画上去、重绘） |
+| `f2/aws/run_1130_part{1,2,3}.sh` | 11-30 的三段接力：1 精选集 E8 用 2B、3B、7B，正式集两组用 7B；2 `eval_views.py` 三个模型；3 `probe_layers.py`（先 3 张图冒烟测试）。每段等上一段结束再开始，最后一段留同步窗口后关机 |
 
 ## 环境
 
