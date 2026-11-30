@@ -1,0 +1,56 @@
+land2-qsc1024_sdxl subset, question 'light' (yes/no) and 'name' (no options); same images for every model; 95% Wilson intervals
+qwen4-max: 1600 answers, 0 yes/no answers could not be read (counted as no)
+
+qwen4-max  native
+  level 0  n=200  says yes 0.06 [0.03,0.10]   <- false alarms
+  level 1  n= 50  says yes 0.16 [0.08,0.29]   right letter too 0.04 [0.01,0.13]
+  level 2  n= 50  says yes 0.22 [0.13,0.35]   right letter too 0.06 [0.02,0.16]
+  level 3  n= 50  says yes 0.22 [0.13,0.35]   right letter too 0.10 [0.04,0.21]
+  level 4  n= 50  says yes 0.48 [0.35,0.61]   right letter too 0.18 [0.10,0.31]
+  level 5  n= 50  says yes 0.66 [0.52,0.78]   right letter too 0.42 [0.29,0.56]
+  level 6  n= 50  says yes 0.72 [0.58,0.83]   right letter too 0.50 [0.37,0.63]
+
+qwen4-max  32px
+  level 0  n=200  says yes 0.01 [0.00,0.04]   <- false alarms
+  level 1  n= 50  says yes 0.14 [0.07,0.26]   right letter too 0.06 [0.02,0.16]
+  level 2  n= 50  says yes 0.32 [0.21,0.46]   right letter too 0.14 [0.07,0.26]
+  level 3  n= 50  says yes 0.38 [0.26,0.52]   right letter too 0.26 [0.16,0.40]
+  level 4  n= 50  says yes 0.66 [0.52,0.78]   right letter too 0.58 [0.44,0.71]
+  level 5  n= 50  says yes 0.82 [0.69,0.90]   right letter too 0.78 [0.65,0.87]
+  level 6  n= 50  says yes 0.86 [0.74,0.93]   right letter too 0.80 [0.67,0.89]
+
+qwen2vl2b  native
+  level 0  n=200  says yes 0.01 [0.01,0.04]   <- false alarms
+  level 1  n= 50  says yes 0.02 [0.00,0.10]   right letter too 0.00 [0.00,0.07]
+  level 2  n= 50  says yes 0.02 [0.00,0.10]   right letter too 0.00 [0.00,0.07]
+  level 3  n= 50  says yes 0.10 [0.04,0.21]   right letter too 0.04 [0.01,0.13]
+  level 4  n= 50  says yes 0.22 [0.13,0.35]   right letter too 0.10 [0.04,0.21]
+  level 5  n= 50  says yes 0.50 [0.37,0.63]   right letter too 0.28 [0.17,0.42]
+  level 6  n= 50  says yes 0.66 [0.52,0.78]   right letter too 0.46 [0.33,0.60]
+
+qwen2vl2b  32px
+  level 0  n=200  says yes 0.03 [0.01,0.06]   <- false alarms
+  level 1  n= 50  says yes 0.08 [0.03,0.19]   right letter too 0.00 [0.00,0.07]
+  level 2  n= 50  says yes 0.16 [0.08,0.29]   right letter too 0.12 [0.06,0.24]
+  level 3  n= 50  says yes 0.32 [0.21,0.46]   right letter too 0.16 [0.08,0.29]
+  level 4  n= 50  says yes 0.62 [0.48,0.74]   right letter too 0.46 [0.33,0.60]
+  level 5  n= 50  says yes 0.86 [0.74,0.93]   right letter too 0.74 [0.60,0.84]
+  level 6  n= 50  says yes 0.86 [0.74,0.93]   right letter too 0.80 [0.67,0.89]
+
+qwen2vl7b  native
+  level 0  n=200  says yes 0.01 [0.00,0.03]   <- false alarms
+  level 1  n= 50  says yes 0.04 [0.01,0.13]   right letter too 0.02 [0.00,0.10]
+  level 2  n= 50  says yes 0.06 [0.02,0.16]   right letter too 0.00 [0.00,0.07]
+  level 3  n= 50  says yes 0.24 [0.14,0.37]   right letter too 0.08 [0.03,0.19]
+  level 4  n= 50  says yes 0.32 [0.21,0.46]   right letter too 0.14 [0.07,0.26]
+  level 5  n= 50  says yes 0.66 [0.52,0.78]   right letter too 0.38 [0.26,0.52]
+  level 6  n= 50  says yes 0.76 [0.63,0.86]   right letter too 0.54 [0.40,0.67]
+
+qwen2vl7b  32px
+  level 0  n=200  says yes 0.17 [0.12,0.23]   <- false alarms
+  level 1  n= 50  says yes 0.22 [0.13,0.35]   right letter too 0.08 [0.03,0.19]
+  level 2  n= 50  says yes 0.34 [0.22,0.48]   right letter too 0.16 [0.08,0.29]
+  level 3  n= 50  says yes 0.62 [0.48,0.74]   right letter too 0.26 [0.16,0.40]
+  level 4  n= 50  says yes 0.94 [0.84,0.98]   right letter too 0.54 [0.40,0.67]
+  level 5  n= 50  says yes 0.98 [0.90,1.00]   right letter too 0.80 [0.67,0.89]
+  level 6  n= 50  says yes 0.98 [0.90,1.00]   right letter too 0.82 [0.69,0.90]
