@@ -9,11 +9,16 @@
 #        -> f2/out/land2-qsc1024_sdxl/eval_qwen25vl3b_glob.csv, f2/out/sanity_qwen25vl3b_glob.txt
 #   h  HC-Bench with Qwen2.5-VL-3B (E0+)                                                    (demo/run_hcbench_3b.py)
 #        -> demo/out/hcbench_3b/
-#   bash run_more.sh [STEP ...]    default: c w g h (about 45 minutes). CUR=<folder> to change the curated set name.
+#   i  hidden icons, painted pilot: make data/f2/icons-paint_sd15 (CPU, needs data/icons/material_symbols and the
+#      SD1.5 bases), then clean-icon check + evaluation with 2B, 3B, 7B             (f2/icons.py, f2/eval_icons.py)
+#        -> f2/out/icons-paint_sd15/eval_*.csv, f2/out/sanity_icons_*.txt
+#   x  IllusionBench-ICON sample (960 images, downloaded here; CC BY-NC 4.0), 2B, 3B, 7B, native and 32 px
+#        -> data/f2/illusionbench-icon/, f2/out/illusionbench-icon/eval_*.csv
+#   bash run_more.sh [STEP ...]    default: c w g h i x (about 1.5 hours). CUR=<folder> to change the curated set.
 # A failed step is logged and the next one runs. Ends with a "sync window" line, waits 5 minutes for the local
 # rsync, then shuts down.
 set -uo pipefail
-STEPS=${@:-c w g h}
+STEPS=${@:-c w g h i x}
 CUR=${CUR:-curated_gpt}
 source /opt/pytorch/bin/activate
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
@@ -40,6 +45,10 @@ for s in $STEPS; do
     g) cd $R/f2 && step glob-3B python eval_global.py --sanity land2-qsc1024_sdxl ;;
     h) cd $R/demo && step hc-3B bash -c "python -c \"from huggingface_hub import snapshot_download as s; \
 s('JohnnyZeppelin/HC-Bench', repo_type='dataset')\" > /dev/null && python run_hcbench_3b.py" ;;
+    i) cd $R/f2 && step icons-data python icons.py paint
+       for m in 2b 3b 7b; do step icons-$m python eval_icons.py --model $m --sanity icons-paint_sd15; done ;;
+    x) cd $R/f2 && step ib-fetch python eval_icons.py ib-fetch
+       for m in 2b 3b 7b; do step ib-$m python eval_icons.py --model $m --ib; done ;;
     *) echo "unknown step $s" ;;
   esac
 done

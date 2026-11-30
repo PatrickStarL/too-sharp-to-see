@@ -101,7 +101,22 @@
 | 12-01 | 结果好的话，做一页备用 slide："Icons behave like letters?" | B | — |
 | 12-03–06 | 藏成物体的重绘、分级集先试点再正式、分析，写进报告 | A、D | GPU 约 4–5 小时 |
 
-## 6. 待定
+## 6. 已定（11-29）
+
+- 图标用 **Material Symbols 填充版**。
+- 汇报前先做"画上去"的试点；IllusionBench-ICON 当外部测试集。
+- **选出的 10 类**（`f2/icons.py` 的 `ICONS`）：heart, house, car, bird, apple, moon, anchor, plane, key, rocket。
+  - 选法：在 18 个候选里，选"模糊后两两相关最高的那一对"最低的一组。这组最高 0.736、平均 0.395，字母是 0.787 和 0.428，所以这组图标比字母更好区分。
+  - 备选：star, sun, leaf, hand。干净图标自检不过的类别用备选替换。
+  - 14 个名字的小写和首字母大写都是 Qwen 的单个 token。
+- **试点集** `data/f2/icons-paint_sd15`：20 张底图 × 10 类 × 7 个幅度 = 1,400 张，和正式集"画上去"组用的是同一批底图、同一组幅度，可以直接逐档和字母比较。
+- **IllusionBench-ICON 的实际情况**（从 HF 文件名统计）：
+  - 共 20,064 张，6 类：animal 7,304、face_emoji 880、music 1,892、sport 2,464、stationary（原文拼法）3,124、vehicle 4,400；
+  - 11 种场景；Easy 用强度 1.5、1.6，Hard 用 1.1、1.2，各 5,016 张；
+  - **没有放出控制图**，所以不能算 v，只比较原图和 32px；
+  - 抽样：8 个文件，每类每种强度 40 张，共 960 张（清单 `f2/illusionbench_icon_sample.csv`）；用 A–D 四选一，不做校准。
+
+## 7. 原来的待定问题（已回答）
 
 1. 主图标集用 Material Symbols 还是 game-icons？
 2. 汇报前要不要做"画上去"的试点？

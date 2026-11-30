@@ -68,6 +68,8 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `f2/eval_7b.py`、`f2/eval_3b.py` | 同样的评测，换成 Qwen2-VL-7B、Qwen2.5-VL-3B（不改 `eval_f2.py`） |
 | `f2/squint_stats.py` | 只用 CPU 的分析：门槛估计（按场景重抽样求区间）、同一档内细节和准确率的关系、正式集同背景对照；输出 `f2/out/stats/` |
 | `f2/eval_global.py` | Qwen2.5-VL-3B 在分级集上改成 32 层都做全图注意力（原图和 32px），和原版比；`analyze` 出逐档对比 |
+| `f2/icons.py` | 藏图标（代替字母）：Material Symbols 填充版剪影（Apache 2.0，SVG 在 `data/icons/material_symbols/`），按字母平均面积归一化；`screen` 出候选图和两两相似度，`paint` 生成"画上去"试点集 `data/f2/icons-paint_sd15/`（正式集同样的 20 张底图和 7 个幅度） |
+| `f2/eval_icons.py` | 图标评测：答案是物体名这个 token（和字母同样读法与校准）；`--sanity` 干净剪影自检，`--ib` 测 IllusionBench-ICON 抽样（960 张，CC BY-NC 4.0，`ib-fetch` 下载），`ideal` 算像素参照观察者 v，`analyze` 出 `f2/out/icons/report.txt` |
 | `f2/slide_figs.py` | 汇报用图的底稿（只用 CPU）：分级曲线、门槛、两张 2×2、同背景对照、画上去 vs 藏成物体和配对样图；输出 `f2/out/slides/`，每张图配一份同名 CSV |
 | `f2/curated.py` | 精选集（E8+）：`prep <文件夹>` 把交来的图裁成正方形、存成 512px PNG、写 meta.csv，放到 `data/f2/curated_gpt/`；评测后 `analyze` 出准确率和配对检验，`sheet` 出案例页 `f2/out/curated/cases_<name>.jpg` |
 | `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
@@ -96,7 +98,7 @@ AWS 机器（g6.xlarge）只有 16 GB 内存，一次只能跑一个模型任务
 |---|---|
 | `f2/aws/run_qsc.sh [PX] [3b]` | `qs_scale.py`：先跑 40 张底图的试点，再跑其余 160 张；每段都包括生成、2B 评测、打分。加 `3b` 时接着跑 Qwen2.5-VL-3B（同 `run_3b.sh`） |
 | `f2/aws/run_extra.sh [STEP ...]` | 1：F1 的 2×2 每格 100 张（2B）；2：同样用 3B；3：7B 跑分级集的 5 种视图。默认三步都跑，约 1 小时 |
-| `f2/aws/run_more.sh [STEP ...]` | c：精选集用 2B、3B、7B 评测（需要先把 `data/f2/curated_gpt/` 传上去，没有就跳过）；w：`run_2x2_window.py`；g：`eval_global.py`；h：HC-Bench 用 3B。默认四步都跑，约 45 分钟 |
+| `f2/aws/run_more.sh [STEP ...]` | c：精选集用 2B、3B、7B 评测（需要先把 `data/f2/curated_gpt/` 传上去，没有就跳过）；w：`run_2x2_window.py`；g：`eval_global.py`；h：HC-Bench 用 3B；i：图标试点（生成 + 2B、3B、7B 自检和评测，需要把 `data/icons/` 传上去）；x：IllusionBench-ICON 抽样。默认全跑，约 1.5 小时 |
 | `f2/aws/run_e2.sh [NAME ...]` | `eval_tokens.py`：2B、3B 各跑干净字母自检和 5 种视图，默认分级集 |
 | `f2/aws/run_3b.sh` | Qwen2.5-VL-3B：干净字母自检，然后评测分级数据集和正式集的两组（画上去、重绘） |
 
