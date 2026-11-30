@@ -7,7 +7,8 @@
   samebg      E5   formal painted set: the background is the same image at every level, only the letter changes
   rq3         E6   166 strict matched pairs: letter painted on vs disguised as objects, at equal signal
   pairs       E6   example pairs, native and 32 px views (needs data/f2/formal-*)
-Usage (from f2/): python slide_figs.py [name ...]      default: all
+Usage (from f2/): python slide_figs.py [--bare] [name ...]      default: all
+  --bare  no headline or subtitle (the slide carries them); saved as <name>_bare.png
 Every figure gets a CSV of the plotted numbers next to it. Native is blue and the 32 px view orange in
 every figure. Accuracy is calibrated (per-letter bias removed on letter-free images), as in the reports.
 """
@@ -71,18 +72,23 @@ def evals(name, tag):
     return None
 
 
+BARE = "--bare" in sys.argv
+
+
 def save(fig, name, rows):
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / f"{name}.png", bbox_inches="tight", facecolor=SURFACE)
+    fig.savefig(OUT / f"{name}{'_bare' if BARE else ''}.png", bbox_inches="tight", facecolor=SURFACE)
     plt.close(fig)
     with open(OUT / f"{name}.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    print(OUT / f"{name}.png")
+    print(OUT / f"{name}{'_bare' if BARE else ''}.png")
 
 
 def headline(fig, title, sub):
+    if BARE:
+        return
     fig.text(0.01, 1.0, title, ha="left", va="bottom", fontsize=14, weight="bold")
     fig.text(0.01, 0.985, sub, ha="left", va="top", fontsize=10, color=MUTED)
 
@@ -387,5 +393,5 @@ FIGS = {"curves": curves, "thresholds": thresholds, "f1": f1, "photo": photo, "s
         "pairs": pairs}
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or FIGS:
+    for name in [a for a in sys.argv[1:] if a != "--bare"] or FIGS:
         FIGS[name]()
