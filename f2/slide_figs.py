@@ -389,8 +389,41 @@ def pairs(n=5):
     print(OUT / "e6_pairs.jpg")
 
 
+# ------------------------------------------------------------------ yardstick: pixel observer vs models
+def yardstick():
+    """Graded set: the template observer (10-way, demo/ideal_observer.py: v > 0) vs the models, by level."""
+    v = {}
+    for r in csv.DictReader(open(QC_OUT / MAIN / "scores.csv")):
+        v.setdefault(int(r["level"]), []).append(float(r["v"]) > 0)
+    acc = {}
+    for tag, m in MODELS:
+        ev = evals(MAIN, tag)
+        for e in ev:
+            if e["view"] in COL:
+                acc.setdefault((e["view"], e["level"]), {}).setdefault(m, []).append(e["correct"])
+    x = np.arange(7)
+    rows = [dict(series="pixel observer (10-way)", level=L, acc=round(np.mean(v[L]), 3), lo="", hi="") for L in x]
+    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    for view in COL:
+        per = np.array([[np.mean(acc[(view, L)][m]) for m in acc[(view, L)]] for L in x])   # levels x models
+        ax.fill_between(x, per.min(1), per.max(1), color=COL[view], alpha=0.16, lw=0)
+        ax.plot(x, per.mean(1), "-o", color=COL[view], lw=LW, ms=MS, mec=SURFACE, mew=1.5)
+        ax.text(6.2, per.mean(1)[-1], f"{SHORT[view]}\n(3 models)", va="center", fontsize=10)
+        rows += [dict(series=f"{view}, mean of 3 models", level=L, acc=round(per.mean(1)[L], 3),
+                      lo=round(per.min(1)[L], 3), hi=round(per.max(1)[L], 3)) for L in x]
+    iv = [np.mean(v[L]) for L in x]
+    ax.plot(x, iv, "-s", color=INK, lw=LW, ms=MS, mec=SURFACE, mew=1.5)
+    ax.text(6.2, iv[-1] + 0.03, "pixel\nobserver", va="center", fontsize=10)
+    chance(ax, 0.25, 6.0)
+    ax.set(xticks=x, xlim=(-0.3, 7.4), ylim=(0, 1.04), xlabel="level (0 = no letter)", ylabel="accuracy")
+    headline(fig, "The letter is in the pixels long before the models see it",
+             "Graded set (n = 200 per level). Pixel observer: 10-way template match; models: 4-way; band = range over 3 models")
+    fig.tight_layout(rect=(0, 0, 1, 0.9 if not BARE else 1))
+    save(fig, "yardstick", rows)
+
+
 FIGS = {"curves": curves, "thresholds": thresholds, "f1": f1, "photo": photo, "samebg": samebg, "rq3": rq3,
-        "pairs": pairs}
+        "pairs": pairs, "yardstick": yardstick}
 
 if __name__ == "__main__":
     for name in [a for a in sys.argv[1:] if a != "--bare"] or FIGS:

@@ -1,0 +1,22 @@
+series,level,acc,lo,hi
+pixel observer (10-way),0,0.165,,
+pixel observer (10-way),1,0.925,,
+pixel observer (10-way),2,0.975,,
+pixel observer (10-way),3,1.0,,
+pixel observer (10-way),4,1.0,,
+pixel observer (10-way),5,1.0,,
+pixel observer (10-way),6,1.0,,
+"native, mean of 3 models",0,0.242,0.215,0.285
+"native, mean of 3 models",1,0.263,0.245,0.275
+"native, mean of 3 models",2,0.255,0.22,0.31
+"native, mean of 3 models",3,0.283,0.255,0.305
+"native, mean of 3 models",4,0.337,0.305,0.36
+"native, mean of 3 models",5,0.443,0.355,0.525
+"native, mean of 3 models",6,0.555,0.405,0.64
+"32px, mean of 3 models",0,0.245,0.22,0.28
+"32px, mean of 3 models",1,0.265,0.255,0.275
+"32px, mean of 3 models",2,0.322,0.255,0.36
+"32px, mean of 3 models",3,0.42,0.33,0.495
+"32px, mean of 3 models",4,0.607,0.46,0.7
+"32px, mean of 3 models",5,0.788,0.675,0.845
+"32px, mean of 3 models",6,0.873,0.825,0.9

@@ -179,6 +179,37 @@ def pair_strip(letter="T", t=520, gap=16):
     out.save(OUT / f"pair_{letter}.png")
 
 
+def data_thumbs(file="u003b_T_k0_L4.png", formal="forest_T_k7", t=176, gap=8):
+    """Thumbnails for the data slide (2 x 2 composites) and the yardstick slide."""
+    import subtle_screen as ss
+    stem = file.rsplit("_L", 1)[0]
+
+    def grid2(imgs):
+        out = Image.new("RGB", (2 * t + gap, 2 * t + gap), BAND)
+        for k, im in enumerate(imgs):
+            out.paste(im.convert("RGB").resize((t, t), Image.LANCZOS), ((k % 2) * (t + gap), (k // 2) * (t + gap)))
+        return out
+
+    ctrl = ss.control_soft(file.split("_")[1], 128)
+    grid2([ctrl] + [Image.open(DATA / MAIN / f"{stem}_L{L}.png") for L in (2, 4, 6)]).save(OUT / "data_graded.png")
+    grid2([Image.open(DATA / d / f"{formal}_L{L}.png") for d in ("formal-paint_sd15", "formal-i2i0.7_sd15")
+           for L in (3, 5)]).save(OUT / "data_formal.png")
+    img = Image.open(DATA / MAIN / file).convert("RGB")
+    view(img, 32).resize((360, 360), Image.BILINEAR).save(OUT / "hook_32.png")
+    # the 10 letter templates, blurred as the observer uses them; the true letter framed in orange
+    from scipy.ndimage import gaussian_filter
+    from common import letter_mask
+    tt, g = 104, 10
+    out = Image.new("RGB", (5 * tt + 4 * g, 2 * tt + g), BAND)
+    for k, L in enumerate(LETTERS):
+        m = gaussian_filter(letter_mask(L, tt, frac=0.7), 0.04 * tt)
+        tile = Image.fromarray((235 - 170 * m / m.max()).astype(np.uint8)).convert("RGB")
+        if L == file.split("_")[1]:
+            ImageDraw.Draw(tile).rectangle([0, 0, tt - 1, tt - 1], outline=(244, 114, 48), width=6)
+        out.paste(tile, ((k % 5) * (tt + g), (k // 5) * (tt + g)))
+    out.save(OUT / "templates.png")
+
+
 if __name__ == "__main__":
     f = sys.argv[1] if len(sys.argv) > 1 else "u003b_T_k0_L4.png"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -187,4 +218,5 @@ if __name__ == "__main__":
     tokens(f)
     windows()
     pair_strip()
+    data_thumbs(f)
     print(OUT)
