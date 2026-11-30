@@ -1,0 +1,50 @@
+== Painted icons vs painted letters: same 20 bases, same 7 overlay amplitudes, 4-way, calibrated
+
+qwen2vl2b: level (amp)   icons native / 32px     letters native / 32px
+   L0 (0.00)        0.28 / 0.28            0.22 / 0.20
+   L1 (0.11)        0.28 / 0.33            0.26 / 0.38
+   L2 (0.25)        0.27 / 0.45            0.32 / 0.64
+   L3 (0.40)        0.35 / 0.64            0.51 / 0.89
+   L4 (0.55)        0.45 / 0.78            0.69 / 0.98
+   L5 (0.75)        0.67 / 0.83            0.94 / 1.00
+   L6 (1.00)        0.74 / 0.83            0.97 / 1.00
+   icons, levels 2-4 (n=600): 32px - native +0.26 (McNemar p = 3.1e-28)
+   icons   threshold in v (acc 0.625): native 0.355, 32px 0.210
+   letters threshold in v (acc 0.625): native 0.191, 32px 0.074
+
+qwen25vl3b: level (amp)   icons native / 32px     letters native / 32px
+   L0 (0.00)        0.28 / 0.26            0.18 / 0.24
+   L1 (0.11)        0.24 / 0.29            0.25 / 0.26
+   L2 (0.25)        0.30 / 0.40            0.28 / 0.52
+   L3 (0.40)        0.30 / 0.52            0.42 / 0.76
+   L4 (0.55)        0.38 / 0.56            0.61 / 0.97
+   L5 (0.75)        0.53 / 0.72            0.83 / 0.99
+   L6 (1.00)        0.60 / 0.71            0.93 / 0.98
+   icons, levels 2-4 (n=600): 32px - native +0.17 (McNemar p = 1.1e-12)
+   icons   threshold in v (acc 0.625): native 0.500, 32px 0.285
+   letters threshold in v (acc 0.625): native 0.267, 32px 0.103
+
+pixel observer v by level (median): icons -0.036 0.078 0.179 0.228 0.243 0.245 0.239 | letters -0.033 0.080 0.153 0.187 0.197 0.188 0.180
+
+== IllusionBench-ICON sample: 6 categories x 4 strengths x 40, 4-way A-D (chance 0.25), uncalibrated
+
+qwen2vl2b: strength   native   32px   (n)
+    1.1       0.38   0.60   (240)
+    1.2       0.33   0.63   (240)
+    1.5       0.40   0.76   (240)
+    1.6       0.44   0.78   (240)
+   all: native 0.39, 32px 0.69, diff +0.30 (McNemar p = 1.1e-61)
+
+qwen25vl3b: strength   native   32px   (n)
+    1.1       0.30   0.41   (240)
+    1.2       0.36   0.46   (240)
+    1.5       0.42   0.60   (240)
+    1.6       0.41   0.61   (240)
+   all: native 0.37, 32px 0.52, diff +0.15 (McNemar p = 1.3e-15)
+
+qwen2vl7b: strength   native   32px   (n)
+    1.1       0.36   0.62   (240)
+    1.2       0.33   0.65   (240)
+    1.5       0.42   0.75   (240)
+    1.6       0.45   0.77   (240)
+   all: native 0.39, 32px 0.70, diff +0.31 (McNemar p = 2.2e-66)

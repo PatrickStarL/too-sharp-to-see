@@ -422,8 +422,47 @@ def yardstick():
     save(fig, "yardstick", rows)
 
 
+# ------------------------------------------------------------------ icons vs letters (painted, same bases and amplitudes)
+def icons():
+    import eval_icons
+    rows = []
+    models = [(t, m) for t, m in MODELS if (QC_OUT / "icons-paint_sd15" / f"eval_{t}.csv").exists()]
+    fig, axes = plt.subplots(1, len(models), figsize=(4.4 * len(models), 4.0), sharey=True)
+    axes = np.atleast_1d(axes)
+    for k, (ax, (tag, m)) in enumerate(zip(axes, models)):
+        sets = {"letters": cs.load_eval(PAINT, tag), "icons": eval_icons.load_icons("icons-paint_sd15", tag)}
+        for kind, ev in sets.items():
+            if not ev:
+                continue
+            for v in COL:
+                r = [dict(model=m, hidden=kind, view=v, level=L,
+                          **acc_ci([e["correct"] for e in ev if e["view"] == v and e["level"] == L])) for L in range(7)]
+                rows += r
+                ls, mk, mfc = ("-", "o", COL[v]) if kind == "icons" else ((0, (4, 3)), "s", SURFACE)
+                ax.plot(range(7), [q["acc"] for q in r], linestyle=ls, marker=mk, color=COL[v], lw=LW, ms=MS,
+                        mfc=mfc, mec=COL[v], mew=1.5)
+                if k == len(models) - 1:
+                    ax.text(6.2, r[-1]["acc"], f"{kind}, {SHORT[v]}", va="center", fontsize=9)
+        chance(ax, 0.25, 4.0)
+        ax.set(title=m, xticks=range(7), xlim=(-0.3, 8.6 if k == len(models) - 1 else 6.3), ylim=(0, 1.04),
+               xlabel="level (overlay amplitude)")
+        ax.title.set_ha("left")
+        ax.title.set_position((0, 1))
+    axes[0].set_ylabel("accuracy (4-way)")
+    from matplotlib.lines import Line2D as L2
+    h = [L2([], [], color=MUTED, lw=LW, marker="o", ms=MS), L2([], [], color=MUTED, lw=LW, ls=(0, (4, 3)), marker="s",
+                                                              ms=MS, mfc=SURFACE)]
+    fig.legend(h, ["icons (solid)", "letters (dashed)"], loc="upper left", ncol=2, bbox_to_anchor=(0.01, 1.0 if BARE else 0.93),
+               fontsize=10)
+    view_legend(fig, y=0.93 if not BARE else 1.0)
+    headline(fig, "Hidden icons: shrinking helps, but icons are harder than letters",
+             "Painted on the same 20 scenes at the same 7 amplitudes; 200 images per point; calibrated")
+    fig.tight_layout(rect=(0, 0, 1, 0.9 if not BARE else 0.93))
+    save(fig, "icons", rows)
+
+
 FIGS = {"curves": curves, "thresholds": thresholds, "f1": f1, "photo": photo, "samebg": samebg, "rq3": rq3,
-        "pairs": pairs, "yardstick": yardstick}
+        "pairs": pairs, "yardstick": yardstick, "icons": icons}
 
 if __name__ == "__main__":
     for name in [a for a in sys.argv[1:] if a != "--bare"] or FIGS:

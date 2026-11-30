@@ -1,0 +1,2 @@
+[PASS] clean letters, native  n=30  acc=1.00  mass median=0.99 min=0.94  mass10 median=1.00
+[PASS] clean letters, 32px    n=30  acc=0.97  mass median=0.99 min=0.81  mass10 median=0.99

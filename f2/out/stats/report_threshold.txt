@@ -1,0 +1,31 @@
+== 1. Thresholds on the graded set (control strength where accuracy = 0.625; levels 1-6 = 1.0 ... 2.25)
+   level = 1 + (strength - 1) / 0.25; '>' = beyond the strongest level. 95% CI: 200 scenes resampled.
+
+   2B:
+     native       threshold >2.25 (>L6)      95% CI [2.19 (L5.8), >2.25 (>L6)]
+     112px        threshold 2.15 (L5.6)      95% CI [2.07 (L5.3), 2.23 (L5.9)]
+     32px         threshold 1.73 (L3.9)      95% CI [1.67 (L3.7), 1.80 (L4.2)]
+     112px_16tok  threshold >2.25 (>L6)      95% CI [2.17 (L5.7), >2.25 (>L6)]
+     32px_16tok   threshold 1.82 (L4.3)      95% CI [1.76 (L4.1), 1.89 (L4.6)]
+     native - 32px: +0.55 strength (95% CI lower bound +0.45; share of resamples > 0: 1.000)
+
+   3B:
+     native       threshold >2.25 (>L6)      95% CI [>2.25 (>L6), >2.25 (>L6)]
+     112px        threshold >2.25 (>L6)      95% CI [2.22 (L5.9), >2.25 (>L6)]
+     32px         threshold 1.96 (L4.9)      95% CI [1.90 (L4.6), 2.02 (L5.1)]
+     112px_16tok  threshold 2.16 (L5.7)      95% CI [2.10 (L5.4), 2.24 (L6.0)]
+     32px_16tok   threshold 1.90 (L4.6)      95% CI [1.83 (L4.3), 1.98 (L4.9)]
+     native - 32px: +0.70 strength (95% CI lower bound +0.46; share of resamples > 0: 1.000)
+
+   7B:
+     native       threshold 2.20 (L5.8)      95% CI [2.12 (L5.5), >2.25 (>L6)]
+     112px        threshold 2.05 (L5.2)      95% CI [1.98 (L4.9), 2.12 (L5.5)]
+     32px         threshold 1.68 (L3.7)      95% CI [1.61 (L3.4), 1.75 (L4.0)]
+     112px_16tok  threshold 2.19 (L5.8)      95% CI [2.12 (L5.5), >2.25 (>L6)]
+     32px_16tok   threshold 1.79 (L4.2)      95% CI [1.72 (L3.9), 1.86 (L4.4)]
+     native - 32px: +0.52 strength (95% CI lower bound +0.43; share of resamples > 0: 1.000)
+
+   3B whole:
+     native       threshold >2.25 (>L6)      95% CI [>2.25 (>L6), >2.25 (>L6)]
+     32px         threshold 2.01 (L5.0)      95% CI [1.94 (L4.8), 2.08 (L5.3)]
+     native - 32px: +0.84 strength (95% CI lower bound +0.43; share of resamples > 0: 1.000)

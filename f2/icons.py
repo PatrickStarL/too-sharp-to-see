@@ -7,6 +7,7 @@ single token for Qwen2-VL and Qwen2.5-VL, so the evaluation reads the answer exa
   icon_mask(name, n, frac, center)   like stimuli.letter_mask: a filled silhouette in [0, 1], scaled so that
                                      its area equals the mean area of the 10 letters at the same frac
   python icons.py fetch              download the candidate SVGs (CANDIDATES)
+  python icons.py png                save 1024 px PNG renders (used where cairosvg is missing, e.g. AWS)
   python icons.py screen             contact sheet of all candidates (silhouette, 32 px view) and the
                                      pairwise similarity after blurring -> out/icons/screen.jpg, similarity.csv
   python icons.py paint              the painted pilot set: the formal set's 20 SD1.5 bases x ICONS x 7
@@ -35,15 +36,34 @@ ICONS = ["heart", "house", "car", "bird", "apple", "moon", "anchor", "plane", "k
 BACKUP = ["star", "sun", "leaf", "hand"]                # replacements if a class fails the clean-icon check
 
 
+PNG = SRC.parent / "material_symbols_png"   # 1024 px renders of the SVGs, for machines without cairosvg
+
+
 @lru_cache(maxsize=None)
 def _raw(name, n):
     """Silhouette of a class at n x n, alpha in [0, 1], as drawn in the SVG's 24 x 24 box."""
     import io
-
-    import cairosvg
+    try:
+        import cairosvg
+    except ImportError:   # use the render saved by `python icons.py png` (identical at n = 1024)
+        a = Image.open(PNG / f"{CANDIDATES[name]}.png").getchannel("A")
+        return np.asarray(a if a.size == (n, n) else a.resize((n, n), Image.LANCZOS), np.float64) / 255.0
     svg = (SRC / f"{CANDIDATES[name]}.svg").read_text().replace('fill="currentColor"', 'fill="#000"')
     png = cairosvg.svg2png(bytestring=svg.encode(), output_width=n, output_height=n)
     return np.asarray(Image.open(io.BytesIO(png)).convert("RGBA"), np.float64)[..., 3] / 255.0
+
+
+def save_png():
+    """Save 1024 px renders of every candidate, so icons work where cairosvg is not installed."""
+    import io
+
+    import cairosvg
+    PNG.mkdir(parents=True, exist_ok=True)
+    for icon in sorted(set(CANDIDATES.values())):
+        svg = (SRC / f"{icon}.svg").read_text().replace('fill="currentColor"', 'fill="#000"')
+        Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=1024, output_height=1024))
+                   ).convert("RGBA").save(PNG / f"{icon}.png")
+    print(f"{len(set(CANDIDATES.values()))} renders -> {PNG}")
 
 
 @lru_cache(maxsize=None)
@@ -176,4 +196,4 @@ def paint(name="icons-paint_sd15"):
 
 
 if __name__ == "__main__":
-    {"fetch": fetch, "screen": screen, "paint": paint}[sys.argv[1]]()
+    {"fetch": fetch, "png": save_png, "screen": screen, "paint": paint}[sys.argv[1]]()
