@@ -1,0 +1,9 @@
+model,cond,tokens,detail,acc,lo,hi,n
+Qwen2-VL-2B,A,256,kept,0.26,0.184,0.354,100
+Qwen2-VL-2B,B,256,removed,0.72,0.625,0.799,100
+Qwen2-VL-2B,D,16,kept,0.39,0.3,0.488,100
+Qwen2-VL-2B,C,16,removed,0.89,0.814,0.937,100
+Qwen2.5-VL-3B,A,256,kept,0.12,0.07,0.198,100
+Qwen2.5-VL-3B,B,256,removed,0.18,0.117,0.267,100
+Qwen2.5-VL-3B,D,16,kept,0.1,0.055,0.174,100
+Qwen2.5-VL-3B,C,16,removed,1.0,0.963,1.0,100
