@@ -1,4 +1,4 @@
-"""Hidden icons instead of hidden letters (planning/icon_objects_plan.md).
+"""Hidden icons instead of hidden letters.
 
 Icons: Google Material Symbols, filled (Apache License 2.0; https://fonts.google.com/icons), fetched as SVG
 through the Iconify API into data/icons/material_symbols/. Each class is a one-word object name that is a

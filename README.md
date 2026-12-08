@@ -25,28 +25,28 @@
 
 | 位置 | 内容 |
 |---|---|
-| `demo/` | F1 程序化刺激、F1 上的 2×2、HC-Bench 复现、旧 ControlNet 生成 |
-| `f2/` | F2（自然场景藏字母）：生成方法、难度指标、Qwen 评测、各项分析；格式标准见 [f2/README.md](f2/README.md) |
+| `demo/` | F1 程序化刺激、F1 上的 2×2、HC-Bench 复现、像素理想观察者 |
+| `f2/` | F2（自然场景藏字母）：数据生成、Qwen 评测、各项分析；数据格式见 [f2/README.md](f2/README.md) |
 | `f2/aws/` | 在 AWS 上跑的脚本 |
-| `f2/out/` | 各方法和各实验的结果：评测 CSV、`report.txt`、指标图、对照图；`figs_B/` 是汇报用图 |
-| `f2/archive/1125_digits/` | 11-25 加数字的试跑代码快照 |
+| `f2/out/` | 各实验的结果：评测 CSV、`report.txt`、图；`figs_B/` 是汇报定稿图，`slides/` 是汇报图底稿和素材 |
 | `proposal/` | 提案的 LaTeX 源文件和 PDF |
-| `planning/` | 提案前的方案和文献调研（存档） |
-| [1126TASKS.md](1126TASKS.md)、[1127GUIDE.md](1127GUIDE.md)、[TASK2_README.md](TASK2_README.md) | 过程记录：11-24 的方法筛选计划、11-27 的分工指南、任务 2 的报告 |
+| `docs/` | 文献综述（`literature_review.md`、`literature_table.md`） |
 | `data/` | 生成的原图，不进 git（见"数据"） |
+
+方法筛选阶段（11-24 至 11-28：叠加、inpainting、COCO 多场景筛选、加数字的过夜试跑等）的代码、结果和过程文档已从当前版本移除，可以在分支 `pre-cleanup` 里找到。
 
 ## demo/ 里的文件
 
 | 文件 | 作用 |
 |---|---|
 | `stimuli.py` | F1 程序化刺激：隐藏字母、混合图、小字母对照。`f2/` 也用它画字母 |
-| `run_vlm.py` | Qwen2-VL-2B 在 F1 上的初版实验（10 选 1） |
 | `run_2x2.py` | 2×2 实验：token 数 × 频率（F1） |
 | `run_2x2_3b.py` | 同样的 2×2，换成 Qwen2.5-VL-3B（不改 `run_2x2.py`） |
 | `run_hcbench.py` | 在 HC-Bench 上复现缩小效果（4 选 1） |
 | `run_hcbench_3b.py` | 同样的 HC-Bench 实验，换成 Qwen2.5-VL-3B，结果在 `out/hcbench_3b/` |
 | `run_2x2_window.py` | 3B 的窗口注意力对照（F1，同一批图）：448/224/112px 低通，以及 448px 时 32 层都改成全图注意力；结果在 `out/2x2_window_3b/` |
-| `gen_controlnet.py` | 旧的 ControlNet 扫强度生成（SD1.5 + QR Code Monster），输出到 `E:/824_data/controlnet_sweep` |
+| `ideal_observer.py` | 像素理想观察者 v：知道字母位置，用 10 个字母模板在多个模糊程度下比对，衡量图里有多少字母信号 |
+| `gen_controlnet.py` | 最早的 ControlNet 扫强度生成（SD1.5 + QR Code Monster），只供 `ideal_observer.py` 的演示使用 |
 | `out/` | 以上脚本的结果和图 |
 
 ## F2 的模型和脚本
@@ -78,8 +78,11 @@
 |---|---|
 | `f2/models.py` | 模型配置、`load()` 加载管线、`generate()` 生成一张图 |
 | `f2/common.py` | 字母掩模 `mask()`、负面提示词、文件命名、选项生成 |
-| `f2/coco_screen.py` | 多场景筛选：COCO 40 张 + 风景 100 张（`--set land`），多种生成方法；评测、打分、汇总 |
-| `f2/subtle_screen.py` | 11-28 的柔和字母筛选：qs1.1 / qs1.5（暗度 0/32/64/128）、柔和叠加、叠加后重绘 |
+| `f2/coco_screen.py` | 共用工具：校准后读评测结果的 `load_eval()`、底图列表 `bases()`（风景描述在 `f2/out/land/bases.csv`）、打分。原来的多场景筛选功能还在，但对应的结果已移除 |
+| `f2/subtle_screen.py` | 共用工具：柔和字母控制图 `control_soft()`；`qs_scale.py` 用它生成分级集 |
+| `f2/gen_bases.py`、`f2/method_overlay.py`、`f2/method_overlay_wide.py` | 正式集的底图和"画上去"字母（压暗强度 0–1.0） |
+| `f2/formal_camo.py`、`f2/formal_mix.py` | 正式集：画上去 vs 伪装（重绘 0.7）的生成、配对和分析（E6）；`formal_mix` 是只重绘字母区域的对照 |
+| `f2/check_data.py`、`f2/qc_report.py`、`f2/visibility.py`、`f2/semantic.py`、`f2/eye.py` | 格式检查、读评测结果、像素和 CLIP 伪装指标 |
 | `f2/qs_scale.py` | 分级数据集：qs 控制图暗度固定为 128，控制强度 1.0–2.25 共 6 档，外加第 0 档；200 张底图（100 条描述 × 2 个种子），共 1,400 张 |
 | `f2/eval_f2.py` | Qwen2-VL-2B 四选一评测，原图和 32px 两种视图（都是 448px、256 个 token） |
 | `f2/eval_7b.py`、`f2/eval_3b.py` | 同样的评测，换成 Qwen2-VL-7B、Qwen2.5-VL-3B（不改 `eval_f2.py`） |
@@ -95,10 +98,6 @@
 | `f2/eval_detect.py` | 无选项检测：yes/no 三种问法（form、light、any）加不给选项的报字母（name）；`sanity` 干净字母自检，`run` 评测（2B、7B），`analyze` 出误报率、AUC 和 5% 误报下的命中率；输出 `f2/out/detect/` |
 | `f2/eval_api.py` | 同样的无选项检测，通过 OpenAI 兼容接口调用 Qwen4-Max（分级集子集）；API key 只从环境变量 `DASHSCOPE_API_KEY` 读取 |
 | `f2/b_figs.py` | 汇报定稿图（复用 `slide_figs.py`）：E2–E6，输出 `f2/out/figs_B/` |
-| `f2/method_inpaint_guided.py`、`f2/method_inpaint_calibrated.py` | 11-26 的两种 SD1.5 inpainting 变体（引导式、按难度校准），结果在 `f2/out/inpaint-guided_sd15/`、`f2/out/inpaint-calibrated_sd15/` |
-| `f2/archive/1125_digits/` | 11-25 过夜试跑的冻结快照：加入数字 2–9 的 `common.py`、`eval_f2.py`、`qc_report.py` 等，以及 `overnight.py`、`method_cn_redraw.py`、`explore_guided_i2i.py`、`make_site.py`、`diag_letter_only.py`。和 `f2/` 里的同名模块不兼容，只用来复现 `f2/out/overnight/` 和 `f2/out/explore_guided/` |
-| `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
-| `f2/subtle_gallery.py` | 本地 HTML 图库，生成在 `data/` 下，不进 git |
 
 生成一张 qs 图的最简写法：
 
@@ -166,7 +165,7 @@ huggingface-cli download JohnnyZeppelin/HC-Bench --repo-type dataset
 ## 数据
 
 - 原图都不在 git 里（`data/` 被忽略）。脚本按 `f2/README.md` 的约定生成到 `data/f2/`，也可以用环境变量 `F2_DATA` 指到别处。
-- **E8 精选集**（110 对、220 张 512×512 PNG 和元数据）作为本仓库的 GitHub release `dataset` 附件发布（`curated_candidates_512.zip`）。图由 gpt-image-2.6 生成。
+- **E8 精选集**（110 对、220 张 512×512 PNG 和元数据）作为本仓库的 GitHub release `dataset` 附件发布（`curated_candidates_512.zip`）。图是用 gpt-image 在 `dataset_110` 原图（11 个场景 × 10 张）上编辑得到的；**原图的来源和许可还没有确认**，确认前不要公开或展示这批图。
 - 照片底图只存链接和文字描述：`f2/out/coco/bases.csv`（COCO 2017 验证集）、`f2/out/land/bases.csv`（Unsplash Lite）。第一次运行时自动下载到 `data/f2/bases/`。
 
 ## 版权和第三方许可
@@ -180,7 +179,7 @@ huggingface-cli download JohnnyZeppelin/HC-Bench --repo-type dataset
 | HC-Bench | 复现缩小效果 | 只有准确率和图表 | 见数据集页面 `JohnnyZeppelin/HC-Bench` |
 | IllusionBench-ICON | 图标对照（960 张抽样） | 抽样编号和评测结果 | CC BY-NC 4.0 |
 | Material Symbols | 藏图标实验 | 不含 SVG（放在 `data/icons/`） | Apache 2.0 |
-| 论文、课程材料 | 文献调研 | 不含 PDF（`planning/pdf/` 被忽略） | 各自版权 |
+| 论文、课程材料 | 文献调研 | 不含 PDF（论文 PDF 不进 git） | 各自版权 |
 
 用到的模型（Stable Diffusion 1.5、Realistic Vision V5.1、SDXL、QR Code Monster、CLIP、Qwen2-VL、Qwen2.5-VL）都从 Hugging Face 下载，许可以各自的 model card 为准。生成图和评测结果的使用也受这些许可约束。
 

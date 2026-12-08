@@ -1,147 +1,76 @@
-# F2 数据：结构和标准
+# F2：数据格式、评测协议和复现命令
 
-F2 是"自然场景里藏字母"的图。这个文件说明代码怎么组织、组员按什么标准生成图、什么样的数据算合格。
+F2 是"自然场景里藏字母"的图。这里说明数据怎么存、模型怎么评、每个实验怎么重跑。实验结论见仓库根目录的 [README](../README.md)。
 
-## 一、文件结构
+所有命令都在 `f2/` 目录下运行。标 GPU 的步骤要显卡（2B 约 5 GB 显存，3B 约 9 GB，7B 约 16 GB）；其余只用 CPU，读的是 git 里已有的评测结果。
+
+## 一、数据格式
+
+原图不进 git，默认放在 `data/f2/`（仓库根目录下）；想放到别处，设环境变量 `F2_DATA`。
 
 ```
-f2/                          代码（进 git）
-  common.py                  数据标准：场景、字母、种子、档位、文件名、meta.csv 格式；生成循环 run_grid
-  models.py                  生成模型：sd15、rv51、sdxl 的加载和生成
-  gen_bases.py               生成无字母底图
-  method_overlay.py          方法：叠加（加 --i2i 就是叠加后重绘）
-  method_overlay_wide.py     方法：叠加，强度扩到 1.0（加 --inpaint 就是先压暗再局部重绘）
-  method_inpaint.py          方法：局部重绘字母区域（11-25 试跑：字母看不出来）
-  method_inpaint_guided.py   方法：引导式 inpainting（11-26）
-  method_inpaint_calibrated.py  同上，按难度校准混合强度（11-26）
-  method_template.py         新方法的模板
-  sanity_blur.py             天花板检查：灰底上的模糊字母，Qwen 能不能读
-  validate_metric.py         难度指标检验：换方法后，同一难度下准确率是否一致
-  metric_check.py            难度指标肉眼检查：同一指标值、不同场景，看起来和测出来是否一样难
-  semantic.py                语义伪装分数（CLIP）：字母内部是否仍像场景 -> out/<名字>/semantic.csv
-  camouflage_check.py        信号 x 伪装：强度 x 重绘强度的对照图、热力图、回归
-  formal_camo.py             正式实验：涂黑 vs 伪装（重绘 0.7），forest/snow x 10 字母 x 10 种子；
-                             生成、格式检查、按实测信号和伪装挑图、配对比较 -> out/formal/
-  formal_mix.py              正式实验的对照：字母区域和其余场景分别取涂黑图或伪装图，拼成 2x2，
-                             看伪装效果来自字母本身还是整图重绘 -> out/formal_mix/
-  coco_screen.py             多场景筛选：40 张 COCO 真实照片作底图，比较 SD1.5 / RV5.1 / SDXL、
-                             重绘强度、prompt 写法和 ControlNet -> out/coco/（用法见仓库根目录 1127GUIDE.md）
-  import_controlnet_sweep.py 登记旧的 ControlNet 图
-  check_data.py              第一关：格式检查
-  visibility.py              难度指标
-  eval_f2.py                 Qwen2-VL-2B 评测
-  qc_report.py               第二关：质量报告
-  （分级集、2×2、视图、探针、无选项检测等后续脚本见仓库根目录 README 的"脚本"表）
-  archive/1125_digits/       11-25 加数字的过夜试跑代码快照，和本目录的同名模块不兼容
-  out/<名字>/                每种方法的对照图、指标图、Qwen 结果（进 git）
-  out/summary.csv            所有方法的汇总表
-
-data/f2/                     原图（不进 git）
-  bases/<模型>/<场景>_k<种子>.png
-  <方法>_<模型>/<场景>_<字母>_k<种子>_L<档位>.png
-  <方法>_<模型>/meta.csv     每张图一行
+data/f2/
+  bases/<模型>/<场景>_k<种子>.png                  无字母的底图
+  <数据集>/<场景>_<字母>_k<种子>_L<档位>.png        512×512 RGB PNG
+  <数据集>/meta.csv                               每张图一行
 ```
 
-## 二、命名
+- **第 0 档没有字母**，其余处理和别的档完全相同（比如要重绘的数据集，第 0 档也重绘）。它有两个用处：测误报，以及给模型做字母偏好校准。
+- **同一组（场景、字母、种子）的所有档位用同一个噪声种子**，档位之间只有字母强度不同。
+- **四个选项由文件名决定**（`common.options_for`），同名的图在任何数据集、任何模型上题目都一样，可以逐张配对。
+- 字母只用 A E H K M O R S T X 这 10 个。
 
-文件夹名是 `<方法>_<模型>`：
-- 方法部分用小写字母、数字、`.` 和 `-`，**不能有下划线**；
-- 模型是 `sd15`、`rv51`、`sdxl`、`flux` 之一。
+## 二、数据集
 
-例子：`overlay_sd15`、`overlay-i2i0.3_sd15`、`inpaint-blur3_rv51`。
+| 数据集 | 文件夹 | 怎么做 | 规模 | 用于 |
+|---|---|---|---|---|
+| 分级集 | `land2-qsc1024_sdxl` | SDXL + QR Code Monster ControlNet，控制图是灰底上边缘模糊的暗字母；只改控制强度（1.0–2.25 共 6 档）加第 0 档。按 100 条风景描述（`out/land/bases.csv`）× 2 个种子文生图，不含照片像素 | 200 场景 × 7 档 = 1,400 | E3、E4、E9、E10 |
+| 正式集：画上去 | `formal-paint_sd15` | SD1.5 生成森林、雪地底图，把字母区域压暗（强度 0–1.0 共 7 档），同一底图的背景不变 | 2 场景 × 10 字母 × 10 种子 × 7 档 = 1,400 | E5、E6、E9 |
+| 正式集：伪装 | `formal-i2i0.7_sd15` | 同样压暗后，用 img2img 以 0.7 的强度重绘整张图，暗字母被画成阴影里的树、暗色岩石 | 1,400 | E6、E9 |
+| 正式集对照 | `formal-mix-*_sd15` | 只把字母区域换成伪装图（或反过来），其余不变 | — | E6 对照 |
+| 藏图标 | `icons-paint_sd15` | 10 个 Material Symbols 图标代替字母，底图和压暗强度同正式集 | 1,400 | E7 |
+| 精选集 E8 | `curated_gpt` | 用 gpt-image 在原图上编辑：L1 由场景结构拼出字母，L0 做同样程度的编辑但没有字母 | 110 对 | E8、E9、E10 |
 
-## 三、生成标准（每种方法都要遵守）
+分级集和正式集的原图在组里的共享网盘上（只分享给组员）。E8 在本仓库的 release `dataset` 里，原图来源的授权还没有确认。
 
-1. **规格固定**：3 个场景 × 3 个字母（A、K、R）× 2 个种子 × 7 档 = 126 张。场景 prompt 用 `common.SCENES`，负面 prompt 用 `common.NEGATIVE`，不要自己改。
-2. **用 `run_grid` 生成**。文件名、meta.csv、断点续跑都由它处理。
-3. **7 档难度值从小到大**，所有组的同一档用同一个值。第 0 档没有字母。
-4. **第 0 档要走完全相同的处理**，只是不加字母。比如重绘的方法，第 0 档也要重绘。不然第 0 档和其他档的差别就不只是字母了。
-5. **同一组的 7 档用同一个噪声种子** `gen_seed(场景, 字母, 种子)`。
-6. **图片是 512×512 的 RGB PNG**。`run_grid` 会自动缩放；SDXL 在 1024 下生成，存图时缩到 512。
-7. **要用底图的方法**，用 `data/f2/bases/<模型>/` 里的图，不要自己另外生成。
+## 三、评测协议
 
-## 四、什么是合格的数据
+所有四选一评测都按 `eval_f2.py` 的做法，换模型的脚本（`eval_3b.py`、`eval_7b.py` 等）不改这套规则：
 
-要过两关。
+- **两种视图，token 数相同**：原图缩放到 448×448；"32px" 先缩到 32×32 再放大回 448。两种视图都是 256 个视觉 token，只有频率内容不同。
+- **选项直接写字母**，模型回答字母本身。读模型对 4 个选项字母的下一个 token 概率，取最高的那个。4 个选项的概率合计应该 ≥ 0.9，否则说明模型没有在回答这道题。
+- **偏好校准**：用同一数据集、同一视图下第 0 档的图，估出模型对每个字母的平均偏好，答题时先减掉再比较（`coco_screen.load_eval()` 读出来的 `correct` 已经校准过）。所以每个数据集都必须有第 0 档。
+- **先做自检**：白底黑字的干净字母，原图和 32px 都要准确率 ≥ 95%，概率合计 ≥ 0.9（`python eval_f2.py --sanity`）。
 
-**第一关：格式**，`python check_data.py <名字>`，必须 PASS。检查这些：
-- 文件夹名符合命名规则；
-- meta.csv 的列名正确；
-- 每张图都存在，并且是 512×512 的 RGB PNG；
-- 126 个格子一个不缺、没有重复；
-- 难度值随档位递增，同一档所有组的值相同；
-- 底图存在。
+```python
+import coco_screen as cs
+ev = cs.load_eval("land2-qsc1024_sdxl", "qwen2vl2b")   # 3B 用 "qwen25vl3b"，7B 用 "qwen2vl7b"
+# 每行有 level、view（native / 32px）、letter、correct（已校准，0 或 1）
+```
 
-**第二关：质量**，`python qc_report.py <名字>`，结果写进 `out/summary.csv` 里 `pass_` 开头的列：
+无选项检测（`eval_detect.py`）另有规则：问 yes/no，用 log P(Yes) − log P(No) 打分，第 0 档给出误报率，另外报 AUC 和 5% 误报下的命中率。
 
-| 规则 | 指标 | 合格线 | 意思 |
+## 四、复现每个实验
+
+| 实验 | 生成（GPU） | 评测（GPU） | 分析（CPU） |
 |---|---|---|---|
-| `one_variable` | 细节变化中位数 | < 0.1 | 换档时只有字母变了，其他细节基本不变 |
-| `monotonic` | 字母信号的等级相关 | ≥ 0.9 | 档位越高，字母越明显 |
-| `hidden_edges` | 最高档的细节轮廓 | < 0.05 | 细节里看不出字母的边，字母只藏在整体明暗里 |
-| `visible_far` | 最高档的 32px 模板比对认对率 | ≥ 0.9 | 退后一步能看出字母 |
-| `smooth` | 模板比对在 0.2–0.8 之间的档位数 | ≥ 3 | 难度过渡平滑，不是一下跳过去 |
+| E1 自检 | — | `python eval_f2.py --sanity`；`eval_3b.py`、`eval_7b.py` 同样 | 结果在 `out/sanity_*.txt` |
+| E2 F1 2×2 | — | `cd ../demo && python run_2x2.py --seeds 10`；3B 用 `run_2x2_3b.py`；窗口注意力对照 `run_2x2_window.py` | 结果在 `demo/out/2x2_n100*`、`demo/out/2x2_window_3b/` |
+| E3 照片 2×2 | — | `python eval_tokens.py --model 2b --sanity land2-qsc1024_sdxl`（3b、7b 同样） | `python eval_tokens.py analyze land2-qsc1024_sdxl` → `out/e2/` |
+| E4 分级曲线 | `python qs_scale.py run` | 包含在 `run` 里（2B）；3B：`python eval_3b.py land2-qsc1024_sdxl` | `python qs_scale.py analyze [--vlm qwen25vl3b]` → `out/qsc/` |
+| E4b 门槛、E5 同背景 | — | — | `python squint_stats.py threshold samebg` → `out/stats/report.txt` |
+| E6 画上去 vs 伪装 | `python formal_camo.py gen paint`；`gen illusion`；对照：`python formal_mix.py make` | `python eval_f2.py <数据集>`，再 `python qc_report.py <数据集>`、`python semantic.py <数据集>` | `python formal_camo.py analyze [--vlm qwen25vl3b]` → `out/formal*/`；`python formal_mix.py analyze` |
+| E7 藏图标 | `python icons.py fetch`；`python icons.py paint` | `python eval_icons.py --model 2b --sanity`；`python eval_icons.py --model 2b icons-paint_sd15`；IllusionBench 抽样：`ib-fetch` 后加 `--ib` | `python eval_icons.py analyze` → `out/icons/report.txt` |
+| E8 精选集 | `python curated.py prep <交来的文件夹>` | `python eval_f2.py curated_gpt`（3B、7B 同样） | `python curated.py analyze curated_gpt` → `out/curated/` |
+| E9 10 种视图 | — | `python eval_views.py run --model 2b --sanity`（3b、7b 同样） | `python eval_views.py analyze`、`observer`、`freq`、`fig` → `out/views/` |
+| E10 无选项检测 | — | `python eval_detect.py sanity --model 2b`；`python eval_detect.py run land2-qsc1024_sdxl --model 2b`；Qwen4-Max：`eval_api.py`（先设 `DASHSCOPE_API_KEY`） | `python eval_detect.py analyze land2-qsc1024_sdxl` → `out/detect/` |
+| 逐层探针 | — | `python probe_layers.py extract` | `python probe_layers.py probe`、`fig` → `out/probe/`（结果还没提交） |
+| 汇报图 | — | — | `python slide_figs.py` → `out/slides/`；`python b_figs.py --jpg <正式集 JPEG 目录>` → `out/figs_B/` |
 
-另外两项要人看：
-- 打开 `out/<名字>/sheet.png`，确认没有崩坏的图，也没有出现真的文字；
-- Qwen 的结果只有在 4 个选项字母的概率合计 ≥ 0.9 时才能信（见 summary 里的 `qwen_mass_min`）。11-24 修过评测后，三个方法都在 0.93 以上。
+在 AWS 上跑的批处理脚本在 `aws/`，用法见根目录 README。
 
-**换模型或改问法后，先跑 `python eval_f2.py --sanity`**：在白底黑字的干净字母上，准确率要 ≥ 95%、概率合计要 ≥ 0.9，两个尺寸都要 PASS。结果写在 `out/sanity_qwen2vl2b.txt`。
+## 五、生成设置
 
-合格线是 11-24 提的，要在 11-26 组会上确认。
-
-## 五、统一评测：所有人都用 `eval_f2.py`
-
-**不要自己另写评测脚本。** 每个人的结果要能放进同一张表，前提是题目、问法、读答案的方式完全一样。
-
-固定的设置（都写在 `eval_f2.py` 里，不要改）：
-
-| 项目 | 设置 |
-|---|---|
-| 模型 | Qwen2-VL-2B-Instruct，bf16 |
-| 输入尺寸 | 448×448，256 个视觉 token |
-| 两种视图 | 原尺寸；32px（先缩到 32px 再放大回 448，token 数不变） |
-| 题型 | 4 选 1，选项直接写字母，比如 `Options: K, R, A, X`。**不用 1–4 编号** |
-| 选项 | `common.options_for(图片名, 字母)` 生成，同一张图在所有方法里选项都一样 |
-| 问法 | `eval_f2.py` 里的 `PROMPT`，所有方法共用一句 |
-| 读答案 | 读下一个词是这 4 个字母的概率，取最大的 |
-| 偏好校准 | 在 `qc_report.py` 里做：用第 0 档（无字母）的图估计模型对每个字母的偏好，再减掉 |
-
-**用法：**
-
-```bash
-python eval_f2.py --sanity          # 先自检：干净字母上两个视图都要 PASS
-python eval_f2.py <名字> [<名字> ...]
-python qc_report.py <名字> [...]    # 读评测结果，出图，写 summary.csv
-```
-
-- 11-24 之前用 1–4 编号跑出来的结果作废。`qc_report.py` 遇到旧格式会直接报错，提示重跑。
-- 要加别的 VLM（比如 InternVL3），在 `eval_f2.py` 里加一个类，和 `Qwen` 类一样提供 `ask(img, options)`，返回值也一样。加完先跑 `--sanity`，PASS 了再用。结果文件名里的 `TAG` 要换成新模型的名字。
-- 想试别的问法，先在群里说，所有方法一起换，不要只改自己的。
-
-## 六、加一种新方法
-
-```bash
-cd f2
-cp method_template.py method_mine.py      # 改文件里标了 (1)(2)(3) 的三处
-python gen_bases.py --model sd15          # 如果要用底图，而且还没生成
-python method_mine.py --model sd15
-python check_data.py mine_sd15            # 第一关
-python eval_f2.py mine_sd15               # Qwen 评测，约 1 分钟
-python qc_report.py mine_sd15             # 第二关
-```
-
-提交 `f2/` 里的代码和 `f2/out/<名字>/`。`data/` 不提交。
-
-## 七、换生成模型
-
-所有生成脚本都有 `--model` 参数。换模型前先跑 `python gen_bases.py --model <模型>`，生成这个模型自己的底图。
-
-| 模型 | 状态 |
-|---|---|
-| `sd15` | 已测试 |
-| `rv51`（Realistic Vision V5.1） | 已接入，没跑过；还没有配 inpainting 模型 |
-| `sdxl` | 已接入，没跑过；开了 CPU offload，8GB 能跑但慢 |
-| `flux` | 只占了名字，还没接入，需要 AWS |
-
-第一次运行会从 Hugging Face 下载模型。要加别的模型，在 `models.py` 的 `MODELS` 里加一项。
+- 25 步，CFG 7.5，DPM++ 2M Karras，fp16。SDXL 在 1024px 生成，其余在 512px；所有图存成 512×512。
+- 负面提示词是 `common.NEGATIVE`，禁了 text、letters 等词。
+- 模型的加载和生成在 `models.py`（`load()`、`generate()`）。
