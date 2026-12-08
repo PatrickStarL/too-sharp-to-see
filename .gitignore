@@ -23,3 +23,8 @@ data/
 *.pt
 *.npy
 *.npz
+
+# third-party pixels: contact sheets built from COCO / Unsplash photos and HC-Bench samples stay local
+f2/out/coco/*.jpg
+f2/out/land/*.jpg
+f2/out/explore/*hcbench*
