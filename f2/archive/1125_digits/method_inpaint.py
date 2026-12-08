@@ -7,8 +7,8 @@ After generation, everything outside the mask is pasted back from the base, so t
 image is exactly the base scene. Level 0 (dark 0) is inpainted the same way, without darkening.
 
 Usage:
-  python method_inpaint_darken.py --model sd15               -> data/f2/inpaint-s0.5_sd15
-  python method_inpaint_darken.py --model sd15 --strength 0.75 --mask-blur 0.04
+  python method_inpaint.py --model sd15                      -> data/f2/inpaint-s0.5_sd15
+  python method_inpaint.py --model sd15 --strength 0.75 --mask-blur 0.04
 """
 import argparse
 

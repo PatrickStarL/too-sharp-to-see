@@ -8,10 +8,7 @@ Outputs (f2/out/<method>/):
   metrics.csv      per-image metrics (the table view of metrics.png)
 and one row per method in f2/out/summary.csv.
 
-Usage: python qc_report.py overlay_sd15 [more names ...] [--no-clip]
-
-Realism check (rule 'realistic'): CLIP ViT-L/14 similarity between each image and its scene prompt,
-minus that of the unedited base scene of the same group (clip_drop; > 0 = less like the scene).
+Usage: python qc_report.py overlay_sd15 [more names ...]
 """
 import argparse
 import csv
@@ -23,42 +20,13 @@ import numpy as np
 from PIL import Image
 from scipy.stats import spearmanr
 
-from common import DATA, QC_OUT, SCENES, kind_of, load_lum, load_rgb, read_meta
+from common import DATA, LETTERS, QC_OUT, load_lum, load_rgb, read_meta
 from visibility import metrics
-
-CLIP_MODEL = "openai/clip-vit-large-patch14"
-_CLIP = None
-
-
-def clip_scores(pairs):
-    """CLIP cosine similarity of each (image path, text) pair. Used as a realism check: an edited image
-    should score about as high on its scene prompt as the original base scene does."""
-    global _CLIP
-    import torch
-    from transformers import CLIPModel, CLIPProcessor
-    if _CLIP is None:
-        _CLIP = (CLIPModel.from_pretrained(CLIP_MODEL, torch_dtype=torch.float16).to("cuda").eval(),
-                 CLIPProcessor.from_pretrained(CLIP_MODEL))
-    model, proc = _CLIP
-    pairs = list(dict.fromkeys(pairs))
-    out = {}
-    with torch.no_grad():
-        texts = sorted({t for _, t in pairs})
-        tf = model.get_text_features(**proc(text=texts, return_tensors="pt", padding=True).to("cuda"))
-        tmap = dict(zip(texts, tf / tf.norm(dim=-1, keepdim=True)))
-        for i in range(0, len(pairs), 32):
-            batch = pairs[i:i + 32]
-            px = proc(images=[load_rgb(p) for p, _ in batch], return_tensors="pt")["pixel_values"]
-            f = model.get_image_features(pixel_values=px.to("cuda", torch.float16))
-            f = f / f.norm(dim=-1, keepdim=True)
-            for (p, t), v in zip(batch, f):
-                out[(p, t)] = float((v * tmap[t]).sum())
-    return out
 
 # reference palette (dataviz skill, light mode); scene colors validated all-pairs for 3 slots
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 SCENE_COLOR = {"forest": "#2a78d6", "village": "#eb6834", "snow": "#1baf7a"}
-SHEET_SYMBOLS, SHEET_SEED = {"R": "sheet.png", "8": "sheet_digit.png"}, 0
+SHEET_LETTER, SHEET_SEED = "R", 0
 
 # quality rules (proposed 11-24, to confirm at the 11-26 meeting): rule -> (summary key, op, threshold)
 RULES = {
@@ -67,7 +35,6 @@ RULES = {
     "hidden_edges": ("edge_corr_top", "<", 0.05),      # no sharp letter outline in fine detail
     "visible_far": ("tm_acc_top", ">=", 0.9),          # 32 px template match finds the letter at the top level
     "smooth": ("n_mid_levels", ">=", 3),               # >= 3 levels with template match in (0.2, 0.8)
-    "realistic": ("clip_drop_top", "<", 0.02),         # CLIP scene score at the top level within 0.02 of the base
 }
 
 
@@ -82,7 +49,7 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def score(method, with_clip=True):
+def score(method):
     rows = read_meta(DATA / method)
     refs = {(r["scene"], r["letter"], r["seed"]): r for r in rows if r["level"] == 0}
     lum = {}
@@ -92,14 +59,6 @@ def score(method, with_clip=True):
             if p not in lum:
                 lum[p] = load_lum(p)
         r.update(metrics(lum[r["path"]], lum[ref["path"]], r["letter"]))
-    if with_clip:
-        # base = the unedited scene when the method uses shared bases; otherwise level 0 of the group
-        pairs = [(r["path"], SCENES[r["scene"]]) for r in rows] + \
-                [(r["base_path"], SCENES[r["scene"]]) for r in rows]
-        sc = clip_scores(pairs)
-        for r in rows:
-            r["clip"] = sc[(r["path"], SCENES[r["scene"]])]
-            r["clip_drop"] = sc[(r["base_path"], SCENES[r["scene"]])] - r["clip"]
     return rows
 
 
@@ -132,10 +91,10 @@ def load_eval(method):
     return ev
 
 
-def contact_sheet(rows, method, path, symbol):
+def contact_sheet(rows, method, path):
     scenes = [s for s in SCENE_COLOR if any(r["scene"] == s for r in rows)]
     levels = sorted({r["level"] for r in rows})
-    pick = {(r["scene"], r["level"]): r for r in rows if r["letter"] == symbol and r["seed"] == SHEET_SEED}
+    pick = {(r["scene"], r["level"]): r for r in rows if r["letter"] == SHEET_LETTER and r["seed"] == SHEET_SEED}
     fig, axes = plt.subplots(2 * len(scenes), len(levels), figsize=(1.45 * len(levels), 1.5 * 2 * len(scenes)),
                              squeeze=False)
     fig.patch.set_facecolor("white")
@@ -153,7 +112,7 @@ def contact_sheet(rows, method, path, symbol):
                     ax.set_title(f"level {lv}\n{r['param_name']} {r['param']:g}", fontsize=7, color=INK2)
                 if li == 0:
                     ax.set_ylabel(f"{s}\n{'native' if k == 0 else '32 px view'}", fontsize=7, color=INK2)
-    fig.suptitle(f"{method}: hidden {kind_of(symbol)} '{symbol}', seed {SHEET_SEED}", fontsize=9, color=INK)
+    fig.suptitle(f"{method}: hidden letter '{SHEET_LETTER}', seed {SHEET_SEED}", fontsize=9, color=INK)
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)
@@ -174,7 +133,7 @@ def metric_charts(rows, ev, method, path):
     panels = [("lp_signal", "Letter signal (low-pass)", "difficulty axis: should rise smoothly", None),
               ("edge_corr", "Letter outline in fine detail", "lower = better hidden", None),
               ("hp_drift", "Fine detail changed vs level 0", "~0 = only the letter changed", None),
-              ("tm_correct", "Template match, 32 px view", "letters 10-way (chance 0.10), digits 8-way (0.125)", 0.11)]
+              ("tm_correct", "Template match, 32 px view", "accuracy, 10-way (chance 0.10)", 0.10)]
     n = len(panels) + (ev is not None)
     fig, axes = plt.subplots(1, n, figsize=(3.4 * n, 3.3))
     fig.patch.set_facecolor("white")
@@ -237,18 +196,6 @@ def summary(rows, ev, method):
         s.update(qwen_native_top3=acc["native"], qwen_32px_top3=acc["32px"],
                  qwen_gap=acc["32px"] - acc["native"],
                  qwen_mass_min=min(float(e["mass"]) for e in ev))
-        for v in ("native", "32px"):
-            # uncalibrated accuracy on level 0: above chance (0.25) means the "no letter" level is not letter-free
-            s[f"qwen_raw_level0_{v}"] = np.mean([e["correct_raw"] for e in ev if e["view"] == v and e["level"] == 0])
-        for kind in ("letter", "digit"):
-            sel = [e for e in ev if kind_of(e["letter"]) == kind and e["level"] in hi]
-            if sel:
-                for v in ("native", "32px"):
-                    s[f"qwen_{kind}_{v}_top3"] = np.mean([e["correct"] for e in sel if e["view"] == v])
-    if "clip" in rows[0]:
-        # realism: CLIP score on the scene prompt, relative to the unedited base scene of the same group
-        s["clip_drop_level0"] = np.mean([r["clip_drop"] for r in rows if r["level"] == 0])
-        s["clip_drop_top"] = np.mean([r["clip_drop"] for r in rows if r["level"] == top])
     for rule, (key, op, thr) in RULES.items():
         if key in s:
             s[f"pass_{rule}"] = "PASS" if (s[key] < thr if op == "<" else s[key] >= thr) else "FAIL"
@@ -269,21 +216,17 @@ def save_summary(row):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("methods", nargs="+")
-    ap.add_argument("--no-clip", action="store_true", help="skip the CLIP realism score (faster, no GPU)")
-    args = ap.parse_args()
-    for method in args.methods:
+    for method in ap.parse_args().methods:
         out = QC_OUT / method
         out.mkdir(parents=True, exist_ok=True)
-        rows, ev = score(method, not args.no_clip), load_eval(method)
+        rows, ev = score(method), load_eval(method)
         keys = ["file", "scene", "letter", "seed", "level", "param", "lp_corr", "lp_signal", "edge_corr",
-                "tex_gap", "hp_drift", "tm_correct", "tm_margin", "clip", "clip_drop"]
+                "tex_gap", "hp_drift", "tm_correct", "tm_margin"]
         with open(out / "metrics.csv", "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=keys, extrasaction="ignore")
             w.writeheader()
             w.writerows([{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in rows])
-        for sym, fname in SHEET_SYMBOLS.items():
-            if any(r["letter"] == sym for r in rows):
-                contact_sheet(rows, method, out / fname, sym)
+        contact_sheet(rows, method, out / "sheet.png")
         metric_charts(rows, ev, method, out / "metrics.png")
         s = summary(rows, ev, method)
         save_summary(s)

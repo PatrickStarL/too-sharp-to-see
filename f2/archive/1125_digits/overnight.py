@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -52,8 +53,8 @@ METHODS = [
      ["method_overlay.py", "--model", "rv51", "--keep-coarse", "0.5", "--center", "0.5", "--i2i", "0.5"]),
     ("cnredraw-s0.7_rv51", ["method_cn_redraw.py", "--model", "rv51", "--strength", "0.7"]),
     # planned inpainting
-    ("inpaint-s0.5_sd15", ["method_inpaint_darken.py", "--model", "sd15", "--strength", "0.5"]),
-    ("inpaint-s0.75_sd15", ["method_inpaint_darken.py", "--model", "sd15", "--strength", "0.75"]),
+    ("inpaint-s0.5_sd15", ["method_inpaint.py", "--model", "sd15", "--strength", "0.5"]),
+    ("inpaint-s0.75_sd15", ["method_inpaint.py", "--model", "sd15", "--strength", "0.75"]),
     # last, slow (CPU offload, ~7 GB download): SDXL
     ("overlay-i2i0.3_sdxl", ["method_overlay.py", "--model", "sdxl", "--i2i", "0.3"]),
 ]
@@ -99,7 +100,7 @@ def run_step(i, n, title, argv, timeout):
     env = dict(os.environ, PYTHONUNBUFFERED="1")
     with open(OUT / "log.txt", "a", encoding="utf-8", errors="replace") as fh:
         try:
-            rc = subprocess.run([PY, *argv], cwd=str(OUT.parent.parent), stdout=fh, stderr=subprocess.STDOUT,
+            rc = subprocess.run([PY, *argv], cwd=str(Path(__file__).resolve().parent), stdout=fh, stderr=subprocess.STDOUT,
                                 env=env, timeout=timeout).returncode
             status = "ok" if rc == 0 else f"exit {rc}"
         except subprocess.TimeoutExpired:

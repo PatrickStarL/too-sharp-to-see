@@ -1,9 +1,9 @@
 """Generation models. Every F2 script that generates images takes --model <key>.
 
 key   model                                     native px   local 8GB GPU
-sd15  Stable Diffusion 1.5                      512         yes, ~1-3 s per image
-rv51  Realistic Vision V5.1 (photoreal SD1.5)   512         yes, same speed (no inpainting checkpoint)
-sdxl  Stable Diffusion XL 1.0                   1024        with CPU offload, ~12 s per img2img image
+sd15  Stable Diffusion 1.5                      512         yes (tested)
+rv51  Realistic Vision V5.1 (photoreal SD1.5)   512         yes (not tested yet)
+sdxl  Stable Diffusion XL 1.0                   1024        with CPU offload, slow (not tested yet)
 FLUX.1 needs >= 24 GB and is not wired in yet.
 
 To add a model: add one entry to MODELS (and its key to common.MODEL_KEYS).
@@ -11,8 +11,7 @@ To add a model: add one entry to MODELS (and its key to common.MODEL_KEYS).
 import torch
 from diffusers import (AutoencoderKL, AutoPipelineForImage2Image, AutoPipelineForInpainting,
                        AutoPipelineForText2Image, ControlNetModel, DPMSolverMultistepScheduler,
-                       StableDiffusionControlNetImg2ImgPipeline, StableDiffusionControlNetPipeline,
-                       StableDiffusionXLControlNetImg2ImgPipeline, StableDiffusionXLControlNetPipeline)
+                       StableDiffusionControlNetPipeline, StableDiffusionXLControlNetPipeline)
 from PIL import Image
 
 from common import NEGATIVE, SIZE
@@ -30,7 +29,7 @@ MODELS = {
                  inpaint="diffusers/stable-diffusion-xl-1.0-inpainting-0.1",
                  qr=("monster-labs/control_v1p_sdxl_qrcode_monster", None)),
 }
-KINDS = ("txt2img", "img2img", "inpaint", "controlnet", "cn_img2img")  # cn_img2img: img2img guided by QR Code Monster
+KINDS = ("txt2img", "img2img", "inpaint", "controlnet")
 
 
 def load(model, kind):
@@ -51,13 +50,10 @@ def load(model, kind):
         if not m["inpaint"]:
             raise SystemExit(f"{model}: no inpainting checkpoint configured in models.py")
         pipe = AutoPipelineForInpainting.from_pretrained(m["inpaint"], **kw)
-    elif kind in ("controlnet", "cn_img2img"):
+    elif kind == "controlnet":
         repo, sub = m["qr"]
         cn = ControlNetModel.from_pretrained(repo, subfolder=sub, torch_dtype=torch.float16)
-        if kind == "controlnet":
-            cls = StableDiffusionXLControlNetPipeline if m["xl"] else StableDiffusionControlNetPipeline
-        else:
-            cls = StableDiffusionXLControlNetImg2ImgPipeline if m["xl"] else StableDiffusionControlNetImg2ImgPipeline
+        cls = StableDiffusionXLControlNetPipeline if m["xl"] else StableDiffusionControlNetPipeline
         pipe = cls.from_pretrained(m["repo"], controlnet=cn, **kw)
     else:
         raise ValueError(f"kind must be one of {KINDS}")
@@ -74,18 +70,15 @@ def load(model, kind):
     return pipe
 
 
-def generate(pipe, prompt, seed, image=None, mask_image=None, control_image=None, **kw):
+def generate(pipe, prompt, seed, image=None, mask_image=None, **kw):
     """One image at the model's native size, returned at 512 x 512.
-    image: init image (img2img, inpaint, cn_img2img) or control image (controlnet);
-    control_image: control image for cn_img2img; mask_image: white = redraw.
+    image: init image (img2img, inpaint) or control image (controlnet); mask_image: white = redraw.
     Extra keyword arguments go to the pipeline (e.g. strength, controlnet_conditioning_scale)."""
     px = MODELS[pipe.f2_model]["px"]
     args = dict(prompt=prompt, negative_prompt=NEGATIVE, num_inference_steps=STEPS, guidance_scale=CFG,
                 generator=torch.Generator("cuda").manual_seed(seed), **kw)
-    if pipe.f2_kind not in ("img2img", "cn_img2img"):
+    if pipe.f2_kind != "img2img":
         args.update(height=px, width=px)
-    if control_image is not None:
-        args["control_image"] = control_image.convert("RGB").resize((px, px), Image.LANCZOS)
     if image is not None:
         args["image"] = image.convert("RGB").resize((px, px), Image.LANCZOS)
     if mask_image is not None:
