@@ -1,0 +1,8 @@
+[PASS] form  native  clean letters: says yes 1.00 (n=30)  blank images: says yes 1.00 (n=4)  yes+no mass min 1.00
+[PASS] form  32px    clean letters: says yes 0.97 (n=30)  blank images: says yes 1.00 (n=4)  yes+no mass min 0.99
+[PASS] light native  clean letters: says yes 1.00 (n=30)  blank images: says yes 1.00 (n=4)  yes+no mass min 1.00
+[PASS] light 32px    clean letters: says yes 1.00 (n=30)  blank images: says yes 1.00 (n=4)  yes+no mass min 1.00
+[PASS] any   native  clean letters: says yes 0.97 (n=30)  blank images: says yes 1.00 (n=4)  yes+no mass min 0.99
+[FAIL] any   32px    clean letters: says yes 0.67 (n=30)  blank images: says yes 1.00 (n=4)  yes+no mass min 0.99
+[PASS] name  native  clean letters: right letter 1.00 (n=30)
+[PASS] name  32px    clean letters: right letter 1.00 (n=30)

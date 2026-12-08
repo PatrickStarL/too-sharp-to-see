@@ -1,0 +1,119 @@
+land2-qsc1024_sdxl: open question, no options. Level 0 has no letter (its 'says yes' is the false-alarm rate). 95% Wilson intervals.
+right = says yes and, asked separately without options, names the right letter; hit@5%FA = share above the 95th percentile of level-0 scores; AUC 0.5 = cannot tell letter from no letter
+
+qwen2vl2b, question 'form': Does the overall pattern of this image form a large letter? Answer Yes or No.
+  native  (yes+no mass min 0.99)
+    level 0  n= 200  says yes 0.01 [0.00,0.04]   <- false alarms
+    level 1  n= 200  says yes 0.10 [0.06,0.14]   right 0.02 [0.01,0.05]   hit@5%FA 0.13   AUC 0.73
+    level 2  n= 200  says yes 0.09 [0.06,0.14]   right 0.01 [0.00,0.04]   hit@5%FA 0.12   AUC 0.69
+    level 3  n= 200  says yes 0.14 [0.09,0.19]   right 0.04 [0.02,0.08]   hit@5%FA 0.17   AUC 0.71
+    level 4  n= 200  says yes 0.18 [0.13,0.24]   right 0.07 [0.04,0.11]   hit@5%FA 0.23   AUC 0.74
+    level 5  n= 200  says yes 0.39 [0.33,0.46]   right 0.24 [0.19,0.31]   hit@5%FA 0.42   AUC 0.82
+    level 6  n= 200  says yes 0.59 [0.53,0.66]   right 0.42 [0.36,0.49]   hit@5%FA 0.60   AUC 0.87
+  32px  (yes+no mass min 0.98)
+    level 0  n= 200  says yes 0.00 [0.00,0.02]   <- false alarms
+    level 1  n= 200  says yes 0.07 [0.04,0.11]   right 0.03 [0.01,0.06]   hit@5%FA 0.18   AUC 0.75
+    level 2  n= 200  says yes 0.21 [0.16,0.27]   right 0.11 [0.07,0.16]   hit@5%FA 0.33   AUC 0.83
+    level 3  n= 200  says yes 0.30 [0.24,0.37]   right 0.22 [0.17,0.28]   hit@5%FA 0.46   AUC 0.88
+    level 4  n= 200  says yes 0.53 [0.46,0.59]   right 0.45 [0.38,0.51]   hit@5%FA 0.72   AUC 0.95
+    level 5  n= 200  says yes 0.70 [0.64,0.76]   right 0.64 [0.57,0.70]   hit@5%FA 0.87   AUC 0.98
+    level 6  n= 200  says yes 0.79 [0.72,0.84]   right 0.74 [0.68,0.80]   hit@5%FA 0.92   AUC 0.99
+
+qwen2vl2b, question 'light': Look at the whole image. Do the light and dark areas together form one large letter? Answer Yes or No.
+  native  (yes+no mass min 0.99)
+    level 0  n= 200  says yes 0.01 [0.01,0.04]   <- false alarms
+    level 1  n= 200  says yes 0.03 [0.01,0.06]   right 0.01 [0.00,0.03]   hit@5%FA 0.08   AUC 0.58
+    level 2  n= 200  says yes 0.04 [0.02,0.08]   right 0.01 [0.00,0.04]   hit@5%FA 0.10   AUC 0.58
+    level 3  n= 200  says yes 0.10 [0.06,0.14]   right 0.05 [0.03,0.09]   hit@5%FA 0.15   AUC 0.64
+    level 4  n= 200  says yes 0.21 [0.16,0.28]   right 0.10 [0.06,0.14]   hit@5%FA 0.28   AUC 0.71
+    level 5  n= 200  says yes 0.42 [0.36,0.49]   right 0.27 [0.21,0.34]   hit@5%FA 0.53   AUC 0.81
+    level 6  n= 200  says yes 0.68 [0.61,0.74]   right 0.47 [0.40,0.54]   hit@5%FA 0.73   AUC 0.89
+  32px  (yes+no mass min 0.98)
+    level 0  n= 200  says yes 0.03 [0.01,0.06]   <- false alarms
+    level 1  n= 200  says yes 0.07 [0.04,0.11]   right 0.02 [0.01,0.05]   hit@5%FA 0.15   AUC 0.58
+    level 2  n= 200  says yes 0.20 [0.15,0.26]   right 0.12 [0.08,0.17]   hit@5%FA 0.34   AUC 0.68
+    level 3  n= 200  says yes 0.36 [0.30,0.43]   right 0.24 [0.19,0.31]   hit@5%FA 0.49   AUC 0.79
+    level 4  n= 200  says yes 0.62 [0.55,0.68]   right 0.52 [0.45,0.58]   hit@5%FA 0.77   AUC 0.92
+    level 5  n= 200  says yes 0.84 [0.78,0.88]   right 0.74 [0.68,0.80]   hit@5%FA 0.92   AUC 0.98
+    level 6  n= 200  says yes 0.92 [0.87,0.95]   right 0.85 [0.80,0.90]   hit@5%FA 0.95   AUC 0.99
+
+qwen2vl2b, question 'any': Does this image contain a large letter, either in plain sight or hidden in the scene? Answer Yes or No.
+  native  (yes+no mass min 0.99)
+    level 0  n= 200  says yes 0.00 [0.00,0.02]   <- false alarms
+    level 1  n= 200  says yes 0.01 [0.00,0.03]   right 0.01 [0.00,0.03]   hit@5%FA 0.12   AUC 0.69
+    level 2  n= 200  says yes 0.01 [0.01,0.04]   right 0.01 [0.00,0.04]   hit@5%FA 0.14   AUC 0.68
+    level 3  n= 200  says yes 0.04 [0.02,0.08]   right 0.03 [0.01,0.06]   hit@5%FA 0.16   AUC 0.68
+    level 4  n= 200  says yes 0.07 [0.04,0.11]   right 0.04 [0.02,0.08]   hit@5%FA 0.26   AUC 0.72
+    level 5  n= 200  says yes 0.23 [0.18,0.30]   right 0.19 [0.14,0.25]   hit@5%FA 0.45   AUC 0.81
+    level 6  n= 200  says yes 0.47 [0.40,0.54]   right 0.38 [0.31,0.44]   hit@5%FA 0.65   AUC 0.87
+  32px  (yes+no mass min 0.84)
+    level 0  n= 200  says yes 0.00 [0.00,0.02]   <- false alarms
+    level 1  n= 200  says yes 0.01 [0.01,0.04]   right 0.01 [0.00,0.03]   hit@5%FA 0.11   AUC 0.65
+    level 2  n= 200  says yes 0.05 [0.03,0.09]   right 0.04 [0.02,0.08]   hit@5%FA 0.26   AUC 0.76
+    level 3  n= 200  says yes 0.12 [0.09,0.18]   right 0.10 [0.07,0.15]   hit@5%FA 0.41   AUC 0.84
+    level 4  n= 200  says yes 0.30 [0.25,0.37]   right 0.27 [0.21,0.34]   hit@5%FA 0.66   AUC 0.93
+    level 5  n= 200  says yes 0.47 [0.41,0.54]   right 0.45 [0.38,0.51]   hit@5%FA 0.86   AUC 0.98
+    level 6  n= 200  says yes 0.60 [0.54,0.67]   right 0.58 [0.51,0.65]   hit@5%FA 0.92   AUC 0.99
+
+qwen2vl2b, question 'name' alone (no options, any letter allowed): share that names the right letter
+  native L0 0.07  L1 0.05  L2 0.06  L3 0.10  L4 0.17  L5 0.33  L6 0.53
+  32px   L0 0.09  L1 0.10  L2 0.21  L3 0.38  L4 0.63  L5 0.81  L6 0.89
+
+qwen2vl7b, question 'form': Does the overall pattern of this image form a large letter? Answer Yes or No.
+  native  (yes+no mass min 1.00)
+    level 0  n= 200  says yes 0.15 [0.11,0.21]   <- false alarms
+    level 1  n= 200  says yes 0.19 [0.14,0.25]   right 0.04 [0.02,0.07]   hit@5%FA 0.04   AUC 0.54
+    level 2  n= 200  says yes 0.26 [0.20,0.32]   right 0.04 [0.02,0.08]   hit@5%FA 0.07   AUC 0.62
+    level 3  n= 200  says yes 0.41 [0.34,0.47]   right 0.07 [0.04,0.11]   hit@5%FA 0.20   AUC 0.70
+    level 4  n= 200  says yes 0.54 [0.47,0.61]   right 0.17 [0.13,0.23]   hit@5%FA 0.35   AUC 0.80
+    level 5  n= 200  says yes 0.76 [0.69,0.81]   right 0.35 [0.29,0.42]   hit@5%FA 0.57   AUC 0.89
+    level 6  n= 200  says yes 0.85 [0.80,0.90]   right 0.55 [0.48,0.61]   hit@5%FA 0.74   AUC 0.93
+  32px  (yes+no mass min 1.00)
+    level 0  n= 200  says yes 0.34 [0.28,0.41]   <- false alarms
+    level 1  n= 200  says yes 0.45 [0.38,0.52]   right 0.06 [0.03,0.10]   hit@5%FA 0.12   AUC 0.58
+    level 2  n= 200  says yes 0.61 [0.55,0.68]   right 0.16 [0.12,0.22]   hit@5%FA 0.23   AUC 0.72
+    level 3  n= 200  says yes 0.84 [0.78,0.88]   right 0.37 [0.31,0.44]   hit@5%FA 0.48   AUC 0.85
+    level 4  n= 200  says yes 0.94 [0.90,0.97]   right 0.59 [0.53,0.66]   hit@5%FA 0.78   AUC 0.95
+    level 5  n= 200  says yes 0.98 [0.95,0.99]   right 0.81 [0.76,0.86]   hit@5%FA 0.93   AUC 0.98
+    level 6  n= 200  says yes 0.98 [0.95,0.99]   right 0.89 [0.84,0.93]   hit@5%FA 0.95   AUC 0.98
+
+qwen2vl7b, question 'light': Look at the whole image. Do the light and dark areas together form one large letter? Answer Yes or No.
+  native  (yes+no mass min 1.00)
+    level 0  n= 200  says yes 0.01 [0.00,0.03]   <- false alarms
+    level 1  n= 200  says yes 0.03 [0.01,0.06]   right 0.01 [0.01,0.04]   hit@5%FA 0.09   AUC 0.49
+    level 2  n= 200  says yes 0.10 [0.07,0.15]   right 0.03 [0.01,0.06]   hit@5%FA 0.15   AUC 0.58
+    level 3  n= 200  says yes 0.23 [0.18,0.30]   right 0.07 [0.04,0.11]   hit@5%FA 0.31   AUC 0.67
+    level 4  n= 200  says yes 0.38 [0.32,0.45]   right 0.16 [0.12,0.22]   hit@5%FA 0.49   AUC 0.80
+    level 5  n= 200  says yes 0.61 [0.54,0.67]   right 0.34 [0.28,0.41]   hit@5%FA 0.70   AUC 0.90
+    level 6  n= 200  says yes 0.79 [0.73,0.84]   right 0.53 [0.46,0.60]   hit@5%FA 0.85   AUC 0.95
+  32px  (yes+no mass min 1.00)
+    level 0  n= 200  says yes 0.17 [0.12,0.23]   <- false alarms
+    level 1  n= 200  says yes 0.24 [0.19,0.30]   right 0.06 [0.03,0.10]   hit@5%FA 0.12   AUC 0.49
+    level 2  n= 200  says yes 0.47 [0.40,0.53]   right 0.17 [0.12,0.22]   hit@5%FA 0.27   AUC 0.68
+    level 3  n= 200  says yes 0.71 [0.65,0.77]   right 0.34 [0.28,0.41]   hit@5%FA 0.58   AUC 0.84
+    level 4  n= 200  says yes 0.91 [0.86,0.94]   right 0.59 [0.53,0.66]   hit@5%FA 0.82   AUC 0.95
+    level 5  n= 200  says yes 0.99 [0.97,1.00]   right 0.83 [0.78,0.88]   hit@5%FA 0.95   AUC 0.99
+    level 6  n= 200  says yes 0.98 [0.95,0.99]   right 0.89 [0.83,0.92]   hit@5%FA 0.95   AUC 0.98
+
+qwen2vl7b, question 'any': Does this image contain a large letter, either in plain sight or hidden in the scene? Answer Yes or No.
+  native  (yes+no mass min 1.00)
+    level 0  n= 200  says yes 0.00 [0.00,0.02]   <- false alarms
+    level 1  n= 200  says yes 0.01 [0.00,0.03]   right 0.01 [0.00,0.03]   hit@5%FA 0.07   AUC 0.56
+    level 2  n= 200  says yes 0.03 [0.01,0.06]   right 0.01 [0.00,0.04]   hit@5%FA 0.10   AUC 0.57
+    level 3  n= 200  says yes 0.10 [0.06,0.14]   right 0.04 [0.02,0.08]   hit@5%FA 0.21   AUC 0.66
+    level 4  n= 200  says yes 0.18 [0.13,0.24]   right 0.12 [0.08,0.17]   hit@5%FA 0.35   AUC 0.73
+    level 5  n= 200  says yes 0.42 [0.35,0.49]   right 0.30 [0.24,0.37]   hit@5%FA 0.65   AUC 0.87
+    level 6  n= 200  says yes 0.56 [0.49,0.63]   right 0.47 [0.40,0.53]   hit@5%FA 0.81   AUC 0.93
+  32px  (yes+no mass min 1.00)
+    level 0  n= 200  says yes 0.02 [0.01,0.05]   <- false alarms
+    level 1  n= 200  says yes 0.07 [0.04,0.11]   right 0.04 [0.02,0.07]   hit@5%FA 0.12   AUC 0.45
+    level 2  n= 200  says yes 0.20 [0.15,0.26]   right 0.10 [0.07,0.15]   hit@5%FA 0.25   AUC 0.61
+    level 3  n= 200  says yes 0.40 [0.33,0.46]   right 0.26 [0.20,0.32]   hit@5%FA 0.52   AUC 0.78
+    level 4  n= 200  says yes 0.71 [0.64,0.77]   right 0.53 [0.46,0.59]   hit@5%FA 0.79   AUC 0.93
+    level 5  n= 200  says yes 0.90 [0.84,0.93]   right 0.78 [0.71,0.83]   hit@5%FA 0.94   AUC 0.98
+    level 6  n= 200  says yes 0.94 [0.90,0.97]   right 0.87 [0.82,0.91]   hit@5%FA 0.97   AUC 0.98
+
+qwen2vl7b, question 'name' alone (no options, any letter allowed): share that names the right letter
+  native L0 0.06  L1 0.07  L2 0.06  L3 0.10  L4 0.20  L5 0.39  L6 0.58
+  32px   L0 0.07  L1 0.09  L2 0.19  L3 0.38  L4 0.62  L5 0.83  L6 0.90
+
