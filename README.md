@@ -1,22 +1,39 @@
-# 16-824 Final Project: Global-Shape Blindness in VLMs
+# Too Sharp to See: When Blurring Helps VLMs Find Hidden Letters
 
-VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）就能看出来。本项目用难度连续可调的图片，测量多个开源 VLM 的识别阈值，判断缩小有效的原因，并找出隐藏信息在模型哪一层丢失。
+16-824 Visual Learning and Recognition（Fall 2026）课程项目。成员：Jinyue Chen、Sixian Ding、Yihui Jin、Qingyang Ma。
 
-**当前任务和时间线：[1126TASKS.md](1126TASKS.md)**
+视觉语言模型（VLM）常常看不出藏在场景纹理里的大字母；把图缩小到 32×32 再放大回原尺寸（视觉 token 数不变），反而能看出来。本项目用难度可调的生成图，回答三个问题：
+
+- **门槛**：字母要多明显，模型才认得出？缩小能把门槛降多少？
+- **原因**：缩小有效，是因为细节少了，还是 token 少了？（2×2 设计）
+- **边界**：字母被伪装成物体、由场景结构构成、或者不给选项时，缩小还有没有用？
+
+评测模型：Qwen2-VL-2B、Qwen2-VL-7B、Qwen2.5-VL-3B，无选项检测另测 Qwen4-Max（API，子集）。
+
+## 主要结论
+
+| 问题 | 结论 | 关键数字 |
+|---|---|---|
+| 门槛 | 缩小明显降低门槛 | 准确率 0.625 的档位，原图 → 32px：2B >6 → 3.9，3B >6 → 4.9，7B 5.8 → 3.7 |
+| 原因 | 主要是细节，token 数影响小 | 照片 2×2：去掉细节 +0.15 至 +0.23（p < 1e-13），token 256 → 16 只有 −0.08 至 +0.06；噪声图上 3B 必须两者都做 |
+| 边界 | 不是所有字母都有效 | 画上去、分级集：明显提升；伪装成物体：有提升但仍低于画上去（32px 0.46–0.64 vs 0.86–0.93）；由场景结构构成（E8）：没有明显提升（2B 0.59 → 0.58） |
+| 无选项 | 缩小让模型自己报出更多字母，但 7B 误报上升 | 第 4 档说"有"：2B 21.5% → 62%，7B 38% → 91%，Qwen4-Max 48% → 66%；误报 7B 0.5% → 17% |
+
+细节和每个实验的报告见下面"实验结果"。
 
 ## 目录
 
 | 位置 | 内容 |
 |---|---|
-| [1126TASKS.md](1126TASKS.md) | 本周任务、数据统计表、时间线 |
-| `f2/` | F2（自然场景隐藏字母）的工具：底图生成、生成方法、难度指标、Qwen 评测、质检报告；模型和脚本见下面"F2 的模型和脚本" |
-| `f2/aws/` | 在 AWS 上跑的脚本（结束前留 5 分钟同步结果，然后自动关机） |
-| `f2/out/` | 每种 F2 方法的对照图、指标图，以及汇总表 `summary.csv`；`explore/` 是 11-23 的探索图 |
-| `demo/` | 提案阶段的实验代码和结果（F1 刺激、2×2、HC-Bench、旧 ControlNet 生成） |
+| `demo/` | F1 程序化刺激、F1 上的 2×2、HC-Bench 复现、旧 ControlNet 生成 |
+| `f2/` | F2（自然场景藏字母）：生成方法、难度指标、Qwen 评测、各项分析；格式标准见 [f2/README.md](f2/README.md) |
+| `f2/aws/` | 在 AWS 上跑的脚本 |
+| `f2/out/` | 各方法和各实验的结果：评测 CSV、`report.txt`、指标图、对照图；`figs_B/` 是汇报用图 |
+| `f2/archive/1125_digits/` | 11-25 加数字的试跑代码快照 |
 | `proposal/` | 提案的 LaTeX 源文件和 PDF |
-| `planning/` | 提案前的方案、选题和文献调研（存档，不再更新）；`planning/pdf/` 放论文和课程说明，只在本地，不进 git |
-| `meetings/` | 会议记录，只在本地，不进 git |
-| `data/` | 生成的原图，不进 git |
+| `planning/` | 提案前的方案和文献调研（存档） |
+| [1126TASKS.md](1126TASKS.md)、[1127GUIDE.md](1127GUIDE.md)、[TASK2_README.md](TASK2_README.md) | 过程记录：11-24 的方法筛选计划、11-27 的分工指南、任务 2 的报告 |
+| `data/` | 生成的原图，不进 git（见"数据"） |
 
 ## demo/ 里的文件
 
@@ -75,6 +92,11 @@ VLM 看不出藏在纹理里的大字母，但把图缩小（token 数不变）�
 | `f2/eval_views.py` | 11-30：四类字母（画上去、QR、伪装、E8 结构字母）× 10 种视图（原图、96–16px、只留高频、灰度、灰度 32px）。`run --model 2b/3b/7b` 评测（GPU），`observer` 像素观察者（四选一、自己选模糊档），`freq` 字母能量落在低频的比例，`analyze` 出报告，`fig` 出三张图；输出 `f2/out/views/`。`sheet` 出的样图含 E8 的图，不进 git |
 | `f2/probe_layers.py` | 11-30：Qwen2-VL-2B 逐层线性探针。`extract`（GPU）抽像素、编码器各层、merger、语言模型各层的特征（4×4 池化，`.npz` 很大，不进 git），`probe`（CPU）按底图分组 5 折交叉验证，`fig` 出图；输出 `f2/out/probe/` |
 | `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
+| `f2/eval_detect.py` | 无选项检测：yes/no 三种问法（form、light、any）加不给选项的报字母（name）；`sanity` 干净字母自检，`run` 评测（2B、7B），`analyze` 出误报率、AUC 和 5% 误报下的命中率；输出 `f2/out/detect/` |
+| `f2/eval_api.py` | 同样的无选项检测，通过 OpenAI 兼容接口调用 Qwen4-Max（分级集子集）；API key 只从环境变量 `DASHSCOPE_API_KEY` 读取 |
+| `f2/b_figs.py` | 汇报定稿图（复用 `slide_figs.py`）：E2–E6，输出 `f2/out/figs_B/` |
+| `f2/method_inpaint_guided.py`、`f2/method_inpaint_calibrated.py` | 11-26 的两种 SD1.5 inpainting 变体（引导式、按难度校准），结果在 `f2/out/inpaint-guided_sd15/`、`f2/out/inpaint-calibrated_sd15/` |
+| `f2/archive/1125_digits/` | 11-25 过夜试跑的冻结快照：加入数字 2–9 的 `common.py`、`eval_f2.py`、`qc_report.py` 等，以及 `overnight.py`、`method_cn_redraw.py`、`explore_guided_i2i.py`、`make_site.py`、`diag_letter_only.py`。和 `f2/` 里的同名模块不兼容，只用来复现 `f2/out/overnight/` 和 `f2/out/explore_guided/` |
 | `f2/eye.py` | 肉眼可见度估计（只对明暗式字母可靠，对 qr 这类字母失效） |
 | `f2/subtle_gallery.py` | 本地 HTML 图库，生成在 `data/` 下，不进 git |
 
@@ -121,13 +143,45 @@ pip install -r requirements.txt
 huggingface-cli download JohnnyZeppelin/HC-Bench --repo-type dataset
 ```
 
-## 已有结果（Qwen2-VL-2B）
+## 实验结果
 
-- **HC-Bench**（4 选 1，随机 0.25）：原尺寸 448px 时物体 0.34、文字 0.32；缩小后最高物体 0.82、文字 0.89。
-- **2×2（F1，10 选 1，随机 0.10，强度 0.2）**：448px 原图 0.33，448px 模糊 0.83，112px 模糊 0.87，112px 保留纹理 0.33。强度 0.3 时四格是 0.67、1.00、1.00、0.93，只减少 token 也有明显帮助。所以只能说主要因素是纹理，不能说和 token 数无关。每格 30 张。
-- **2×2（F1）补到每格 100 张**（`demo/out/2x2_n100*`，强度 0.20，四格顺序同上）：2B 0.26、0.72、0.89、0.39，去掉细节 +0.46 到 +0.50，减少 token 也有 +0.13 到 +0.17；Qwen2.5-VL-3B 0.12、0.18、1.00、0.10，只去细节或只减 token 都没用，两者都做才到 1.00。3B 的视觉编码器 32 层里有 28 层只在 112×112 像素的窗口里做注意力（`window_size` 112），112px 输入时整张图正好在一个窗口里，这可能是原因，还没验证。
-- **F2**：生成方法还在比较，见 [1126TASKS.md](1126TASKS.md) 第三节。
-- **F2 分级数据集**（`land2-qsc1024_sdxl`，200 张底图 × 7 档，每档 n=200，见 `f2/out/qsc/report_1024*.txt`）：32px 准确率随档位从 0.22 升到 0.90（2B）、0.28 升到 0.82（3B）；原图第 6 档才到 0.62（2B）、0.41（3B）。
-- **照片上的 2×2**（分级集第 3–5 档，每格 600 张，见 `f2/out/e2/report_land2-qsc1024_sdxl.txt`）：去掉细节（112px → 32px 内容）准确率升 0.22–0.23（2B）、0.15–0.16（3B）、0.23（Qwen2-VL-7B），p < 1e-13；token 从 256 减到 16，变化只有 −0.08 到 +0.06，2B、7B 略降，3B 略升。
-- **门槛**（`f2/out/stats/report.txt`，准确率 0.625 时的档位）：32px 下 7B 第 3.7 档、2B 第 3.9 档、3B 第 4.9 档；原图下 7B 第 5.8 档，2B、3B 在第 6 档以上。
-- **正式集，Qwen2.5-VL-3B**（`f2/out/formal_qwen25vl3b/report.txt`）：在 v 相同的严格配对上，画上去的字母仍比重绘的字母好认（原图 0.74 对 0.32，32px 0.86 对 0.59）。但 3B 缩小后的提升在重绘字母上反而更大（+0.27 对 +0.12），和 2B（+0.12 对 +0.23）相反。
+所有四选一实验：选项直接写字母，读 4 个字母 token 的概率；用同一文件夹第 0 档（无字母）的图做偏好校准；随机水平 0.25。两种视图都是 448px、256 个 token，"32px" 是先缩到 32×32 再放大回 448。
+
+| 编号 | 实验 | 结果 | 报告 |
+|---|---|---|---|
+| E1 | 干净字母自检 | 每种视图 30/30，16 个 token 也全对 | `f2/out/sanity_*.txt`、`f2/out/views/sanity_*.txt` |
+| E2 | F1 噪声图 2×2（十选一，每格 100 张） | 2B：原图 0.26 / 只去细节 0.72 / 只减 token 0.39 / 都做 0.89；3B：0.12 / 0.18 / 0.10 / 1.00 | `demo/out/2x2_n100*`、`demo/out/2x2_window_3b/report.txt` |
+| E3 | 分级集 2×2（第 3–5 档，每格 600 张） | 去掉细节 +0.22–0.23（2B）、+0.15–0.16（3B）、+0.23（7B）；减 token −0.08 至 +0.06 | `f2/out/e2/report_land2-qsc1024_sdxl.txt` |
+| E4 | 分级曲线（200 场景 × 7 档） | 32px：2B 0.22 → 0.90，3B 0.28 → 0.82；原图最高 2B 0.62，3B 0.41 | `f2/out/qsc/report_1024*.txt` |
+| E4b | 门槛 | 32px：7B 3.7、2B 3.9、3B 4.9 档；原图：7B 5.8，2B、3B 到第 6 档未达到 | `f2/out/stats/report.txt` |
+| E5 | 同背景对照（只变字母） | 第 3 档：原图 0.51，32px 0.89 | `f2/out/stats/report.txt` |
+| E6 | 画上去 vs 伪装成物体（166 对严格配对） | 32px：画上去 0.93 / 0.86 / 0.92，伪装 0.46 / 0.59 / 0.64（2B / 3B / 7B） | `f2/out/formal*/report.txt` |
+| E7 | 图标代替字母、IllusionBench-ICON 抽样 | 图标第 2–4 档眯眼增益 +0.26 / +0.17 / +0.31；IllusionBench 2B 0.39 → 0.69 | `f2/out/icons/report.txt` |
+| E8 | 由场景结构构成的字母（110 对） | 缩小无效：2B 0.59 → 0.58，3B 0.53 → 0.45，7B 0.63 → 0.55 | `f2/out/curated/report_curated_gpt.txt` |
+| E9 | 10 种视图（96–16px、只留高频、灰度） | 原图准确率接近"只留高频"；最佳尺度因字母类型而异；像素模板观察者在所有视图都是 1.00 | `f2/out/views/report.txt` |
+| E10 | 无选项检测 | 见"主要结论"；E8 上没有明显增益，7B 误报上升 | `f2/out/detect/report_*.txt` |
+
+还没完成：逐层探针（`f2/probe_layers.py` 已写，结果未提交）；非 Qwen 模型。
+
+## 数据
+
+- 原图都不在 git 里（`data/` 被忽略）。脚本按 `f2/README.md` 的约定生成到 `data/f2/`，也可以用环境变量 `F2_DATA` 指到别处。
+- **E8 精选集**（110 对、220 张 512×512 PNG 和元数据）作为本仓库的 GitHub release `dataset` 附件发布（`curated_candidates_512.zip`）。图由 gpt-image-2.6 生成。
+- 照片底图只存链接和文字描述：`f2/out/coco/bases.csv`（COCO 2017 验证集）、`f2/out/land/bases.csv`（Unsplash Lite）。第一次运行时自动下载到 `data/f2/bases/`。
+
+## 版权和第三方许可
+
+本仓库只包含本组的代码、结果数字和本组生成的图。下面这些第三方内容**没有**放进仓库，使用时请遵守各自的条款：
+
+| 内容 | 用途 | 仓库里存了什么 | 条款 |
+|---|---|---|---|
+| COCO 2017 val 照片 | 多场景筛选的底图 | 图片链接和 caption | 图片按 Flickr 上各自的授权；标注为 CC BY 4.0（见 cocodataset.org 的 Terms of Use） |
+| Unsplash Lite 照片 | 风景底图 | 图片链接和描述 | Unsplash Lite Dataset 条款，不允许再分发数据集 |
+| HC-Bench | 复现缩小效果 | 只有准确率和图表 | 见数据集页面 `JohnnyZeppelin/HC-Bench` |
+| IllusionBench-ICON | 图标对照（960 张抽样） | 抽样编号和评测结果 | CC BY-NC 4.0 |
+| Material Symbols | 藏图标实验 | 不含 SVG（放在 `data/icons/`） | Apache 2.0 |
+| 论文、课程材料 | 文献调研 | 不含 PDF（`planning/pdf/` 被忽略） | 各自版权 |
+
+用到的模型（Stable Diffusion 1.5、Realistic Vision V5.1、SDXL、QR Code Monster、CLIP、Qwen2-VL、Qwen2.5-VL）都从 Hugging Face 下载，许可以各自的 model card 为准。生成图和评测结果的使用也受这些许可约束。
+
+为避免把照片像素放进仓库，以下文件只在本地生成、不进 git：`f2/out/coco/*.jpg`、`f2/out/land/*.jpg`（照片拼图和对照图）、`f2/out/explore/*hcbench*`（HC-Bench 样图）。

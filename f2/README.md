@@ -12,6 +12,8 @@ f2/                          代码（进 git）
   method_overlay.py          方法：叠加（加 --i2i 就是叠加后重绘）
   method_overlay_wide.py     方法：叠加，强度扩到 1.0（加 --inpaint 就是先压暗再局部重绘）
   method_inpaint.py          方法：局部重绘字母区域（11-25 试跑：字母看不出来）
+  method_inpaint_guided.py   方法：引导式 inpainting（11-26）
+  method_inpaint_calibrated.py  同上，按难度校准混合强度（11-26）
   method_template.py         新方法的模板
   sanity_blur.py             天花板检查：灰底上的模糊字母，Qwen 能不能读
   validate_metric.py         难度指标检验：换方法后，同一难度下准确率是否一致
@@ -29,6 +31,8 @@ f2/                          代码（进 git）
   visibility.py              难度指标
   eval_f2.py                 Qwen2-VL-2B 评测
   qc_report.py               第二关：质量报告
+  （分级集、2×2、视图、探针、无选项检测等后续脚本见仓库根目录 README 的"脚本"表）
+  archive/1125_digits/       11-25 加数字的过夜试跑代码快照，和本目录的同名模块不兼容
   out/<名字>/                每种方法的对照图、指标图、Qwen 结果（进 git）
   out/summary.csv            所有方法的汇总表
 
