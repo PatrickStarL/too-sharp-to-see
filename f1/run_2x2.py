@@ -24,36 +24,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from PIL import Image
-from scipy.ndimage import gaussian_filter
 from transformers import AutoProcessor, Qwen2VLForConditionalGeneration
 
+from conds_2x2 import CONDS, LP_SIGMA, STRENGTHS, hf_fraction, lowpass  # noqa: F401  (run_2x2_window uses them)
 from stimuli import LETTERS, hidden_letter
 
 MODEL = "Qwen/Qwen2-VL-2B-Instruct"
-STRENGTHS = [0.0, 0.04, 0.08, 0.12, 0.16, 0.20, 0.30]
-LP_SIGMA = 4.0  # px at 448; removes the 4-px binary texture (fundamental 1/8 cyc/px), keeps the letter
-
-
-def lowpass(im, sigma=LP_SIGMA):
-    a = np.asarray(im.convert("L"), dtype=np.float32)
-    return Image.fromarray(np.clip(gaussian_filter(a, sigma), 0, 255).astype(np.uint8), "L").convert("RGB")
-
-
-CONDS = {
-    "A: 448 full": lambda im: im,
-    "B: 448 low-pass": lambda im: lowpass(im),
-    "C: 112 low-pass": lambda im: lowpass(im).resize((112, 112), Image.BOX),
-    "D: 112 full": lambda im: im.resize((112, 112), Image.NEAREST),
-}
 PROMPT = ("Look at the whole image. A single large capital letter may be formed by the "
           "image. Which letter is it? Answer with one letter from: " + ", ".join(LETTERS) + ".")
-
-
-def hf_fraction(img):
-    """Share of pixel variance at scales finer than 1/56 of the image width (same relative scale for all sizes)."""
-    a = np.asarray(img.convert("L"), dtype=np.float32) / 255.0
-    hp = a - gaussian_filter(a, sigma=a.shape[0] / 56)
-    return float(hp.var() / max(a.var(), 1e-8))
 
 
 class Scorer:

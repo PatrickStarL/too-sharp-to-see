@@ -1,0 +1,36 @@
+F1 2x2: accuracy against the letter signal-to-noise ratio of the image each model receives
+SNR = rms(letter signal) / rms(remaining texture), measured after the condition; 100 images per cell.
+Accuracy is the calibrated 10-way accuracy of the original runs (chance 0.10). Strength 0 is left out.
+
+== Qwen2-VL-2B
+  strength                A               B               C               D      (cell: SNR / accuracy)
+      0.04     0.069 / 0.08    0.249 / 0.08    0.257 / 0.14    0.069 / 0.13
+      0.08     0.137 / 0.08    0.496 / 0.18    0.510 / 0.09    0.137 / 0.13
+      0.12     0.209 / 0.11    0.746 / 0.27    0.769 / 0.31    0.209 / 0.11
+      0.16     0.282 / 0.20    0.983 / 0.55    1.012 / 0.75    0.281 / 0.24
+      0.20     0.354 / 0.26    1.200 / 0.72    1.233 / 0.89    0.354 / 0.39
+      0.30     0.545 / 0.63    1.645 / 0.96    1.681 / 0.96    0.545 / 0.88
+  logistic: correct ~ log10 SNR                 log-lik  -1232.2
+            + condition and condition x log SNR  log-lik  -1143.6   LR = 177.2, df = 6, p = 1.4e-35
+  matched-SNR comparisons (pooled over strengths 0.12-0.30, where accuracy is off the floor):
+    fewer tokens, full spectrum  D - A = +0.11  (SNR ratio 1.00; only D right 78, only A right 36, McNemar p = 0.0001)
+    fewer tokens, low-pass       C - B = +0.10  (SNR ratio 1.03; only C right 70, only B right 29, McNemar p = 4.6e-05)
+    less detail, 256 tokens      at matched SNR 0.30: B 0.11 vs A 0.22  0.37: B 0.14 vs A 0.29  0.45: B 0.17 vs A 0.46  0.55: B 0.20 vs A 0.63
+    less detail, 16 tokens       at matched SNR 0.31: C 0.13 vs D 0.30  0.37: C 0.11 vs D 0.45  0.45: C 0.10 vs D 0.67  0.55: C 0.13 vs D 0.88
+
+== Qwen2.5-VL-3B
+  strength                A               B               C               D      (cell: SNR / accuracy)
+      0.04     0.069 / 0.09    0.249 / 0.09    0.257 / 0.10    0.069 / 0.13
+      0.08     0.137 / 0.06    0.496 / 0.10    0.510 / 0.10    0.137 / 0.13
+      0.12     0.209 / 0.08    0.746 / 0.07    0.769 / 0.55    0.209 / 0.11
+      0.16     0.282 / 0.09    0.983 / 0.13    1.012 / 0.93    0.281 / 0.07
+      0.20     0.354 / 0.12    1.200 / 0.18    1.233 / 1.00    0.354 / 0.10
+      0.30     0.545 / 0.18    1.645 / 0.69    1.681 / 1.00    0.545 / 0.76
+  logistic: correct ~ log10 SNR                 log-lik  -1145.6
+            + condition and condition x log SNR  log-lik   -930.2   LR = 430.9, df = 6, p = 6.3e-90
+  matched-SNR comparisons (pooled over strengths 0.12-0.30, where accuracy is off the floor):
+    fewer tokens, full spectrum  D - A = +0.14  (SNR ratio 1.00; only D right 85, only A right 28, McNemar p = 7.3e-08)
+    fewer tokens, low-pass       C - B = +0.60  (SNR ratio 1.03; only C right 244, only B right 3, McNemar p = 2.2e-68)
+    less detail, 256 tokens      at matched SNR 0.30: B 0.09 vs A 0.10  0.37: B 0.10 vs A 0.13  0.45: B 0.10 vs A 0.15  0.55: B 0.09 vs A 0.18
+    less detail, 16 tokens       at matched SNR 0.31: C 0.10 vs D 0.08  0.37: C 0.10 vs D 0.18  0.45: C 0.10 vs D 0.47  0.55: C 0.17 vs D 0.76
+
