@@ -79,8 +79,6 @@ def run(model_key, rest):
 def analyze(name):
     import coco_screen as cs
     from common import QC_OUT
-    from qs_scale import wilson
-    from scipy.stats import binomtest
 
     out = QC_OUT / "e2"
     out.mkdir(parents=True, exist_ok=True)
@@ -96,53 +94,96 @@ def analyze(name):
         if not ev:
             continue
         bad = [e for e in ev if int(e["n_tok"]) != TOKENS[VIEWS[e["view"]][1]]]
-        say(f"{name}: {tag}, 4-way (chance 0.25), calibrated per view on level 0. "
+        say(f"{name}: {tag}, 4-way (chance 0.25); calibrated = per-view letter preference on level 0 removed. "
             f"Token check: {'OK' if not bad else f'{len(bad)} rows with the wrong token count'}")
-        acc = {}
-        for e in ev:
-            acc.setdefault((e["level"], e["view"]), {})[e["file"]] = e["correct"]
-        levels = sorted({L for L, _ in acc})
-        say(f"{'level':>5s} " + " ".join(f"{v:>12s}" for v in VIEWS))
-        for L in levels:
-            say(f"{L:5d} " + " ".join(f"{np.mean(list(acc[(L, v)].values())):12.2f}" for v in VIEWS))
-
-        pool = {v: {} for v in VIEWS}
-        for L in LEVELS_2X2:
-            for v in VIEWS:
-                pool[v].update(acc.get((L, v), {}))
-        n = len(pool["native"])
-
-        def cell(v):
-            a = np.array(list(pool[v].values()))
-            lo, hi = wilson(a.sum(), len(a))
-            return f"{a.mean():.2f} [{lo:.2f},{hi:.2f}]"
-
-        say(f"\n2x2, levels {'+'.join(map(str, LEVELS_2X2))} pooled (n = {n} per cell; native {cell('native')}):")
-        say(f"{'':14s}{'content 112 px':>20s}{'content 32 px':>20s}")
-        say(f"{'256 tokens':14s}{cell('112px'):>20s}{cell('32px'):>20s}")
-        say(f"{'16 tokens':14s}{cell('112px_16tok'):>20s}{cell('32px_16tok'):>20s}")
-
-        def paired(a, b, label):
-            files = sorted(pool[a])
-            x = np.array([pool[a][f] for f in files])
-            y = np.array([pool[b][f] for f in files])
-            n10, n01 = int(((x == 1) & (y == 0)).sum()), int(((x == 0) & (y == 1)).sum())
-            p = binomtest(n10, n10 + n01).pvalue if n10 + n01 else 1.0
-            say(f"  {label:34s} {b} - {a} = {y.mean() - x.mean():+.2f}   (only {b} right {n01}, only {a} right {n10}, "
-                f"McNemar p = {p:.2g})")
-
-        say("paired differences (same images):")
-        paired("112px", "112px_16tok", "fewer tokens, content 112 px:")
-        paired("32px", "32px_16tok", "fewer tokens, content 32 px:")
-        paired("112px", "32px", "less detail, 256 tokens:")
-        paired("112px_16tok", "32px_16tok", "less detail, 16 tokens:")
-        paired("native", "112px", "native -> 112 px content, 256 tok:")
+        for metric, label in (("correct", "calibrated"), ("correct_raw", "raw, no calibration")):
+            report_2x2(ev, metric, label, say)
         say()
     if not lines:
         raise SystemExit(f"no *_e2 evaluation for {name} yet")
     rep = out / f"report_{name}.txt"
     rep.write_text("\n".join(lines) + "\n")
     print(rep)
+
+
+N_BOOT = 2000
+
+
+def report_2x2(ev, metric, label, say):
+    """Accuracy by level and view, the pooled 2x2 and its paired differences, for one scoring (`metric`).
+    Levels 3-5 reuse the same 200 scenes, so each paired difference also gets a 95% interval from resampling
+    scenes (all levels of a scene stay together), and a GEE logistic model clustered by scene tests the
+    content and token effects and their interaction with robust standard errors."""
+    import statsmodels.api as sm
+    from qs_scale import wilson
+    from scipy.stats import binomtest
+
+    acc, scene_of = {}, {}
+    for e in ev:
+        acc.setdefault((e["level"], e["view"]), {})[e["file"]] = e[metric]
+        scene_of[e["file"]] = e["scene"]
+    levels = sorted({L for L, _ in acc})
+    say(f"[{label}]")
+    say(f"{'level':>5s} " + " ".join(f"{v:>12s}" for v in VIEWS))
+    for L in levels:
+        say(f"{L:5d} " + " ".join(f"{np.mean(list(acc[(L, v)].values())):12.2f}" for v in VIEWS))
+
+    pool = {v: {} for v in VIEWS}
+    for L in LEVELS_2X2:
+        for v in VIEWS:
+            pool[v].update(acc.get((L, v), {}))
+    files = sorted(pool["native"])
+    n = len(files)
+    scenes = sorted({scene_of[f] for f in files})
+    sidx = {s: i for i, s in enumerate(scenes)}
+    fscene = np.array([sidx[scene_of[f]] for f in files])
+    members = [np.where(fscene == i)[0] for i in range(len(scenes))]
+    rng = np.random.default_rng(0)
+    boots = [np.concatenate([members[i] for i in rng.integers(0, len(scenes), len(scenes))]) for _ in range(N_BOOT)]
+    vec = {v: np.array([pool[v][f] for f in files], float) for v in VIEWS}
+
+    def cell(v):
+        a = vec[v]
+        lo, hi = wilson(a.sum(), len(a))
+        return f"{a.mean():.2f} [{lo:.2f},{hi:.2f}]"
+
+    say(f"\n2x2, levels {'+'.join(map(str, LEVELS_2X2))} pooled (n = {n} per cell from {len(scenes)} scenes; "
+        f"native {cell('native')}):")
+    say(f"{'':14s}{'content 112 px':>20s}{'content 32 px':>20s}")
+    say(f"{'256 tokens':14s}{cell('112px'):>20s}{cell('32px'):>20s}")
+    say(f"{'16 tokens':14s}{cell('112px_16tok'):>20s}{cell('32px_16tok'):>20s}")
+
+    def paired(a, b, text):
+        x, y = vec[a], vec[b]
+        n10, n01 = int(((x == 1) & (y == 0)).sum()), int(((x == 0) & (y == 1)).sum())
+        p = binomtest(n10, n10 + n01).pvalue if n10 + n01 else 1.0
+        d = np.array([y[i].mean() - x[i].mean() for i in boots])
+        lo, hi = np.percentile(d, [2.5, 97.5])
+        say(f"  {text:34s} {b} - {a} = {y.mean() - x.mean():+.2f}  scene-bootstrap 95% CI [{lo:+.2f}, {hi:+.2f}]"
+            f"   (McNemar, images as independent: only {b} right {n01}, only {a} right {n10}, p = {p:.2g})")
+
+    say("paired differences (same images):")
+    paired("112px", "112px_16tok", "fewer tokens, content 112 px:")
+    paired("32px", "32px_16tok", "fewer tokens, content 32 px:")
+    paired("112px", "32px", "less detail, 256 tokens:")
+    paired("112px_16tok", "32px_16tok", "less detail, 16 tokens:")
+    paired("native", "112px", "native -> 112 px content, 256 tok:")
+
+    # GEE on the four 2x2 cells: correct ~ less_detail * fewer_tokens + level, exchangeable within scene
+    rows = [(vec[v][k], int(v.startswith("32px")), int(v.endswith("16tok")), int(files[k].rsplit("_L", 1)[1][0]),
+             fscene[k]) for v in ("112px", "32px", "112px_16tok", "32px_16tok") for k in range(n)]
+    y = np.array([r[0] for r in rows])
+    det, tok = np.array([r[1] for r in rows]), np.array([r[2] for r in rows])
+    lev = np.array([r[3] for r in rows])
+    X = np.column_stack([np.ones(len(y)), det, tok, det * tok] + [(lev == L).astype(float) for L in LEVELS_2X2[1:]])
+    m = sm.GEE(y, X, groups=np.array([r[4] for r in rows]), family=sm.families.Binomial(),
+               cov_struct=sm.cov_struct.Exchangeable()).fit()
+    names = ["less detail, at 256 tokens", "fewer tokens, at 112 px content", "interaction"]
+    say("GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):")
+    for j, nm in enumerate(names, start=1):
+        lo, hi = m.conf_int()[j]
+        say(f"  {nm:36s} {m.params[j]:+.2f} [{lo:+.2f}, {hi:+.2f}]  p = {m.pvalues[j]:.2g}")
+    say()
 
 
 def examples(name, n=4, t=180):
