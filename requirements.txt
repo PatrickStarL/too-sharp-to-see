@@ -1,11 +1,17 @@
-# versions tested on RTX 3070 Laptop 8GB, Windows, conda env "newcvpytorch"
-# install torch separately with the CUDA build for your GPU: https://pytorch.org/get-started/locally/
+# Tested with Python 3.11. Install torch first with the CUDA build for your GPU:
+# https://pytorch.org/get-started/locally/   (tested: torch 2.8.0 + CUDA 12.6)
 torch==2.8.0
 transformers==4.53.1
 diffusers==0.34.0
+accelerate
 huggingface_hub==0.34.4
 numpy==2.2.5
 scipy==1.15.3
 matplotlib==3.10.6
 pillow==11.3.0
-accelerate
+scikit-learn      # probe_layers.py
+statsmodels       # squint_stats.py
+imageio           # make_media.py (with imageio-ffmpeg for the .mp4 clips)
+imageio-ffmpeg
+pyarrow           # eval_icons.py (IllusionBench-ICON parquet shards)
+cairosvg          # icons.py (Material Symbols SVG to bitmap)
