@@ -1,48 +1,0 @@
-=== part1 start 2026-11-30 18:00:48
-NVIDIA L4, 0 MiB, 23034 MiB
-=== cur-2B start 2026-11-30 18:00:48
-/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:65: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml  # type: ignore[import]
-Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
-You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  1.77it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  3.23it/s]
-curated_gpt: 440 passes in 44s, option mass median 0.98 min 0.94 -> /home/ubuntu/squintVLM/f2/out/curated_gpt/eval_qwen2vl2b.csv
-=== cur-2B done 2026-11-30 18:02:27
-=== cur-3B start 2026-11-30 18:02:27
-/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:65: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml  # type: ignore[import]
-Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
-You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.08it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.78it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.64it/s]
-curated_gpt: 440 passes in 68s, option mass median 0.96 min 0.85 -> /home/ubuntu/squintVLM/f2/out/curated_gpt/eval_qwen25vl3b.csv
-=== cur-3B done 2026-11-30 18:04:37
-=== 7B-cur-formal start 2026-11-30 18:04:37
-/opt/pytorch/lib/python3.13/site-packages/torch/cuda/__init__.py:65: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml  # type: ignore[import]
-Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
-You have video processor config saved in `preprocessor.json` file which is deprecated. Video processor configs should be saved in their own `video_preprocessor.json` file. You can rename the file or load and save the processor back which renames it automatically. Loading from `preprocessor.json` will be removed in v5.0.
-Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:28<01:55, 28.90s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:58<01:27, 29.26s/it]Loading checkpoint shards:  60%|██████    | 3/5 [01:27<00:58, 29.37s/it]Loading checkpoint shards:  80%|████████  | 4/5 [01:57<00:29, 29.45s/it]Loading checkpoint shards: 100%|██████████| 5/5 [02:05<00:00, 21.84s/it]Loading checkpoint shards: 100%|██████████| 5/5 [02:05<00:00, 25.16s/it]
-curated_gpt: 440 passes in 85s, option mass median 0.99 min 0.97 -> /home/ubuntu/squintVLM/f2/out/curated_gpt/eval_qwen2vl7b.csv
-formal-paint_sd15: 2800 passes in 556s, option mass median 1.00 min 0.94 -> /home/ubuntu/squintVLM/f2/out/formal-paint_sd15/eval_qwen2vl7b.csv
-formal-i2i0.7_sd15: 2800 passes in 560s, option mass median 0.99 min 0.96 -> /home/ubuntu/squintVLM/f2/out/formal-i2i0.7_sd15/eval_qwen2vl7b.csv
-=== 7B-cur-formal done 2026-11-30 18:26:53
-curated_gpt: curated images, 4-way choice (chance 0.25). Picked by people: these numbers describe these cases.
-
-2B (qwen2vl2b): 110 letter images, 110 letter-free images (calibrated on them)
-  calibrated   native 0.59 [0.50, 0.68]   32px 0.58 [0.49, 0.67]   32px - native -0.01 (only 32px right 14, only native right 15, McNemar p = 1)
-  uncalibrated native 0.53 [0.43, 0.62]   32px 0.55 [0.46, 0.64]   32px - native +0.03 (only 32px right 15, only native right 12, McNemar p = 0.7)
-  by letter (native / 32px): A 0.73/0.82 (n=11)  E 0.45/0.36 (n=11)  H 0.18/0.45 (n=11)  K 0.36/0.55 (n=11)  M 0.45/0.36 (n=11)  O 0.64/0.73 (n=11)  R 1.00/0.73 (n=11)  S 0.55/0.64 (n=11)  T 0.64/0.45 (n=11)  X 0.91/0.73 (n=11)
-
-3B (qwen25vl3b): 110 letter images, 110 letter-free images (calibrated on them)
-  calibrated   native 0.53 [0.43, 0.62]   32px 0.45 [0.36, 0.54]   32px - native -0.08 (only 32px right 14, only native right 23, McNemar p = 0.19)
-  uncalibrated native 0.49 [0.40, 0.58]   32px 0.48 [0.39, 0.57]   32px - native -0.01 (only 32px right 21, only native right 22, McNemar p = 1)
-  by letter (native / 32px): A 0.82/0.36 (n=11)  E 0.45/0.36 (n=11)  H 0.45/0.36 (n=11)  K 0.27/0.27 (n=11)  M 0.45/0.45 (n=11)  O 0.27/0.55 (n=11)  R 0.82/0.73 (n=11)  S 0.91/0.64 (n=11)  T 0.09/0.18 (n=11)  X 0.73/0.55 (n=11)
-
-7B (qwen2vl7b): 110 letter images, 110 letter-free images (calibrated on them)
-  calibrated   native 0.63 [0.53, 0.71]   32px 0.55 [0.46, 0.64]   32px - native -0.07 (only 32px right 7, only native right 15, McNemar p = 0.13)
-  uncalibrated native 0.61 [0.52, 0.70]   32px 0.51 [0.42, 0.60]   32px - native -0.10 (only 32px right 8, only native right 19, McNemar p = 0.052)
-  by letter (native / 32px): A 0.73/0.36 (n=11)  E 0.18/0.36 (n=11)  H 0.45/0.64 (n=11)  K 0.36/0.27 (n=11)  M 0.73/0.64 (n=11)  O 1.00/1.00 (n=11)  R 0.91/0.73 (n=11)  S 0.91/0.64 (n=11)  T 0.18/0.27 (n=11)  X 0.82/0.64 (n=11)
-
-per image (1 = right; calibrated when available): /home/ubuntu/squintVLM/f2/out/curated/results_curated_gpt.csv
-/home/ubuntu/squintVLM/f2/out/curated/report_curated_gpt.txt
-=== part1 ALL DONE 2026-11-30 18:26:55

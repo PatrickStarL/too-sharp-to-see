@@ -65,7 +65,7 @@ ev = cs.load_eval("land2-qsc1024_sdxl", "qwen2vl2b")   # 3B 用 "qwen25vl3b"，7
 | E9 10 种视图 | — | `python eval_views.py run --model 2b --sanity`（3b、7b 同样） | `python eval_views.py analyze`、`observer`、`freq`、`fig` → `out/views/` |
 | E10 无选项检测 | — | `python eval_detect.py sanity --model 2b`；`python eval_detect.py run land2-qsc1024_sdxl --model 2b`；Qwen4-Max：`eval_api.py`（先设 `DASHSCOPE_API_KEY`） | `python eval_detect.py analyze land2-qsc1024_sdxl` → `out/detect/` |
 | 逐层探针 | — | `python probe_layers.py extract` | `python probe_layers.py probe`、`fig` → `out/probe/` |
-| 汇报图 | — | — | `python slide_figs.py` → `out/slides/`；`python b_figs.py --jpg <正式集 JPEG 目录>` → `out/figs_B/` |
+| 汇报图 | — | — | `python slide_figs.py` → `out/slides/` |
 
 在 AWS 上跑的批处理脚本在 `aws/`，用法见根目录 README。
 

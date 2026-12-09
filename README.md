@@ -28,8 +28,7 @@
 | `demo/` | F1 程序化刺激、F1 上的 2×2、HC-Bench 复现、像素理想观察者 |
 | `f2/` | F2（自然场景藏字母）：数据生成、Qwen 评测、各项分析；数据格式见 [f2/README.md](f2/README.md) |
 | `f2/aws/` | 在 AWS 上跑的脚本 |
-| `f2/out/` | 各实验的结果：评测 CSV、`report.txt`、图；`figs_B/` 是汇报定稿图，`slides/` 是汇报图底稿和素材 |
-| `proposal/` | 提案的 LaTeX 源文件和 PDF |
+| `f2/out/` | 各实验的结果：评测 CSV、`report.txt`、图；`slides/` 是结果图（每张图旁有同名 CSV）和素材 |
 | `docs/` | 文献综述（`literature_review.md`、`literature_table.md`） |
 | `data/` | 生成的原图，不进 git（见"数据"） |
 
@@ -97,7 +96,6 @@
 | `f2/eval_tokens.py` | 照片上的 2×2（token 数 × 细节）：5 种视图，448px 输入 256 个 token，112px 输入 16 个 token；`analyze` 出 2×2 表和配对检验 |
 | `f2/eval_detect.py` | 无选项检测：yes/no 三种问法（form、light、any）加不给选项的报字母（name）；`sanity` 干净字母自检，`run` 评测（2B、7B），`analyze` 出误报率、AUC 和 5% 误报下的命中率；输出 `f2/out/detect/` |
 | `f2/eval_api.py` | 同样的无选项检测，通过 OpenAI 兼容接口调用 Qwen4-Max（分级集子集）；API key 只从环境变量 `DASHSCOPE_API_KEY` 读取 |
-| `f2/b_figs.py` | 汇报定稿图（复用 `slide_figs.py`）：E2–E6，输出 `f2/out/figs_B/` |
 
 生成一张 qs 图的最简写法：
 

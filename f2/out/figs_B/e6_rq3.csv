@@ -1,9 +1,0 @@
-model,letter,view,acc,lo,hi,n
-Qwen2-VL-2B,painted on,native,0.705,0.631,0.769,166
-Qwen2-VL-2B,painted on,32px,0.928,0.878,0.958,166
-Qwen2-VL-2B,disguised as objects,native,0.337,0.27,0.412,166
-Qwen2-VL-2B,disguised as objects,32px,0.464,0.39,0.54,166
-Qwen2.5-VL-3B,painted on,native,0.741,0.669,0.802,166
-Qwen2.5-VL-3B,painted on,32px,0.861,0.801,0.906,166
-Qwen2.5-VL-3B,disguised as objects,native,0.319,0.253,0.394,166
-Qwen2.5-VL-3B,disguised as objects,32px,0.59,0.514,0.662,166
