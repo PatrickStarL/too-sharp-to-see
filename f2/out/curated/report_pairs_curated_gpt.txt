@@ -1,0 +1,5 @@
+curated_gpt: paired difference 32 px - native on the same letter images (4-way, calibrated when the results file is), 95% bootstrap interval from resampling images (10000 resamples)
+  2B: n = 110  32 px - native = -0.009  95% CI [-0.100, +0.091]  -> a gain larger than +0.09 is ruled out
+  3B: n = 110  32 px - native = -0.082  95% CI [-0.191, +0.027]  -> a gain larger than +0.03 is ruled out
+  7B: n = 110  32 px - native = -0.073  95% CI [-0.155, +0.009]  -> a gain larger than +0.01 is ruled out
+For comparison, 32 px - native is +0.19 to +0.29 on the graded set (levels 3-5 pooled, out/e2/) and +0.13 to +0.28 on the painted and disguised strict pairs (out/views/report.txt), for the same models.

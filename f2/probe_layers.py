@@ -349,9 +349,9 @@ def fig_gap():
             if j == 0:
                 ax.set_ylabel("4-way accuracy")
     axs[0, 0].legend(frameon=False, fontsize=8, loc="lower right")
-    fig_.suptitle("Qwen2-VL-2B: in the native view painted letters are lost inside the vision encoder (block 7 -> merger),"
-                  " not at the readout;\nthe 32 px view keeps them. Shaded: last-token probe minus the model's answer "
-                  "(same images, same four options)", fontsize=11.5)
+    fig_.suptitle("Qwen2-VL-2B: in the native view painted letters stop being linearly decodable between vision block 7 "
+                  "and the merger,\nnot at the readout; in the 32 px view they stay decodable. Shaded: last-token probe "
+                  "minus the model's answer (same images and options)", fontsize=11.5)
     fig_.tight_layout()
     fig_.savefig(OUT / "fig_gap.png", dpi=200, bbox_inches="tight")
     print(OUT / "fig_gap.png")

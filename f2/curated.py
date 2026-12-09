@@ -10,6 +10,9 @@
                                  intervals and McNemar's test. Calibrated on the letter-free level-0 twins as in
                                  the other sets when there are at least MIN_L0 of them; uncalibrated is shown too.
                                  -> out/curated/report_<name>.txt, results_<name>.csv (one row per letter image)
+  pairs [NAME]                   CPU, from results_<name>.csv: per model, the paired difference 32 px - native
+                                 on the same images with a 95% bootstrap interval (images resampled), to say
+                                 how large a gain the data rule out -> out/curated/report_pairs_<name>.txt
   sheet [NAME]                   case page: each letter image as the model sees it at native and at 32 px, with
                                  right / wrong per model -> out/curated/cases_<name>.jpg
 NAME defaults to curated_gpt. 4-way choice, chance 0.25. The images were picked by people, so the accuracy is
@@ -254,9 +257,36 @@ def sheet(name, t=200, ncol=3):
     print(OUT / f"cases_{name}.jpg")
 
 
+N_BOOT = 10000
+
+
+def pairs(name):
+    """Paired difference 32 px - native per model, with a bootstrap interval over the letter images."""
+    f = OUT / f"results_{name}.csv"
+    rows = list(csv.DictReader(open(f)))
+    rng = np.random.default_rng(0)
+    lines = [f"{name}: paired difference 32 px - native on the same letter images (4-way, calibrated when the "
+             f"results file is), 95% bootstrap interval from resampling images ({N_BOOT} resamples)"]
+    for short in ("2B", "3B", "7B"):
+        sel = [r for r in rows if r.get(f"{short}_native", "") != "" and r.get(f"{short}_32px", "") != ""]
+        if not sel:
+            continue
+        d = np.array([int(r[f"{short}_32px"]) - int(r[f"{short}_native"]) for r in sel], float)
+        boot = d[rng.integers(0, len(d), (N_BOOT, len(d)))].mean(1)
+        lo, hi = np.percentile(boot, [2.5, 97.5])
+        lines.append(f"  {short}: n = {len(d)}  32 px - native = {d.mean():+.3f}  95% CI [{lo:+.3f}, {hi:+.3f}]  "
+                     f"-> a gain larger than {hi:+.2f} is ruled out")
+    lines.append("For comparison, 32 px - native is +0.19 to +0.29 on the graded set (levels 3-5 pooled, out/e2/) and "
+                 "+0.13 to +0.28 on the painted and disguised strict pairs (out/views/report.txt), for the same models.")
+    rep = OUT / f"report_pairs_{name}.txt"
+    rep.write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    print(rep)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("cmd", choices=["prep", "analyze", "sheet"])
+    ap.add_argument("cmd", choices=["prep", "analyze", "pairs", "sheet"])
     ap.add_argument("arg", nargs="?", help="prep: the submitted folder; analyze / sheet: the set name")
     ap.add_argument("--name", default=NAME, help="prep: name of the folder under data/f2/")
     a = ap.parse_args()
@@ -265,7 +295,7 @@ def main():
             sys.exit("prep needs the submitted folder")
         prep(a.arg, a.name)
     else:
-        (analyze if a.cmd == "analyze" else sheet)(a.arg or NAME)
+        {"analyze": analyze, "pairs": pairs, "sheet": sheet}[a.cmd](a.arg or NAME)
 
 
 if __name__ == "__main__":

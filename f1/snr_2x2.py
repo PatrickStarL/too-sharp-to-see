@@ -7,9 +7,11 @@ image through the same condition and measure, in the image the model receives,
 
     SNR = rms(letter signal) / rms(what remains of the texture)      (the residual includes clipping)
 
-If the models only needed enough letter contrast, accuracy would be one function of SNR: the four conditions'
-curves would fall on top of each other, and adding the condition to a logistic model of accuracy on log SNR
-would not help. A gap at matched SNR means something else (here the token count / image scale) matters too.
+This pixel SNR counts texture at every frequency alike. An observer that filters out the fine texture (as the
+template observer in efficiency_2x2.py does) needs the same signal in every view; a model that does not filter
+it should instead follow this pixel SNR. If accuracy were one function of pixel SNR, the four conditions' curves
+would fall on top of each other; a gap at matched SNR means something else (here the token count or image
+scale) matters too.
 
   python snr_2x2.py          -> out/snr/snr.csv (per trial), summary.csv, report.txt, fig_snr.png
 """
@@ -166,8 +168,9 @@ def fig(summary):
         ax.spines[["top", "right"]].set_visible(False)
     axs[0].set_ylabel("calibrated accuracy (10-way)")
     axs[0].legend(frameon=False, fontsize=8.5, loc="upper left")
-    fig_.suptitle("F1: removing detail helps only by raising the letter's contrast (at the same SNR, B is no better "
-                  "than A);\nat the same SNR, the 16-token views (C, D) beat the 256-token views (A, B)", fontsize=11.5)
+    fig_.suptitle("F1: at the same pixel SNR the low-pass view is no better than the full image, so the models filter out\n"
+                  "little of the fine texture themselves; at the same SNR, the 16-token views (C, D) beat the 256-token "
+                  "views (A, B)", fontsize=11)
     fig_.tight_layout()
     fig_.savefig(OUT / "fig_snr.png", dpi=200, bbox_inches="tight")
 
