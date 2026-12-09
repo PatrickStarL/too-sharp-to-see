@@ -1,7 +1,7 @@
 """Qwen2.5-VL-3B on the graded set with whole-image attention in every vision layer (eval_f2.py is not edited).
 
 As shipped, 28 of the 32 vision layers of Qwen2.5-VL-3B attend only within 112 x 112 px windows (see
-demo/run_2x2_window.py). On the graded set 3B needs a stronger letter than 2B at 32 px (threshold level 4.9 vs
+f1/run_2x2_window.py). On the graded set 3B needs a stronger letter than 2B at 32 px (threshold level 4.9 vs
 3.9). If the windows are part of the reason, 3B with whole-image attention everywhere should do better at 32 px.
 Same prompt, options and views as eval_f2.py (native and 32 px, both 448 px = 256 tokens).
   python eval_global.py --sanity land2-qsc1024_sdxl   # GPU: eval_qwen25vl3b_glob.csv, sanity_qwen25vl3b_glob.txt

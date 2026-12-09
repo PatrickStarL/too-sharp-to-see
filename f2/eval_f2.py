@@ -21,7 +21,7 @@ import torch
 from PIL import Image
 from transformers import AutoProcessor, Qwen2VLForConditionalGeneration
 
-from common import DATA, LETTERS, QC_OUT, SIZE, image_name, letter_mask, load_rgb, options_for, read_meta
+from common import DATA, LETTERS, QC_OUT, SANITY_OUT, SIZE, image_name, letter_mask, load_rgb, options_for, read_meta
 
 MODEL, TAG = "Qwen/Qwen2-VL-2B-Instruct", "qwen2vl2b"
 NATIVE = 448
@@ -82,7 +82,8 @@ def sanity(model):
                      f"mass median={np.median(mass):.2f} min={mass.min():.2f}  "
                      f"mass10 median={np.median([r[3] for r in sel]):.2f}")
     QC_OUT.mkdir(parents=True, exist_ok=True)
-    (QC_OUT / f"sanity_{TAG}.txt").write_text("\n".join(lines) + "\n")
+    SANITY_OUT.mkdir(parents=True, exist_ok=True)
+    (SANITY_OUT / f"sanity_{TAG}.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

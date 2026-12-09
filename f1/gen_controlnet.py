@@ -3,8 +3,8 @@
 For each (scene, letter) the seed and prompt are fixed, and only controlnet_conditioning_scale
 changes, so images along the strength axis are matched. Strength 0 disables the ControlNet and
 gives content-free images (one per scene x letter) for bias calibration.
-Writes PNGs + meta.csv to --out (default E:/824_data/controlnet_sweep) and a contact sheet to
-demo/out/controlnet/. Existing files are skipped, so the script can be resumed.
+Writes PNGs + meta.csv to --out (default data/controlnet_sweep in the repository) and a contact sheet to
+f1/out/controlnet/. Existing files are skipped, so the script can be resumed.
 
 Usage:
   python gen_controlnet.py --pilot          # 1 letter x all scenes x all strengths, quick check
@@ -85,7 +85,7 @@ def contact_sheet(out_dir, letter, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pilot", action="store_true")
-    ap.add_argument("--out", default="E:/824_data/controlnet_sweep")
+    ap.add_argument("--out", default=str(HERE.parent / "data" / "controlnet_sweep"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

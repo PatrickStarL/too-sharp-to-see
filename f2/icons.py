@@ -15,6 +15,7 @@ single token for Qwen2-VL and Qwen2.5-VL, so the evaluation reads the answer exa
 """
 import csv
 import sys
+from pathlib import Path
 from functools import lru_cache
 
 import numpy as np
@@ -104,7 +105,7 @@ def fetch():
 
 def similarity(names, n=256, s_frac=0.04):
     """Correlation of every pair of silhouettes after the pixel observer's background removal and blur."""
-    sys.path.insert(0, str(DATA.parent.parent / "demo"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f1"))
     from ideal_observer import BG_SIGMA, blur, unit
     t = []
     for name in names:

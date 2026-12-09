@@ -9,7 +9,7 @@ Grid: scenes forest and snow (the village redraw breaks the letter into objects)
 (common.base_seed / gen_seed), so the pilot images are a subset of this grid.
 
 Images are SELECTED by measured signal and camouflage only, never by Qwen's answers:
-  signal      ideal-observer v (demo/ideal_observer.py); "strong" = v >= V_STRONG
+  signal      ideal-observer v (f1/ideal_observer.py); "strong" = v >= V_STRONG
   camouflage  tex_gap (visibility.py) and sem_gap (semantic.py); low = disguised
   illusion set   forest illusion images, amp 0.4-0.75, signal as for the strict pairs below, and
                  tex_gap and sem_gap both below the median of strong-signal paint images
@@ -114,7 +114,7 @@ def check(names):
 def load_cond(name, cond):
     from PIL import Image
     from qc_report import load_eval
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "demo"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f1"))
     from ideal_observer import visibility
     met = {r["file"]: r for r in csv.DictReader(open(QC_OUT / name / "metrics.csv"))}
     sem = {r["file"]: r for r in csv.DictReader(open(QC_OUT / name / "semantic.csv"))}

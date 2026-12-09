@@ -27,7 +27,7 @@ import time
 import numpy as np
 from PIL import Image
 
-from common import DATA, LETTERS, QC_OUT, SIZE, letter_mask, load_rgb, read_meta
+from common import DATA, LETTERS, QC_OUT, SANITY_OUT, SIZE, letter_mask, load_rgb, read_meta
 
 MODELS = {"2b": ("Qwen/Qwen2-VL-2B-Instruct", "qwen2vl2b"), "7b": ("Qwen/Qwen2-VL-7B-Instruct", "qwen2vl7b"),
           "3b": ("Qwen/Qwen2.5-VL-3B-Instruct", "qwen25vl3b")}
@@ -109,7 +109,8 @@ def sanity(key):
             lines.append(f"[{'PASS' if hit >= .9 else 'FAIL'}] {q:5s} {v:6s}  clean letters: "
                          f"{'right letter' if q == 'name' else 'says yes'} {hit:.2f} (n={len(a)}){extra}")
     QC_OUT.mkdir(parents=True, exist_ok=True)
-    (QC_OUT / f"sanity_detect_{m.tag}.txt").write_text("\n".join(lines) + "\n")
+    SANITY_OUT.mkdir(parents=True, exist_ok=True)
+    (SANITY_OUT / f"sanity_detect_{m.tag}.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

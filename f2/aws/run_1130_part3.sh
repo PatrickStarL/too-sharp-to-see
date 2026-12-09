@@ -9,9 +9,9 @@ echo "=== part3 waiting for part 2 $(stamp)"
 until grep -q "part2 ALL DONE\|part2 INTERRUPTED" $HOME/run_part2.log 2>/dev/null; do sleep 30; done
 tmux kill-session -t p2 2>/dev/null; echo "=== part3 stopped part 2's session (no part-2 shutdown) $(stamp)"
 trap 'end INTERRUPTED; exit 1' INT TERM
-source /opt/pytorch/bin/activate
+source "${VENV:-/opt/pytorch}/bin/activate"   # VENV: the Python environment (AWS Deep Learning AMI default)
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
-cd $HOME/squintVLM/f2
+cd "${SQUINT_ROOT:-$HOME/squintVLM}/f2"   # SQUINT_ROOT: where the repository was copied
 echo "=== smoke start $(stamp)"
 if python probe_layers.py extract --sets structure --limit 3 && python - <<'PY'
 import numpy as np

@@ -250,7 +250,7 @@ def meta_row(name, b, level, param, param_name="amp"):
 
 
 def control_image(letter):
-    """Black letter on mid-gray, as recommended for QR Code Monster v2 (same as demo/gen_controlnet.py)."""
+    """Black letter on mid-gray, as recommended for QR Code Monster v2 (same as f1/gen_controlnet.py)."""
     from common import mask
     return Image.fromarray((128 * (1 - mask(letter))).round().astype(np.uint8)).convert("RGB")
 
@@ -390,7 +390,7 @@ def score_folders(names):
 
 def _ideal(args):
     path, letter, level = args
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "demo"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f1"))
     from ideal_observer import null_margins, visibility
     img = Image.open(path)
     v = visibility(img, letter, LETTER_FRAC)["v"]

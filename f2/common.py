@@ -21,11 +21,14 @@ from scipy.ndimage import gaussian_filter
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path.insert(0, str(REPO / "demo"))
+F1_DIR = REPO / "f1"          # F1 code (procedural letters, ideal observer); reused here
+sys.path.insert(0, str(F1_DIR))
 from stimuli import LETTERS, letter_mask  # noqa: E402  (reuse the F1 letter renderer)
 
 DATA = Path(os.environ.get("F2_DATA", REPO / "data" / "f2"))
 QC_OUT = HERE / "out"
+FIG_OUT = QC_OUT / "figures"   # result figures (each with a CSV of its numbers)
+SANITY_OUT = QC_OUT / "sanity" # clean-letter checks of every model and evaluation script
 
 # ---- pilot spec: do not change without telling the team ----
 SIZE = 512                      # every saved image is 512 x 512 RGB PNG

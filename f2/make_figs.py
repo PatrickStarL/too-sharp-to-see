@@ -1,4 +1,4 @@
-"""Draft figures for the presentation (CPU only), from the evaluation files in git. -> out/slides/
+"""Draft figures for the presentation (CPU only), from the evaluation files in git. -> out/figures/
 
   curves      E4   graded set: accuracy by level, native vs 32 px, one panel per model (95% Wilson bands)
   thresholds  E4b  graded set: threshold level per model, native vs 32 px (95% CI: scenes resampled)
@@ -7,7 +7,7 @@
   samebg      E5   formal painted set: the background is the same image at every level, only the letter changes
   rq3         E6   166 strict matched pairs: letter painted on vs disguised as objects, at equal signal
   pairs       E6   example pairs, native and 32 px views (needs data/f2/formal-*)
-Usage (from f2/): python slide_figs.py [--bare] [name ...]      default: all
+Usage (from f2/): python make_figs.py [--bare] [name ...]      default: all
   --bare  no headline or subtitle (the slide carries them); saved as <name>_bare.png
 Every figure gets a CSV of the plotted numbers next to it. Native is blue and the 32 px view orange in
 every figure. Accuracy is calibrated (per-letter bias removed on letter-free images), as in the reports.
@@ -29,9 +29,9 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
 import coco_screen as cs
-from common import DATA, QC_OUT, REPO
+from common import DATA, FIG_OUT, QC_OUT, REPO
 
-OUT = QC_OUT / "slides"
+OUT = FIG_OUT
 MAIN, PAINT, ILLU = "land2-qsc1024_sdxl", "formal-paint_sd15", "formal-i2i0.7_sd15"
 MODELS = [("qwen2vl2b", "Qwen2-VL-2B"), ("qwen25vl3b", "Qwen2.5-VL-3B"), ("qwen2vl7b", "Qwen2-VL-7B")]
 FORMAL_OUT = {"qwen2vl2b": QC_OUT / "formal", "qwen25vl3b": QC_OUT / "formal_qwen25vl3b"}
@@ -195,8 +195,8 @@ def tiles(ax, cells, title, cols, rows_lbl, note=None):
 
 
 def f1():
-    runs = [("Qwen2-VL-2B", REPO / "demo" / "out" / "2x2_n100" / "results_2x2.csv"),
-            ("Qwen2.5-VL-3B", REPO / "demo" / "out" / "2x2_n100_3b" / "results_2x2.csv")]
+    runs = [("Qwen2-VL-2B", REPO / "f1" / "out" / "2x2_n100" / "results_2x2.csv"),
+            ("Qwen2.5-VL-3B", REPO / "f1" / "out" / "2x2_n100_3b" / "results_2x2.csv")]
     runs = [(m, f) for m, f in runs if f.exists()]
     layout = [["A", "B"], ["D", "C"]]   # A 448 full, B 448 low-pass, D 112 full (nearest), C 112 low-pass
     rows = []
@@ -391,7 +391,7 @@ def pairs(n=5):
 
 # ------------------------------------------------------------------ yardstick: pixel observer vs models
 def yardstick():
-    """Graded set: the template observer (10-way, demo/ideal_observer.py: v > 0) vs the models, by level."""
+    """Graded set: the template observer (10-way, f1/ideal_observer.py: v > 0) vs the models, by level."""
     v = {}
     for r in csv.DictReader(open(QC_OUT / MAIN / "scores.csv")):
         v.setdefault(int(r["level"]), []).append(float(r["v"]) > 0)

@@ -33,6 +33,7 @@ Same prompt, options (common.options_for) and scoring as eval_f2.py; eval_f2.py 
 are not edited.
 """
 import argparse
+from pathlib import Path
 import csv
 import time
 
@@ -266,13 +267,13 @@ OBS_SETS = ["painted", "disguised", "qr"]   # E8 has no letter template (shape, 
 
 
 def observer():
-    """The template observer of demo/ideal_observer.py (knows where the letter sits and what the 10 letters
+    """The template observer of f1/ideal_observer.py (knows where the letter sits and what the 10 letters
     look like; blurs the image itself at several levels), made 4-way with the model's options and label-free:
     at each blur level it scores the 4 options, keeps the level where its best option leads the runner-up by
     the most, and answers that option. Run on every view the models get. It shows how much letter
     information each view still holds. -> out/views/observer.csv"""
     import sys
-    sys.path.insert(0, str(QC_OUT.parent.parent / "demo"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f1"))
     import ideal_observer as io_
 
     rows, sel, t0 = [], select(), time.time()

@@ -16,7 +16,7 @@ Per image it returns
 
 Usage:
   python ideal_observer.py                    # demo on F1 + F2 contact-sheet thumbnails -> out/ideal/
-  python ideal_observer.py --f2-dir E:/824_data/controlnet_sweep   # also audit the full F2 set
+  python ideal_observer.py --f2-dir ../data/controlnet_sweep   # also audit the full F2 set
 """
 import argparse
 import csv

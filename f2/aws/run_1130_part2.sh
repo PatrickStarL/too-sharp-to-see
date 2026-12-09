@@ -3,7 +3,7 @@
 # Ends with a 10-minute sync window, then shuts the machine down.
 set -uo pipefail
 touch $HOME/part2.started
-source /opt/pytorch/bin/activate
+source "${VENV:-/opt/pytorch}/bin/activate"   # VENV: the Python environment (AWS Deep Learning AMI default)
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
 stamp() { date -u '+%F %T'; }
 end() { echo "=== part2 $1 (10-min sync window) $(stamp)"; sleep 600; sudo shutdown -h +1; }
@@ -11,7 +11,7 @@ trap 'end INTERRUPTED; exit 1' INT TERM
 step() { local n=$1; shift; echo "=== $n start $(stamp)"; if "$@"; then echo "=== $n done $(stamp)"; else echo "=== $n FAILED $(stamp)"; fi; }
 echo "=== part2 waiting for part 1 $(stamp)"
 while [ ! -f $HOME/part1.done ]; do sleep 30; done
-cd $HOME/squintVLM/f2
+cd "${SQUINT_ROOT:-$HOME/squintVLM}/f2"   # SQUINT_ROOT: where the repository was copied
 step views-2B python eval_views.py run --model 2b --sanity
 step views-3B python eval_views.py run --model 3b --sanity
 step views-7B python eval_views.py run --model 7b --sanity

@@ -8,7 +8,7 @@ Same 448 px views (native, 32 px), same per-class calibration on level-0 images 
   python eval_icons.py --model 2b icons-paint_sd15         GPU: -> out/icons-paint_sd15/eval_<tag>.csv
   python eval_icons.py --model 2b --ib                     GPU: IllusionBench-ICON sample (4-way, A-D)
   python eval_icons.py ib-sample names.json                fix the sample (from the shards' image names)
-                                                           -> f2/illusionbench_icon_sample.csv
+                                                           -> f2/out/icons/illusionbench_icon_sample.csv
   python eval_icons.py ib-fetch                            download the needed shards (~4 GB, deleted
                                                            after), keep the sample -> data/f2/illusionbench-icon/
   python eval_icons.py ideal icons-paint_sd15              CPU: pixel observer v per image (icon templates)
@@ -17,13 +17,14 @@ Same 448 px views (native, 32 px), same per-class calibration on level-0 images 
 import argparse
 import csv
 import sys
+from pathlib import Path
 import time
 import zlib
 
 import numpy as np
 
 import icons
-from common import DATA, QC_OUT, SIZE, image_name, load_rgb, read_meta
+from common import DATA, QC_OUT, SANITY_OUT, SIZE, image_name, load_rgb, read_meta
 
 MODELS = {"2b": ("Qwen/Qwen2-VL-2B-Instruct", "qwen2vl2b"),
           "3b": ("Qwen/Qwen2.5-VL-3B-Instruct", "qwen25vl3b"),
@@ -34,7 +35,7 @@ IB = "illusionbench-icon"
 IB_REPO = "arshiahemmat/IllusionBench"
 IB_SHARDS = [5, 6, 12, 14, 17, 18, 22, 28]   # together: all 6 categories x 4 strengths
 IB_PER_CELL = 40
-IB_SAMPLE = QC_OUT.parent / "illusionbench_icon_sample.csv"   # shard, image_name: made by `ib-sample`
+IB_SAMPLE = QC_OUT / "icons" / "illusionbench_icon_sample.csv"   # shard, image_name: made by `ib-sample`
 IB_CLASSES = {"animal": "an animal", "face_emoji": "a face", "music": "a musical instrument or note",
               "sport": "sports equipment", "stationary": "stationery or office supplies", "vehicle": "a vehicle"}
 IB_PROMPT = ("This image may contain a large object hidden in the overall pattern of the scene. "
@@ -118,7 +119,8 @@ def sanity(model, tag):
                      f"{np.median([r[3] for r in sel]):.2f} min {min(r[3] for r in sel):.2f}")
     lines.append("  per class (right of 6): " + "  ".join(
         f"{c} {sum(r[2] for r in rows if r[0] == c)}" for c in classes))
-    (QC_OUT / f"sanity_icons_{tag}.txt").write_text("\n".join(lines) + "\n")
+    SANITY_OUT.mkdir(parents=True, exist_ok=True)
+    (SANITY_OUT / f"sanity_icons_{tag}.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines), flush=True)
 
 
@@ -236,7 +238,7 @@ def ib_eval(model, tag):
 # ------------------------------------------------------------------ pixel observer
 def ideal(name):
     from PIL import Image
-    sys.path.insert(0, str(DATA.parent.parent / "demo"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f1"))
     import ideal_observer as io_
     io_.LETTERS = list(icons.ICONS)
     io_.letter_mask = lambda c, n, frac=0.7, center=(0.5, 0.5): icons.icon_mask(c, n, frac, center)

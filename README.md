@@ -23,18 +23,31 @@
 
 ## 目录
 
-| 位置 | 内容 |
-|---|---|
-| `demo/` | F1 程序化刺激、F1 上的 2×2、HC-Bench 复现、像素理想观察者 |
-| `f2/` | F2（自然场景藏字母）：数据生成、Qwen 评测、各项分析；数据格式见 [f2/README.md](f2/README.md) |
-| `f2/aws/` | 在 AWS 上跑的脚本 |
-| `f2/out/` | 各实验的结果：评测 CSV、`report.txt`、图；`slides/` 是结果图（每张图旁有同名 CSV）和素材 |
-| `docs/` | 文献综述（`literature_review.md`、`literature_table.md`） |
-| `data/` | 生成的原图，不进 git（见"数据"） |
+```
+squintVLM/
+├── README.md              本文件：问题、结论、目录、复现方法
+├── requirements.txt
+├── f1/                    F1：程序化噪声字母（2×2、窗口注意力）、HC-Bench 复现、像素理想观察者
+│   ├── *.py               脚本说明见下方"f1/ 里的文件"
+│   └── out/               F1 结果：2x2*/、hcbench*/、ideal/、controlnet/
+├── f2/                    F2：自然场景里藏字母（主实验）
+│   ├── README.md          数据格式、每个实验的生成 / 评测 / 分析命令
+│   ├── *.py               生成、评测、分析、画图脚本（互相 import，放在同一层），说明见下方"脚本"
+│   ├── aws/               在 AWS GPU 机器上批量运行的脚本
+│   └── out/               全部结果（进 git）
+│       ├── <数据集>/        每个数据集的逐图评测 CSV：land2-qsc1024_sdxl（分级集）、formal-*（画上去 / 伪装）、
+│       │                   curated_gpt（结构字母 E8）、icons-paint_sd15、illusionbench-icon
+│       ├── stats/ qsc/ e2/ formal*/ views/ detect/ curated/ icons/ probe/   各项分析的 report.txt 和图
+│       ├── figures/        结果图（每张图旁有同名 CSV），media/ 是示例图素材
+│       ├── sanity/         各模型、各评测脚本的干净字母自检
+│       └── coco/ land/     底图的链接和文字描述（不含像素）
+├── docs/                  文献综述
+└── data/                  生成的原图，不进 git（见"数据"）
+```
 
 方法筛选阶段（11-24 至 11-28：叠加、inpainting、COCO 多场景筛选、加数字的过夜试跑等）的代码、结果和过程文档已从当前版本移除，可以在分支 `pre-cleanup` 里找到。
 
-## demo/ 里的文件
+## f1/ 里的文件
 
 | 文件 | 作用 |
 |---|---|
@@ -89,7 +102,8 @@
 | `f2/eval_global.py` | Qwen2.5-VL-3B 在分级集上改成 32 层都做全图注意力（原图和 32px），和原版比；`analyze` 出逐档对比 |
 | `f2/icons.py` | 藏图标（代替字母）：Material Symbols 填充版剪影（Apache 2.0，SVG 在 `data/icons/material_symbols/`），按字母平均面积归一化；`screen` 出候选图和两两相似度，`paint` 生成"画上去"试点集 `data/f2/icons-paint_sd15/`（正式集同样的 20 张底图和 7 个幅度） |
 | `f2/eval_icons.py` | 图标评测：答案是物体名这个 token（和字母同样读法与校准）；`--sanity` 干净剪影自检，`--ib` 测 IllusionBench-ICON 抽样（960 张，CC BY-NC 4.0，`ib-fetch` 下载），`ideal` 算像素参照观察者 v，`analyze` 出 `f2/out/icons/report.txt` |
-| `f2/slide_figs.py` | 汇报用图的底稿（只用 CPU）：分级曲线、门槛、两张 2×2、同背景对照、画上去 vs 藏成物体和配对样图；输出 `f2/out/slides/`，每张图配一份同名 CSV |
+| `f2/make_figs.py` | 结果图（只用 CPU）：分级曲线、门槛、两张 2×2、同背景对照、画上去 vs 藏成物体和配对样图；输出 `f2/out/figures/`，每张图配一份同名 CSV |
+| `f2/make_media.py` | 示例图素材（只用 CPU，需要 `data/`）：缩小过程、各档样图、2×2 四格；输出 `f2/out/figures/media/` |
 | `f2/curated.py` | 精选集（E8+）：`prep <文件夹>` 把交来的图裁成正方形、存成 512px PNG、写 meta.csv，放到 `data/f2/curated_gpt/`；评测后 `analyze` 出准确率和配对检验，`sheet` 出案例页 `f2/out/curated/cases_<name>.jpg` |
 | `f2/eval_views.py` | 11-30：四类字母（画上去、QR、伪装、E8 结构字母）× 10 种视图（原图、96–16px、只留高频、灰度、灰度 32px）。`run --model 2b/3b/7b` 评测（GPU），`observer` 像素观察者（四选一、自己选模糊档），`freq` 字母能量落在低频的比例，`analyze` 出报告，`fig` 出三张图；输出 `f2/out/views/`。`sheet` 出的样图含 E8 的图，不进 git |
 | `f2/probe_layers.py` | 11-30：Qwen2-VL-2B 逐层线性探针。`extract`（GPU）抽像素、编码器各层、merger、语言模型各层的特征（4×4 池化，`.npz` 很大，不进 git），`probe`（CPU）按底图分组 5 折交叉验证，`fig` 出图；输出 `f2/out/probe/` |
@@ -111,7 +125,7 @@ img = generate(pipe, caption, seed, image=ctrl, controlnet_conditioning_scale=1.
 
 AWS 机器（g6.xlarge）只有 16 GB 内存，一次只能跑一个模型任务。
 
-1. 在本机把代码传上去：`rsync -av --exclude data --exclude .git --exclude __pycache__ squintVLM/ ubuntu@HOST:~/squintVLM/`，再把 `f2/aws/` 里要用的脚本传到 `~/`。
+1. 在本机把代码传上去：`rsync -av --exclude data --exclude .git --exclude __pycache__ squintVLM/ <用户>@<机器>:~/squintVLM/`，再把 `f2/aws/` 里要用的脚本传到 `~/`。脚本默认仓库在 `~/squintVLM`、Python 环境在 `/opt/pytorch`（AWS Deep Learning AMI），放在别处时设环境变量 `SQUINT_ROOT`、`VENV`。
 2. 在机器上后台运行，断开 SSH 也不会停：`setsid nohup ~/run_qsc.sh > ~/run_qsc.log 2>&1 < /dev/null &`
 3. 日志里出现 "sync window" 后，有 5 分钟时间把结果 rsync 回本机（`data/f2/<文件夹>/` 和 `f2/out/<文件夹>/`），之后机器自动关机。
 
@@ -147,7 +161,7 @@ huggingface-cli download JohnnyZeppelin/HC-Bench --repo-type dataset
 | 编号 | 实验 | 结果 | 报告 |
 |---|---|---|---|
 | E1 | 干净字母自检 | 每种视图 30/30，16 个 token 也全对 | `f2/out/sanity_*.txt`、`f2/out/views/sanity_*.txt` |
-| E2 | F1 噪声图 2×2（十选一，每格 100 张） | 2B：原图 0.26 / 只去细节 0.72 / 只减 token 0.39 / 都做 0.89；3B：0.12 / 0.18 / 0.10 / 1.00 | `demo/out/2x2_n100*`、`demo/out/2x2_window_3b/report.txt` |
+| E2 | F1 噪声图 2×2（十选一，每格 100 张） | 2B：原图 0.26 / 只去细节 0.72 / 只减 token 0.39 / 都做 0.89；3B：0.12 / 0.18 / 0.10 / 1.00 | `f1/out/2x2_n100*`、`f1/out/2x2_window_3b/report.txt` |
 | E3 | 分级集 2×2（第 3–5 档，每格 600 张） | 去掉细节 +0.22–0.23（2B）、+0.15–0.16（3B）、+0.23（7B）；减 token −0.08 至 +0.06 | `f2/out/e2/report_land2-qsc1024_sdxl.txt` |
 | E4 | 分级曲线（200 场景 × 7 档） | 32px：2B 0.22 → 0.90，3B 0.28 → 0.82；原图最高 2B 0.62，3B 0.41 | `f2/out/qsc/report_1024*.txt` |
 | E4b | 门槛 | 32px：7B 3.7、2B 3.9、3B 4.9 档；原图：7B 5.8，2B、3B 到第 6 档未达到 | `f2/out/stats/report.txt` |

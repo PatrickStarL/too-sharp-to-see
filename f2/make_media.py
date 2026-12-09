@@ -1,4 +1,4 @@
-"""Pictures and short videos for the slides (CPU only). -> out/slides/media/
+"""Pictures and short videos for the slides (CPU only). -> out/figures/media/
 
   squint.mp4 / squint_still.png   one graded-set image shrinking from full detail to 24 px and back, as the model
                                   gets it (always a 448 px input); at full detail and at 32 px the three models'
@@ -8,13 +8,14 @@
   tok_<256|16>_<kept|removed>.png the 2x2 views as the model gets them, with the 28 px token grid drawn on
   win_448.png / win_112.png       an F1 low-pass letter at 448 px with Qwen2.5-VL's 112 px attention windows drawn on,
                                   and the same letter at 112 px (one window)
-Usage (from f2/): python slide_media.py [FILE]      FILE: a graded-set image, default u003b_T_k0_L4.png
+Usage (from f2/): python make_media.py [FILE]      FILE: a graded-set image, default u003b_T_k0_L4.png
 """
 import os
 
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
 import sys
+from pathlib import Path
 
 import imageio.v2 as imageio
 import numpy as np
@@ -22,10 +23,10 @@ from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
 
 import coco_screen as cs
-from common import DATA, LETTERS, QC_OUT
+from common import DATA, FIG_OUT, LETTERS, QC_OUT
 
 MAIN = "land2-qsc1024_sdxl"
-OUT = QC_OUT / "slides" / "media"
+OUT = FIG_OUT / "media"
 MODELS = [("qwen2vl2b", "2B"), ("qwen25vl3b", "3B"), ("qwen2vl7b", "7B")]
 INK, GOOD, BAD, BAND = (25, 25, 25), (20, 120, 60), (190, 50, 40), (251, 251, 248)
 FONT = font_manager.findfont("DejaVu Sans")
@@ -154,7 +155,7 @@ def tokens(file, side=600):
 
 def windows(letter="T", strength=0.20, side=600):
     """F1 low-pass letter: 448 px with 4 x 4 attention windows of 112 px (orange), and at 112 px (one window)."""
-    sys.path.insert(0, str(QC_OUT.parent.parent / "demo"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "f1"))
     import run_2x2 as R
     from stimuli import hidden_letter
     b = R.lowpass(hidden_letter(letter, strength, size=448, seed=1000 + LETTERS.index(letter), cell=4))
@@ -166,9 +167,9 @@ def windows(letter="T", strength=0.20, side=600):
 
 
 def pair_strip(letter="T", t=520, gap=16):
-    """One matched pair from out/slides/e6_pairs.csv: painted native, painted 32 px, disguised native, disguised 32 px."""
+    """One matched pair from out/figures/e6_pairs.csv: painted native, painted 32 px, disguised native, disguised 32 px."""
     import csv
-    r = next(r for r in csv.DictReader(open(QC_OUT / "slides" / "e6_pairs.csv")) if r["letter"] == letter)
+    r = next(r for r in csv.DictReader(open(FIG_OUT / "e6_pairs.csv")) if r["letter"] == letter)
     imgs = [Image.open(DATA / "formal-paint_sd15" / r["paint_file"]).convert("RGB"),
             Image.open(DATA / "formal-i2i0.7_sd15" / r["illusion_file"]).convert("RGB")]
     out = Image.new("RGB", (4 * t + 3 * gap, t), BAND)

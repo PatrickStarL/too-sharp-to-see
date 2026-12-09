@@ -55,7 +55,7 @@ ev = cs.load_eval("land2-qsc1024_sdxl", "qwen2vl2b")   # 3B 用 "qwen25vl3b"，7
 | 实验 | 生成（GPU） | 评测（GPU） | 分析（CPU） |
 |---|---|---|---|
 | E1 自检 | — | `python eval_f2.py --sanity`；`eval_3b.py`、`eval_7b.py` 同样 | 结果在 `out/sanity_*.txt` |
-| E2 F1 2×2 | — | `cd ../demo && python run_2x2.py --seeds 10`；3B 用 `run_2x2_3b.py`；窗口注意力对照 `run_2x2_window.py` | 结果在 `demo/out/2x2_n100*`、`demo/out/2x2_window_3b/` |
+| E2 F1 2×2 | — | `cd ../f1 && python run_2x2.py --seeds 10`；3B 用 `run_2x2_3b.py`；窗口注意力对照 `run_2x2_window.py` | 结果在 `f1/out/2x2_n100*`、`f1/out/2x2_window_3b/` |
 | E3 照片 2×2 | — | `python eval_tokens.py --model 2b --sanity land2-qsc1024_sdxl`（3b、7b 同样） | `python eval_tokens.py analyze land2-qsc1024_sdxl` → `out/e2/` |
 | E4 分级曲线 | `python qs_scale.py run` | 包含在 `run` 里（2B）；3B：`python eval_3b.py land2-qsc1024_sdxl` | `python qs_scale.py analyze [--vlm qwen25vl3b]` → `out/qsc/` |
 | E4b 门槛、E5 同背景 | — | — | `python squint_stats.py threshold samebg` → `out/stats/report.txt` |
@@ -65,7 +65,7 @@ ev = cs.load_eval("land2-qsc1024_sdxl", "qwen2vl2b")   # 3B 用 "qwen25vl3b"，7
 | E9 10 种视图 | — | `python eval_views.py run --model 2b --sanity`（3b、7b 同样） | `python eval_views.py analyze`、`observer`、`freq`、`fig` → `out/views/` |
 | E10 无选项检测 | — | `python eval_detect.py sanity --model 2b`；`python eval_detect.py run land2-qsc1024_sdxl --model 2b`；Qwen4-Max：`eval_api.py`（先设 `DASHSCOPE_API_KEY`） | `python eval_detect.py analyze land2-qsc1024_sdxl` → `out/detect/` |
 | 逐层探针 | — | `python probe_layers.py extract` | `python probe_layers.py probe`、`fig` → `out/probe/` |
-| 汇报图 | — | — | `python slide_figs.py` → `out/slides/` |
+| 结果图 | — | — | `python make_figs.py` → `out/figures/`；示例图素材 `python make_media.py` → `out/figures/media/` |
 
 在 AWS 上跑的批处理脚本在 `aws/`，用法见根目录 README。
 
