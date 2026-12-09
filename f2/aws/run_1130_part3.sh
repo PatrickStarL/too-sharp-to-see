@@ -11,7 +11,7 @@ tmux kill-session -t p2 2>/dev/null; echo "=== part3 stopped part 2's session (n
 trap 'end INTERRUPTED; exit 1' INT TERM
 source "${VENV:-/opt/pytorch}/bin/activate"   # VENV: the Python environment (AWS Deep Learning AMI default)
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
-cd "${SQUINT_ROOT:-$HOME/squintVLM}/f2"   # SQUINT_ROOT: where the repository was copied
+cd "${REPO_ROOT:-$HOME/too-sharp-to-see}/f2"   # REPO_ROOT: where the repository was copied
 echo "=== smoke start $(stamp)"
 if python probe_layers.py extract --sets structure --limit 3 && python - <<'PY'
 import numpy as np

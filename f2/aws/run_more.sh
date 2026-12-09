@@ -22,7 +22,7 @@ STEPS=${@:-c w g h i x}
 CUR=${CUR:-curated_gpt}
 source "${VENV:-/opt/pytorch}/bin/activate"   # VENV: the Python environment (AWS Deep Learning AMI default)
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
-R=${SQUINT_ROOT:-$HOME/squintVLM}   # SQUINT_ROOT: where the repository was copied
+R=${REPO_ROOT:-$HOME/too-sharp-to-see}   # REPO_ROOT: where the repository was copied
 stamp() { date -u '+%F %T'; }
 end() { echo "=== $1 end (5-min sync window) $(stamp)"; sleep 300; sudo shutdown -h +5; }
 trap 'end INTERRUPTED; exit 1' INT TERM

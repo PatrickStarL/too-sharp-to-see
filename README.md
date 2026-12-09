@@ -60,7 +60,7 @@ same-background gaps and E6 pairs are within a few points of the calibrated ones
 ## Repository layout
 
 ```
-squintVLM/
+too-sharp-to-see/
 ├── README.md              this file
 ├── requirements.txt
 ├── f1/                    F1: procedural noise letters (2×2, window attention), HC-Bench reproduction,
@@ -88,6 +88,8 @@ Generated images are not included (see [Data](#data)); scripts write them to `da
 ## Setup
 
 ```bash
+git clone https://github.com/PatrickStarL/too-sharp-to-see.git
+cd too-sharp-to-see
 conda create -n vlm824 python=3.11
 conda activate vlm824
 # install torch for your CUDA version first: https://pytorch.org/get-started/locally/
@@ -148,8 +150,8 @@ key is stored in this repository.
 ### On AWS
 
 `f2/aws/` holds the batch scripts we used (one model at a time on a g6.xlarge). They assume the repository is in
-`~/squintVLM` and the Python environment in `/opt/pytorch` (AWS Deep Learning AMI); set `SQUINT_ROOT` and `VENV` to
-change either. Copy the code with `rsync -av --exclude data --exclude .git squintVLM/ <user>@<host>:~/squintVLM/`, then
+`~/too-sharp-to-see` and the Python environment in `/opt/pytorch` (AWS Deep Learning AMI); set `REPO_ROOT` and `VENV` to
+change either. Copy the code with `rsync -av --exclude data --exclude .git too-sharp-to-see/ <user>@<host>:~/too-sharp-to-see/`, then
 start a script detached, e.g. `setsid nohup ~/run_qsc.sh > ~/run_qsc.log 2>&1 < /dev/null &`. When the log shows
 "sync window", there are 5 minutes to copy `data/f2/<folder>/` and `f2/out/<folder>/` back before the machine shuts
 down.

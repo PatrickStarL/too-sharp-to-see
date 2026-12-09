@@ -7,7 +7,7 @@ source "${VENV:-/opt/pytorch}/bin/activate"   # VENV: the Python environment (AW
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
 stamp() { date -u '+%F %T'; }
 step() { local n=$1; shift; echo "=== $n start $(stamp)"; if "$@"; then echo "=== $n done $(stamp)"; else echo "=== $n FAILED $(stamp)"; fi; }
-cd "${SQUINT_ROOT:-$HOME/squintVLM}/f2"   # SQUINT_ROOT: where the repository was copied
+cd "${REPO_ROOT:-$HOME/too-sharp-to-see}/f2"   # REPO_ROOT: where the repository was copied
 echo "=== part1 start $(stamp)"; nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader
 step cur-2B python eval_f2.py curated_gpt
 step cur-3B python eval_3b.py curated_gpt

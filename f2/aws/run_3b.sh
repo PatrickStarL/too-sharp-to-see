@@ -6,7 +6,7 @@ set -uo pipefail
 PX=${1:-1024}
 source "${VENV:-/opt/pytorch}/bin/activate"   # VENV: the Python environment (AWS Deep Learning AMI default)
 export HF_HOME=$HOME/hf_cache PYTHONUNBUFFERED=1
-cd "${SQUINT_ROOT:-$HOME/squintVLM}/f2"   # SQUINT_ROOT: where the repository was copied
+cd "${REPO_ROOT:-$HOME/too-sharp-to-see}/f2"   # REPO_ROOT: where the repository was copied
 stamp() { date -u '+%F %T'; }
 end() { echo "=== $1 end (5-min sync window) $(stamp)"; sleep 300; sudo shutdown -h +5; }
 trap 'end INTERRUPTED; exit 1' INT TERM
