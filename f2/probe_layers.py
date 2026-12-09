@@ -202,47 +202,66 @@ def probe():
 
 # ------------------------------------------------------------------ CPU: figure
 def fig():
+    """Left: letter identity on the strict pairs (the files the behaviour bars use), stage by stage, ending
+    at the prompt's last token and the model's own calibrated answer. Right: E8 present vs absent."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import eval_views as ev
     rows = list(csv.DictReader(open(OUT / "probe.csv")))
-    order = [n for n in layer_names() if not n.endswith("_last")]
-    lab = ["pixels", "embed"] + [f"V{b}" for b in VBLOCKS] + ["merger"] + [f"L{i}" for i in LLAYERS]
-    col = {"painted": ev.SET_COL["painted"], "disguised": ev.SET_COL["disguised"],
-           "structure": ev.SET_COL["structure"]}
-    fig_, axs = plt.subplots(1, 2, figsize=(13, 4.4), gridspec_kw={"width_ratios": [2, 1]})
+    ans = {(r["set"], r["view"]): float(r["acc"]) for r in csv.DictReader(open(ev.OUT / "fig_numbers.csv"))
+           if r["figure"] == "bars" and r["model"] == "qwen2vl2b"}
+    order = [n for n in layer_names() if not n.endswith("_last")] + [f"l{LLAYERS[-1]:02d}_last"]
+    lab = (["pixels", "embed"] + [f"V{b}" for b in VBLOCKS] + ["merger"] + [f"L{i}" for i in LLAYERS]
+           + ["last token", "answer"])
+    nv, nl = len(VBLOCKS), len(LLAYERS)
+    col = {k: ev.SET_COL[k] for k in ("painted", "disguised", "structure")}
+    fig_, axs = plt.subplots(1, 2, figsize=(14, 4.8), gridspec_kw={"width_ratios": [2.2, 1]})
     ax = axs[0]
     for key in ("painted", "disguised"):
         for view, ls, mk in [("native", "-", "o"), ("px32", "--", "s")]:
-            d = {r["layer"]: float(r["acc4"]) for r in rows if r["set"] == key and r["view"] == view}
-            if d:
-                ax.plot(range(len(order)), [d.get(n, np.nan) for n in order], ls=ls, marker=mk, ms=6,
-                        color=col[key], lw=2, mec="white", label=f"{key}, {'native' if view == 'native' else '32 px'}")
+            d = {r["layer"]: float(r["acc4_pairs"]) for r in rows if r["set"] == key and r["view"] == view}
+            if not d:
+                continue
+            ys = [d.get(n, np.nan) for n in order]
+            ax.plot(range(len(order)), ys, ls=ls, marker=mk, ms=6, color=col[key], lw=2, mec="white",
+                    label=f"{key}, {'native' if view == 'native' else '32 px'}")
+            if (key, view) in ans:
+                x = len(order)
+                ax.plot([x - 1, x], [ys[-1], ans[key, view]], ls=":", color=col[key], lw=1.5)
+                ax.plot(x, ans[key, view], marker=mk, ms=8, mfc="white", mec=col[key], mew=2, ls="")
     ax.axhline(0.25, color=ev.MUTED, ls=":", lw=1)
-    ax.axvspan(1.5, 1.5 + len(VBLOCKS) + 0.5, color=ev.GRID, alpha=0.35, lw=0)
-    ax.text(5.5, 0.03, "vision encoder", ha="center", color=ev.MUTED, fontsize=9)
-    ax.text(len(order) - 4.5, 0.03, "language model (image tokens)", ha="center", color=ev.MUTED, fontsize=9)
-    ax.set_xticks(range(len(order)), lab, rotation=45, fontsize=9)
+    ax.axvspan(1.5, 1.5 + nv, color=ev.GRID, alpha=0.35, lw=0)
+    ax.axvspan(2.5 + nv + nl, len(order) + 0.5, color=ev.GRID, alpha=0.35, lw=0)
+    ax.text(1.5 + nv / 2, 0.03, "vision encoder", ha="center", color=ev.MUTED, fontsize=9)
+    ax.text(2.5 + nv + nl / 2, 0.03, "language model, image tokens", ha="center", color=ev.MUTED, fontsize=9)
+    ax.text(len(order) - 0.5, 0.03, "readout", ha="center", color=ev.MUTED, fontsize=9)
+    ax.set_xticks(range(len(lab)), lab, rotation=45, fontsize=9, ha="right", rotation_mode="anchor")
     ax.set_ylim(0, 1.03)
-    ax.set_ylabel("probe accuracy, 4-way on the answer options")
-    ax.set_title("Letter identity, levels 1-6 (painted vs disguised)", fontsize=11)
+    ax.set_ylabel("4-way accuracy on the strict pairs")
+    ax.set_title("Letter identity: linear probe at each stage, then the model's own answer (hollow)",
+                 fontsize=11)
     ax.legend(frameon=False, fontsize=9, ncol=2, loc="lower left", bbox_to_anchor=(0, 0.07))
     ax = axs[1]
+    order2 = [n for n in layer_names() if not n.endswith("_last")]
     for view, ls, mk in [("native", "-", "o"), ("px32", "--", "s")]:
         d = {r["layer"]: float(r["acc"]) for r in rows if r["set"] == "structure" and r["view"] == view}
         if d:
-            ax.plot(range(len(order)), [d.get(n, np.nan) for n in order], ls=ls, marker=mk, ms=6,
+            ax.plot(range(len(order2)), [d.get(n, np.nan) for n in order2], ls=ls, marker=mk, ms=6,
                     color=col["structure"], lw=2, mec="white", label=f"E8, {'native' if view == 'native' else '32 px'}")
     ax.axhline(0.5, color=ev.MUTED, ls=":", lw=1)
-    ax.set_xticks(range(len(order)), lab, rotation=45, fontsize=8)
+    ax.axvspan(1.5, 1.5 + nv, color=ev.GRID, alpha=0.35, lw=0)
+    ax.set_xticks(range(len(order2)), lab[:len(order2)], rotation=45, fontsize=8, ha="right",
+                  rotation_mode="anchor")
     ax.set_ylim(0.3, 1.03)
-    ax.set_title("E8: letter present (L1) vs absent (L0)", fontsize=11)
-    ax.legend(frameon=False, fontsize=9)
+    ax.set_ylabel("accuracy, present vs absent")
+    ax.set_title("E8: is a letter there? (L1 vs L0)", fontsize=11)
+    ax.legend(frameon=False, fontsize=9, loc="lower right")
     for a in axs:
         a.grid(axis="y", color=ev.GRID, lw=0.8)
         a.spines[["top", "right"]].set_visible(False)
-    fig_.suptitle("Qwen2-VL-2B: where the letter evidence is kept and where it is lost", fontsize=13)
+    fig_.suptitle("Qwen2-VL-2B: painted letters fade in the deep vision blocks unless the image is shrunk; "
+                  "disguised letters are weak from the first block", fontsize=12.5)
     fig_.tight_layout()
     fig_.savefig(OUT / "fig_probe.png", dpi=200, bbox_inches="tight")
     print(OUT / "fig_probe.png")

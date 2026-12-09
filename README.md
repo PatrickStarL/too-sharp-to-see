@@ -159,8 +159,9 @@ huggingface-cli download JohnnyZeppelin/HC-Bench --repo-type dataset
 | E8 | 由场景结构构成的字母（110 对） | 缩小无效：2B 0.59 → 0.58，3B 0.53 → 0.45，7B 0.63 → 0.55 | `f2/out/curated/report_curated_gpt.txt` |
 | E9 | 10 种视图（96–16px、只留高频、灰度） | 原图准确率接近"只留高频"；最佳尺度因字母类型而异；像素模板观察者在所有视图都是 1.00 | `f2/out/views/report.txt` |
 | E10 | 无选项检测 | 见"主要结论"；E8 上没有明显增益，7B 误报上升 | `f2/out/detect/report_*.txt` |
+| E11 | 逐层线性探针（Qwen2-VL-2B） | 画上去：原图的探针准确率在 ViT 后半段从 0.94 降到 0.74，32px 在 ViT 各块保持 0.88 以上；伪装：从第 3 块起就弱（原图 0.52，32px 0.64）；E8 有无字母：0.75–0.81，两种视图差别小 | `f2/out/probe/report.txt` |
 
-还没完成：逐层探针（`f2/probe_layers.py` 已写，结果未提交）；非 Qwen 模型。
+还没完成：非 Qwen 模型。
 
 ## 数据
 
