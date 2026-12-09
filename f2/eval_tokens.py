@@ -1,4 +1,4 @@
-"""E2 on photos: token count x image detail (the 2x2 of f1/run_2x2.py, on F2 images).
+"""E3: token count x image detail on the graded set (the F1 2x2 of f1/run_2x2.py, on F2 images).
 
 Qwen2-VL and Qwen2.5-VL use 28 px per visual token: a 448 px input gives 256 tokens, a 112 px input 16.
 Every view starts from the 448 px image. "Content" is how far it is box-downsampled before it is shown:

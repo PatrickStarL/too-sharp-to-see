@@ -1,10 +1,10 @@
 """Generation models. Every F2 script that generates images takes --model <key>.
 
 key   model                                     native px   local 8GB GPU
-sd15  Stable Diffusion 1.5                      512         yes (tested)
-rv51  Realistic Vision V5.1 (photoreal SD1.5)   512         yes (not tested yet)
-sdxl  Stable Diffusion XL 1.0                   1024        with CPU offload, slow (not tested yet)
-FLUX.1 needs >= 24 GB and is not wired in yet.
+sd15  Stable Diffusion 1.5                      512         yes (formal sets, icons)
+rv51  Realistic Vision V5.1 (photoreal SD1.5)   512         yes (early screen only)
+sdxl  Stable Diffusion XL 1.0                   1024        with CPU offload, slow (graded set; run on AWS L4)
+FLUX.1 needs >= 24 GB and is not wired in.
 
 To add a model: add one entry to MODELS (and its key to common.MODEL_KEYS).
 """

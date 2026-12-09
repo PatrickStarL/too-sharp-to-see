@@ -128,6 +128,9 @@ Models are downloaded from Hugging Face on first use.
 
 ## Reproducing the analyses without a GPU
 
+`./reproduce_cpu.sh` reruns every analysis below (about 6 minutes) and fails if a committed report or table no
+longer matches what the code produces; run it before committing changes to analysis code.
+
 All per-image model outputs are committed under `f2/out/`, so every analysis below runs on a CPU in seconds to
 minutes and rewrites the corresponding report and figures. Run from `f2/`:
 
@@ -224,6 +227,27 @@ letter is physically present). The formal sets use two base scenes (the strict p
 the procedural F1 images, where letter and texture are known separately; the efficiencies are relative to a
 template observer, not to the true ideal observer for binary noise. The probes (E11) are linear, were run on
 Qwen2-VL-2B only and pool the image tokens to a 4 × 4 grid.
+
+### Where each experiment's outputs are
+
+Folder names follow the dataset or the script, not the experiment number:
+
+| Folder | Experiments |
+|---|---|
+| `f1/out/2x2*`, `f1/out/snr/`, `f1/out/efficiency/` | E2, E2b, E2c |
+| `f1/out/hcbench*/` | HC-Bench reproduction |
+| `f2/out/sanity/` | E1 |
+| `f2/out/e2/` | E3 (the graded-set 2×2; named after the F1 experiment it repeats) |
+| `f2/out/qsc/` | E4 |
+| `f2/out/stats/` | E4b, E5, results without calibration |
+| `f2/out/formal/`, `formal_qwen25vl3b/`, `formal_qwen2vl7b/` | E6 (2B, 3B, 7B) |
+| `f2/out/icons/`, `icons-paint_sd15/`, `illusionbench-icon/` | E7 |
+| `f2/out/curated/`, `curated_gpt/` | E8 |
+| `f2/out/views/` | E9 |
+| `f2/out/detect/` | E10 |
+| `f2/out/probe/` | E11 |
+| `f2/out/<dataset>/` | per-image model outputs (`eval_*.csv`) behind all of the above |
+| `f2/out/figures/` | result figures and example images |
 
 ## f1/ scripts
 

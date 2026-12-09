@@ -20,8 +20,8 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.22  scene-bootstrap 95% CI [+0.18, +0.26]   (McNemar, images as independent: only 32px_16tok right 149, only 112px_16tok right 17, p = 1.6e-27)
   native -> 112 px content, 256 tok: 112px - native = +0.05  scene-bootstrap 95% CI [+0.02, +0.08]   (McNemar, images as independent: only 112px right 62, only native right 33, p = 0.0038)
 GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):
-  less detail (32 vs 112 px content)   +1.02 [+0.81, +1.24]  p = 2.3e-20
-  fewer tokens (16 vs 256)             -0.22 [-0.39, -0.06]  p = 0.0087
+  less detail, at 256 tokens           +1.02 [+0.81, +1.24]  p = 2.3e-20
+  fewer tokens, at 112 px content      -0.22 [-0.39, -0.06]  p = 0.0087
   interaction                          -0.05 [-0.27, +0.16]  p = 0.63
 
 [raw, no calibration]
@@ -45,8 +45,8 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.20  scene-bootstrap 95% CI [+0.16, +0.24]   (McNemar, images as independent: only 32px_16tok right 133, only 112px_16tok right 15, p = 8.3e-25)
   native -> 112 px content, 256 tok: 112px - native = +0.05  scene-bootstrap 95% CI [+0.03, +0.08]   (McNemar, images as independent: only 112px right 52, only native right 19, p = 0.00011)
 GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):
-  less detail (32 vs 112 px content)   +1.00 [+0.81, +1.19]  p = 2.6e-25
-  fewer tokens (16 vs 256)             -0.17 [-0.32, -0.02]  p = 0.025
+  less detail, at 256 tokens           +1.00 [+0.81, +1.19]  p = 2.6e-25
+  fewer tokens, at 112 px content      -0.17 [-0.32, -0.02]  p = 0.025
   interaction                          -0.14 [-0.32, +0.04]  p = 0.13
 
 
@@ -72,8 +72,8 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.16  scene-bootstrap 95% CI [+0.12, +0.20]   (McNemar, images as independent: only 32px_16tok right 123, only 112px_16tok right 29, p = 5.6e-15)
   native -> 112 px content, 256 tok: 112px - native = +0.04  scene-bootstrap 95% CI [+0.00, +0.08]   (McNemar, images as independent: only 112px right 79, only native right 56, p = 0.058)
 GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):
-  less detail (32 vs 112 px content)   +0.64 [+0.45, +0.83]  p = 6.9e-11
-  fewer tokens (16 vs 256)             +0.21 [+0.03, +0.39]  p = 0.022
+  less detail, at 256 tokens           +0.64 [+0.45, +0.83]  p = 6.9e-11
+  fewer tokens, at 112 px content      +0.21 [+0.03, +0.39]  p = 0.022
   interaction                          +0.04 [-0.20, +0.27]  p = 0.77
 
 [raw, no calibration]
@@ -97,8 +97,8 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.12  scene-bootstrap 95% CI [+0.08, +0.16]   (McNemar, images as independent: only 32px_16tok right 106, only 112px_16tok right 34, p = 8.3e-10)
   native -> 112 px content, 256 tok: 112px - native = +0.04  scene-bootstrap 95% CI [+0.01, +0.08]   (McNemar, images as independent: only 112px right 71, only native right 45, p = 0.02)
 GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):
-  less detail (32 vs 112 px content)   +0.70 [+0.53, +0.87]  p = 3.2e-15
-  fewer tokens (16 vs 256)             +0.34 [+0.17, +0.52]  p = 0.00014
+  less detail, at 256 tokens           +0.70 [+0.53, +0.87]  p = 3.2e-15
+  fewer tokens, at 112 px content      +0.34 [+0.17, +0.52]  p = 0.00014
   interaction                          -0.18 [-0.38, +0.03]  p = 0.087
 
 
@@ -124,8 +124,8 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.23  scene-bootstrap 95% CI [+0.18, +0.27]   (McNemar, images as independent: only 32px_16tok right 157, only 112px_16tok right 22, p = 2.6e-26)
   native -> 112 px content, 256 tok: 112px - native = +0.05  scene-bootstrap 95% CI [+0.02, +0.09]   (McNemar, images as independent: only 112px right 61, only native right 28, p = 0.00061)
 GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):
-  less detail (32 vs 112 px content)   +1.04 [+0.85, +1.22]  p = 1e-27
-  fewer tokens (16 vs 256)             -0.31 [-0.47, -0.15]  p = 0.00012
+  less detail, at 256 tokens           +1.04 [+0.85, +1.22]  p = 1e-27
+  fewer tokens, at 112 px content      -0.31 [-0.47, -0.15]  p = 0.00012
   interaction                          -0.05 [-0.27, +0.16]  p = 0.64
 
 [raw, no calibration]
@@ -149,8 +149,8 @@ paired differences (same images):
   less detail, 16 tokens:            32px_16tok - 112px_16tok = +0.21  scene-bootstrap 95% CI [+0.17, +0.25]   (McNemar, images as independent: only 32px_16tok right 145, only 112px_16tok right 20, p = 1.4e-24)
   native -> 112 px content, 256 tok: 112px - native = +0.06  scene-bootstrap 95% CI [+0.02, +0.10]   (McNemar, images as independent: only 112px right 71, only native right 34, p = 0.00039)
 GEE logistic, clustered by scene (log-odds, robust SE; level as a covariate):
-  less detail (32 vs 112 px content)   +0.97 [+0.79, +1.16]  p = 1.2e-25
-  fewer tokens (16 vs 256)             -0.27 [-0.42, -0.12]  p = 0.00043
+  less detail, at 256 tokens           +0.97 [+0.79, +1.16]  p = 1.2e-25
+  fewer tokens, at 112 px content      -0.27 [-0.42, -0.12]  p = 0.00043
   interaction                          -0.06 [-0.26, +0.15]  p = 0.59
 
 
