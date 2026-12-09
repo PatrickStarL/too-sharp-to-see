@@ -9,6 +9,7 @@ tokens) often makes the letter readable. With generated images whose difficulty 
 
 - **Threshold**: how strong must a letter be before a model reads it, and how much does the 32 px view lower that threshold?
 - **Cause**: does the view help because it removes fine detail or because it changes the token count? (2×2 design)
+- **Where**: inside the model, where is the letter lost: in the vision encoder or at the readout? (layer probes)
 - **Boundary**: does it still help when the letter is disguised as objects, built from scene structure, or asked about without answer options?
 
 Models: Qwen2-VL-2B, Qwen2-VL-7B and Qwen2.5-VL-3B (local, with token probabilities); Qwen4-Max through its API for
@@ -19,11 +20,42 @@ the open question on a subset.
 | Question | Finding | Key numbers (native → 32 px view) |
 |---|---|---|
 | Threshold | The 32 px view lowers the threshold | Level where 4-way accuracy reaches 0.625: 2B >6 → 3.9, 3B >6 → 4.9, 7B 5.8 → 3.7 |
-| Cause | Mostly removed detail; the token count matters little | Graded set 2×2: removing detail +0.15 to +0.23 (p < 1e-13); 256 → 16 tokens −0.08 to +0.06 |
+| Cause | Removing detail is the main cause, in every model and in the same direction. The token count also matters, but its sign depends on the architecture: fewer tokens hurt Qwen2-VL (2B, 7B) and help Qwen2.5-VL-3B, whose vision encoder uses 112 px attention windows | Graded set 2×2, 95% intervals from resampling scenes: removing detail +0.15 to +0.23 (every interval starts at +0.10 or higher); 256 → 16 tokens: 2B −0.05/−0.06, 7B −0.07/−0.08, 3B +0.05/+0.06 (all intervals exclude 0). On F1 noise letters, 3B reads the letter only when the image fits in one window (low-pass, strength 0.2: 0.18 at 448 px vs 1.00 at 112 px) |
+| Contrast | In F1, removing detail helps by raising the letter's contrast: at the same letter SNR the low-pass view is not better than the full image. Scale or token count helps beyond SNR | At matched SNR, 16 tokens beat 256 tokens: 2B +0.10/+0.11, 3B +0.14/+0.60 (p ≤ 1e-4) |
+| Where | Painted letters are lost **inside the vision encoder** in the native view; the 32 px view keeps them there. Disguised letters are weak from the early blocks on and lose more at the readout | Qwen2-VL-2B, 4-way linear probes, mean over levels 1–6: painted, native: vision block 7 0.94 → merger 0.72; 32 px: 0.94 → 0.87. The model's answer is below the last-token probe by 0.06 (native) and 0.01 (32 px) for painted letters, and by 0.10 and 0.06 for disguised ones |
 | Boundary | Not every letter benefits | Painted and graded letters: large gain; disguised letters: smaller gain (32 px 0.46–0.64 vs 0.86–0.93 painted); letters built from scene structure (E8): no clear gain (2B 0.59 → 0.58) |
 | No options | More letters are reported, but 7B's false alarms rise | "Yes" at level 4: 2B 21.5% → 62%, 7B 38% → 91%, Qwen4-Max 48% → 66%; 7B false alarms 0.5% → 17% |
 
-Every experiment and its report file are listed under [Experiments](#experiments).
+None of these results depends on the level-0 calibration: the uncalibrated (raw argmax) thresholds, 2×2 effects,
+same-background gaps and E6 pairs are within a few points of the calibrated ones (thresholds within 0.2 levels) (`f2/out/stats/report_raw.txt`,
+`f2/out/e2/`). Every experiment and its report file are listed under [Experiments](#experiments).
+
+## Related work and what is new here
+
+- **SemVink and HC-Bench** (Li, Cai and Wang, EMNLP 2025) showed that VLMs score near zero on images with hidden
+  text or objects, and that downscaling the input to 32–128 px restores accuracy. They attribute this to attention
+  on background texture. We start from their observation (we reproduce it on HC-Bench, `f1/out/hcbench*/`) and add
+  four things:
+  1. a **graded** stimulus set, which gives thresholds with intervals, instead of accuracy on fixed images;
+  2. a **2×2 design** that keeps the token count fixed while removing detail, and the reverse; it shows that both
+     factors matter and that the token effect changes sign with the vision encoder;
+  3. **boundaries**: disguised letters gain less, letters built from scene structure (E8) gain nothing, and without
+     answer options the 32 px view raises false alarms (E10);
+  4. a **mechanism**: an SNR analysis (removing detail acts through letter contrast) and layer probes (where in
+     Qwen2-VL the letter is lost).
+- **IllusionBench** (Hemmat et al., "Hidden in Plain Sight", NeurIPS 2024 Datasets and Benchmarks) tests shapes
+  formed by an arrangement of scene elements; we use a sample of its ICON split as an outside check (E7).
+- **Texture vs shape bias.** ImageNet CNNs rely on texture (Geirhos et al., ICLR 2019). VLMs are more shape-biased
+  than their vision encoders, and the bias can be shifted by the prompt (Gavrikov et al., ICLR 2025). Our letters
+  are pure global shape under natural texture, so the native-view failure fits a texture-first reading. The
+  probes refine this: in Qwen2-VL-2B the shape is still linearly readable in the early vision blocks and is
+  lost in the later blocks.
+- **Low-level perception failures.** "Vision language models are blind" (Rahmanzadehgervi et al., ACCV 2024)
+  shows failures on simple geometric tasks. Ours is a complementary failure: a large shape that is easy to see once
+  the fine detail is removed.
+- **Spatial frequency in human vision.** Hybrid images (Oliva, Torralba and Schyns, SIGGRAPH 2006) show that
+  viewing distance selects which frequency band people perceive; the 32 px view is the model's version of
+  stepping back.
 
 ## Repository layout
 
@@ -73,8 +105,9 @@ minutes and rewrites the corresponding report and figures. Run from `f2/`:
 
 ```bash
 cd f2
-python squint_stats.py threshold samebg          # E4b thresholds, E5 same-background control -> out/stats/
-python eval_tokens.py analyze land2-qsc1024_sdxl # E3 graded-set 2x2                          -> out/e2/
+python squint_stats.py                           # E4b thresholds, detail, E5 same background, results without
+                                                 # calibration -> out/stats/report_{threshold,detail,samebg,raw}.txt
+python eval_tokens.py analyze land2-qsc1024_sdxl # E3 graded-set 2x2 (scene-clustered CIs, GEE) -> out/e2/
 python qs_scale.py analyze                       # E4 accuracy by level                       -> out/qsc/
 python eval_views.py analyze                     # E9 letter types x views                    -> out/views/
 python eval_views.py fig
@@ -83,7 +116,9 @@ python eval_detect.py analyze curated_gpt
 python eval_api.py analyze                       # E10 Qwen4-Max
 python curated.py analyze curated_gpt            # E8 structure set                           -> out/curated/
 python eval_icons.py analyze                     # E7 hidden icons                            -> out/icons/
+python probe_layers.py gap                       # E11 probe vs the model's answer, by level   -> out/probe/
 python make_figs.py                              # result figures                             -> out/figures/
+cd ../f1 && python snr_2x2.py                    # E2b letter SNR (rebuilds the F1 images)     -> f1/out/snr/
 ```
 
 A few parts need the generated images in `data/` and are skipped or left out without them: `formal_camo.py analyze`
@@ -139,19 +174,24 @@ view is box-downsampled to 32 × 32 and enlarged back to 448 with bilinear inter
 |---|---|---|---|
 | E1 | Clean-letter check | 30/30 in every view, including the 16-token inputs | `f2/out/sanity/`, `f2/out/views/sanity_*.txt` |
 | E2 | F1 noise letters, 2×2 (10-way, 100 images per cell) | 2B: native 0.26 / detail removed 0.72 / tokens reduced 0.39 / both 0.89; 3B: 0.12 / 0.18 / 0.10 / 1.00 | `f1/out/2x2_n100*/`, `f1/out/2x2_window_3b/report.txt` |
-| E3 | Graded set, 2×2 (levels 3–5, 600 images per cell) | Removing detail +0.22–0.23 (2B), +0.15–0.16 (3B), +0.23 (7B); fewer tokens −0.08 to +0.06 | `f2/out/e2/report_land2-qsc1024_sdxl.txt` |
+| E2b | F1 letter SNR: the E2 images rebuilt on a CPU, accuracy against the letter-to-texture ratio of the image each model receives | At matched SNR the low-pass view is not better than the full image (2B: worse), so removing detail helps through contrast; fewer tokens help at matched SNR (2B +0.10/+0.11, 3B +0.14/+0.60) | `f1/out/snr/report.txt`, `fig_snr.png` |
+| E3 | Graded set, 2×2 (levels 3–5, 600 images per cell) | Removing detail +0.22–0.23 (2B), +0.15–0.16 (3B), +0.23 (7B); fewer tokens −0.05/−0.06 (2B), −0.07/−0.08 (7B), +0.05/+0.06 (3B). All of these hold with 95% intervals from resampling scenes, in a GEE logistic model clustered by scene, and without calibration | `f2/out/e2/report_land2-qsc1024_sdxl.txt` |
 | E4 | Graded set accuracy by level (200 scenes × 7 levels) | 32 px: 2B 0.22 → 0.90, 3B 0.28 → 0.82; native at most 0.62 (2B) and 0.41 (3B) | `f2/out/qsc/report_1024*.txt` |
-| E4b | Thresholds | 32 px: 7B 3.7, 2B 3.9, 3B 4.9; native: 7B 5.8, 2B and 3B not reached by level 6 | `f2/out/stats/report.txt` |
-| E5 | Same background, only the letter changes | Level 3: native 0.51, 32 px 0.89 (2B) | `f2/out/stats/report.txt` |
+| E4b | Thresholds | 32 px: 7B 3.7, 2B 3.9, 3B 4.9; native: 7B 5.8, 2B and 3B not reached by level 6 | `f2/out/stats/report_threshold.txt` |
+| E5 | Same background, only the letter changes | Level 3: native 0.51, 32 px 0.89 (2B) | `f2/out/stats/report_samebg.txt` |
 | E6 | Painted vs disguised letters (166 strict matched pairs) | 32 px: painted 0.93 / 0.86 / 0.92, disguised 0.46 / 0.59 / 0.64 (2B / 3B / 7B) | `f2/out/formal*/report.txt` |
 | E7 | Hidden icons instead of letters; IllusionBench-ICON sample | Icons, levels 2–4: 32 px gain +0.26 / +0.17 / +0.31; IllusionBench 2B 0.39 → 0.69 | `f2/out/icons/report.txt` |
 | E8 | Letters built from scene structure (110 pairs) | No gain: 2B 0.59 → 0.58, 3B 0.53 → 0.45, 7B 0.63 → 0.55 | `f2/out/curated/report_curated_gpt.txt` |
 | E9 | Ten views (96–16 px, high-pass only, grayscale) | Native accuracy is close to the high-pass-only view; the best scale depends on the letter type; the pixel template observer is at 1.00 in every view | `f2/out/views/report.txt` |
 | E10 | Detection without answer options | See "Main findings"; no clear gain on E8 | `f2/out/detect/report_*.txt` |
-| E11 | Layer-wise linear probes (Qwen2-VL-2B) | Painted letters: native probe accuracy falls from 0.94 to 0.74 in the later ViT blocks, the 32 px view stays at 0.88 or above; disguised letters are weak from block 3 (native 0.52, 32 px 0.64); E8 letter present vs absent: 0.75–0.81 in both views | `f2/out/probe/report.txt` |
+| E11 | Layer-wise linear probes (Qwen2-VL-2B): where the letter is lost | Painted letters, native view: the letter is readable in the early vision blocks (block 7: 0.94, level mean) and is lost before the merger (0.72); in the 32 px view it survives (0.87). The model's own answer follows the last-token probe closely for painted letters (gap 0.06 native, 0.01 at 32 px) and less closely for disguised ones (0.10, 0.06). Disguised letters are weak from block 3 on; E8 letter present vs absent: 0.75–0.81 in both views | `f2/out/probe/report.txt`, `report_gap.txt`, `fig_gap.png`, `fig_probe.png` |
+| — | Main results without calibration | Thresholds, same-background gaps and E6 pairs change by a few points at most | `f2/out/stats/report_raw.txt` |
 
 Limitations: only Qwen-family models were tested; no human study was run (the pixel observer only shows that the
-letter is physically present).
+letter is physically present). The formal sets use two base scenes (the strict pairs only the forest), and E8 has
+110 hand-picked pairs, so its intervals are wide. The SNR analysis (E2b) is only possible on the procedural F1
+images, where letter and texture are known separately; the probes (E11) were run on Qwen2-VL-2B only and pool the
+image tokens to a 4 × 4 grid.
 
 ## f1/ scripts
 
@@ -164,6 +204,8 @@ letter is physically present).
 | `run_hcbench.py`, `run_hcbench_3b.py` | Reproduction of the downscaling effect on HC-Bench (4-way), 2B and 3B |
 | `ideal_observer.py` | Pixel ideal observer: matches the ten letter templates at several blur levels to measure how much letter signal an image holds |
 | `gen_controlnet.py` | First ControlNet strength sweep (SD1.5 + QR Code Monster), used only for the ideal-observer demo |
+| `conds_2x2.py` | The four 2×2 conditions, strengths and stimulus seeds, without torch (shared by the 2×2 scripts and `snr_2x2.py`) |
+| `snr_2x2.py` | E2b: rebuilds the E2 images on a CPU and relates accuracy to the letter SNR of each view |
 
 ## f2/ scripts
 
@@ -186,8 +228,8 @@ letter is physically present).
 | `eval_global.py` | Qwen2.5-VL-3B with whole-image attention in every vision layer |
 | `icons.py`, `eval_icons.py` | Hidden icons (Material Symbols) and their evaluation; IllusionBench-ICON sample |
 | `curated.py` | E8 structure set: preparation, analysis and case sheets |
-| `squint_stats.py` | Thresholds with scene-resampled intervals, detail within a level, same-background control |
-| `probe_layers.py` | Layer-wise linear probes in Qwen2-VL-2B |
+| `squint_stats.py` | Thresholds with scene-resampled intervals, detail within a level, same-background control, the same without calibration |
+| `probe_layers.py` | Layer-wise linear probes in Qwen2-VL-2B; `gap` compares them with the model's own answers |
 | `make_figs.py`, `make_media.py` | Result figures (CPU) and example images (needs `data/`) |
 
 ## Data
