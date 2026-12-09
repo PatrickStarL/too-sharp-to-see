@@ -10,7 +10,11 @@
   samebg     Formal painted set: the background is the same at every level (only the dark letter changes), so
              a native vs 32 px gap there cannot come from the scene getting simpler.
 
-Usage (from f2/):  python squint_stats.py [threshold] [detail] [samebg]      -> out/stats/report.txt
+  raw        The thresholds, the same-background table and the E6 strict pairs again WITHOUT the level-0
+             calibration (raw argmax over the four options), next to the calibrated pairs.
+
+Usage (from f2/):  python squint_stats.py [threshold] [detail] [samebg] [raw]   (no argument: all four)
+                   -> out/stats/report_<command>.txt, one file per command
 Reads data/f2/<set>/ images only for `detail` and `samebg` (D per image is cached in out/stats/detail_<set>.csv).
 """
 import os
@@ -37,6 +41,7 @@ VIEWS5 = ["native", "112px", "32px", "112px_16tok", "32px_16tok"]
 GUESS, CRIT = 0.25, 0.625
 OUT = QC_OUT / "stats"
 LINES = []
+METRIC = "correct"            # "correct_raw" in `raw`: the same analyses without the level-0 calibration
 
 
 def say(s=""):
@@ -76,7 +81,7 @@ def threshold(n_boot=500):
         data = {v: [[] for _ in scenes] for v in views}           # per scene: (x, y) pairs
         for e in ev:
             if e["level"] > 0:
-                data[e["view"]][idx[e["scene"]]].append((SCALES[e["level"]], e["correct"]))
+                data[e["view"]][idx[e["scene"]]].append((SCALES[e["level"]], e[METRIC]))
 
         def thr(view, pick):
             xy = np.array([p for i in pick for p in data[view][i]], float)
@@ -102,7 +107,7 @@ def threshold(n_boot=500):
             say(f"     native - 32px: {full['native'] - full['32px']:+.2f} strength "
                 f"(95% CI lower bound {np.percentile(d, 2.5):+.2f}; share of resamples > 0: {np.mean(d > 0):.3f})")
     OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / "thresholds.csv", "w", newline="") as fh:
+    with open(OUT / ("thresholds.csv" if METRIC == "correct" else "thresholds_raw.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows_out[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows_out)
@@ -182,22 +187,67 @@ def samebg():
         say(f"   {short}: level (amp)   native   32px   gap" + ("   detail D" if D else ""))
         amps = sorted({(e["level"], float(e["param"])) for e in ev})
         for L, amp in amps:
-            a = [e["correct"] for e in ev if e["level"] == L and e["view"] == "native"]
-            b = [e["correct"] for e in ev if e["level"] == L and e["view"] == "32px"]
+            a = [e[METRIC] for e in ev if e["level"] == L and e["view"] == "native"]
+            b = [e[METRIC] for e in ev if e["level"] == L and e["view"] == "32px"]
             dd = [D[e["file"]] for e in ev if e["level"] == L and e["view"] == "native"] if D else []
             say(f"       L{L} ({amp:4.2f})   {np.mean(a):6.2f} {np.mean(b):6.2f} {np.mean(b) - np.mean(a):+6.2f}"
                 + (f"   {np.median(dd):6.1f}" if dd else "") + f"   n={len(a)}")
 
 
-def main():
-    cmds = sys.argv[1:] or ["threshold", "detail", "samebg"]
-    OUT.mkdir(parents=True, exist_ok=True)
-    for c in cmds:
-        {"threshold": threshold, "detail": detail, "samebg": samebg}[c]()
-    rep = OUT / ("report.txt" if len(cmds) == 3 else f"report_{'_'.join(cmds)}.txt")
-    rep.write_text("\n".join(LINES) + "\n")
-    print(rep)
+# ------------------------------------------------------------------ 4. without calibration
+def pairs():
+    """E6 strict matched pairs (out/formal/strict_pairs.csv), painted vs disguised, per model and view."""
+    from qs_scale import wilson
+    prs = list(csv.DictReader(open(QC_OUT / "formal" / "strict_pairs.csv")))
+    say(f"\n== E6 strict pairs (n = {len(prs)}), painted vs disguised, 4-way")
+    for tag, short in MODELS[:3]:
+        a, b = cs.load_eval(PAINT, tag), cs.load_eval("formal-i2i0.7_sd15", tag)
+        if not a or not b:
+            continue
+        pa = {(e["file"], e["view"]): e[METRIC] for e in a}
+        pb = {(e["file"], e["view"]): e[METRIC] for e in b}
+        cells = []
+        for view in ("native", "32px"):
+            for lab, src, col in (("painted", pa, "paint_file"), ("disguised", pb, "illusion_file")):
+                x = np.array([src[p[col], view] for p in prs])
+                lo, hi = wilson(x.sum(), len(x))
+                cells.append(f"{lab} {view} {x.mean():.2f} [{lo:.2f},{hi:.2f}]")
+        say(f"   {short}: " + "   ".join(cells))
 
+
+def raw():
+    """Thresholds, same-background levels and E6 pairs without the level-0 calibration (argmax of the raw
+    option log-probabilities), to show that the main results do not depend on the calibration."""
+    global METRIC
+    say("== Main results WITHOUT calibration (raw argmax over the four options); compare with report_threshold.txt,")
+    say("   report_samebg.txt and the calibrated E6 pairs below. E3 (2x2) reports both in out/e2/; E8 in out/curated/.")
+    METRIC = "correct"
+    say("\n-- calibrated, for reference")
+    pairs()
+    METRIC = "correct_raw"
+    say("\n-- raw")
+    pairs()
+    say()
+    threshold()
+    samebg()
+    METRIC = "correct"
+
+
+COMMANDS = {"threshold": threshold, "detail": detail, "samebg": samebg, "raw": raw}
+
+
+def main():
+    cmds = sys.argv[1:] or list(COMMANDS)
+    bad = [c for c in cmds if c not in COMMANDS]
+    if bad:
+        raise SystemExit(f"unknown command(s) {bad}; choose from {list(COMMANDS)}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for c in cmds:                       # one report per command, whatever else runs with it
+        LINES.clear()
+        COMMANDS[c]()
+        rep = OUT / f"report_{c}.txt"
+        rep.write_text("\n".join(l[1:] if i == 0 and l.startswith("\n") else l for i, l in enumerate(LINES)) + "\n")
+        print(rep)
 
 if __name__ == "__main__":
     main()

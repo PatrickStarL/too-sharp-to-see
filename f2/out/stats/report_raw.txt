@@ -1,0 +1,74 @@
+== Main results WITHOUT calibration (raw argmax over the four options); compare with report_threshold.txt,
+   report_samebg.txt and the calibrated E6 pairs below. E3 (2x2) reports both in out/e2/; E8 in out/curated/.
+
+-- calibrated, for reference
+
+== E6 strict pairs (n = 166), painted vs disguised, 4-way
+   2B: painted native 0.70 [0.63,0.77]   disguised native 0.34 [0.27,0.41]   painted 32px 0.93 [0.88,0.96]   disguised 32px 0.46 [0.39,0.54]
+   3B: painted native 0.74 [0.67,0.80]   disguised native 0.32 [0.25,0.39]   painted 32px 0.86 [0.80,0.91]   disguised 32px 0.59 [0.51,0.66]
+   7B: painted native 0.77 [0.70,0.83]   disguised native 0.39 [0.32,0.47]   painted 32px 0.92 [0.86,0.95]   disguised 32px 0.64 [0.57,0.71]
+
+-- raw
+
+== E6 strict pairs (n = 166), painted vs disguised, 4-way
+   2B: painted native 0.72 [0.64,0.78]   disguised native 0.37 [0.30,0.44]   painted 32px 0.92 [0.87,0.95]   disguised 32px 0.49 [0.42,0.57]
+   3B: painted native 0.71 [0.64,0.77]   disguised native 0.34 [0.27,0.41]   painted 32px 0.87 [0.81,0.91]   disguised 32px 0.54 [0.47,0.62]
+   7B: painted native 0.75 [0.68,0.81]   disguised native 0.37 [0.30,0.45]   painted 32px 0.92 [0.86,0.95]   disguised 32px 0.62 [0.54,0.69]
+
+== 1. Thresholds on the graded set (control strength where accuracy = 0.625; levels 1-6 = 1.0 ... 2.25)
+   level = 1 + (strength - 1) / 0.25; '>' = beyond the strongest level. 95% CI: 200 scenes resampled.
+
+   2B:
+     native       threshold >2.25 (>L6)      95% CI [>2.25 (>L6), >2.25 (>L6)]
+     112px        threshold 2.17 (L5.7)      95% CI [2.08 (L5.3), >2.25 (>L6)]
+     32px         threshold 1.73 (L3.9)      95% CI [1.66 (L3.6), 1.81 (L4.2)]
+     112px_16tok  threshold >2.25 (>L6)      95% CI [2.22 (L5.9), >2.25 (>L6)]
+     32px_16tok   threshold 1.83 (L4.3)      95% CI [1.76 (L4.1), 1.90 (L4.6)]
+     native - 32px: +0.65 strength (95% CI lower bound +0.52; share of resamples > 0: 1.000)
+
+   3B:
+     native       threshold >2.25 (>L6)      95% CI [>2.25 (>L6), >2.25 (>L6)]
+     112px        threshold >2.25 (>L6)      95% CI [2.24 (L5.9), >2.25 (>L6)]
+     32px         threshold 1.98 (L4.9)      95% CI [1.92 (L4.7), 2.05 (L5.2)]
+     112px_16tok  threshold 2.15 (L5.6)      95% CI [2.08 (L5.3), 2.22 (L5.9)]
+     32px_16tok   threshold 1.93 (L4.7)      95% CI [1.86 (L4.4), 2.00 (L5.0)]
+     native - 32px: +0.56 strength (95% CI lower bound +0.38; share of resamples > 0: 1.000)
+
+   7B:
+     native       threshold 2.20 (L5.8)      95% CI [2.13 (L5.5), >2.25 (>L6)]
+     112px        threshold 2.07 (L5.3)      95% CI [2.00 (L5.0), 2.14 (L5.6)]
+     32px         threshold 1.72 (L3.9)      95% CI [1.65 (L3.6), 1.80 (L4.2)]
+     112px_16tok  threshold 2.21 (L5.8)      95% CI [2.13 (L5.5), >2.25 (>L6)]
+     32px_16tok   threshold 1.82 (L4.3)      95% CI [1.75 (L4.0), 1.88 (L4.5)]
+     native - 32px: +0.48 strength (95% CI lower bound +0.40; share of resamples > 0: 1.000)
+
+   3B whole:
+     native       threshold >2.25 (>L6)      95% CI [>2.25 (>L6), >2.25 (>L6)]
+     32px         threshold 2.02 (L5.1)      95% CI [1.94 (L4.8), 2.11 (L5.4)]
+     native - 32px: +0.84 strength (95% CI lower bound +0.39; share of resamples > 0: 1.000)
+
+== 3. Same background: formal painted set (only the dark letter changes between levels)
+   2B: level (amp)   native   32px   gap   detail D
+       L0 (0.00)     0.23   0.24  +0.01     33.4   n=200
+       L1 (0.11)     0.28   0.36  +0.08     33.0   n=200
+       L2 (0.25)     0.28   0.58  +0.30     32.0   n=200
+       L3 (0.40)     0.51   0.88  +0.36     30.8   n=200
+       L4 (0.55)     0.71   0.98  +0.28     29.6   n=200
+       L5 (0.75)     0.95   1.00  +0.05     27.9   n=200
+       L6 (1.00)     0.94   0.99  +0.05     26.4   n=200
+   3B: level (amp)   native   32px   gap   detail D
+       L0 (0.00)     0.26   0.28  +0.02     33.4   n=200
+       L1 (0.11)     0.26   0.29  +0.03     33.0   n=200
+       L2 (0.25)     0.28   0.53  +0.25     32.0   n=200
+       L3 (0.40)     0.38   0.76  +0.39     30.8   n=200
+       L4 (0.55)     0.62   0.96  +0.33     29.6   n=200
+       L5 (0.75)     0.82   1.00  +0.18     27.9   n=200
+       L6 (1.00)     0.93   0.98  +0.05     26.4   n=200
+   7B: level (amp)   native   32px   gap   detail D
+       L0 (0.00)     0.23   0.24  +0.01     33.4   n=200
+       L1 (0.11)     0.27   0.34  +0.07     33.0   n=200
+       L2 (0.25)     0.30   0.62  +0.32     32.0   n=200
+       L3 (0.40)     0.58   0.90  +0.32     30.8   n=200
+       L4 (0.55)     0.71   0.98  +0.28     29.6   n=200
+       L5 (0.75)     0.97   1.00  +0.03     27.9   n=200
+       L6 (1.00)     1.00   1.00  +0.00     26.4   n=200

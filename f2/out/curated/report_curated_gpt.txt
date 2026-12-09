@@ -15,4 +15,4 @@ curated_gpt: curated images, 4-way choice (chance 0.25). Picked by people: these
   uncalibrated native 0.61 [0.52, 0.70]   32px 0.51 [0.42, 0.60]   32px - native -0.10 (only 32px right 8, only native right 19, McNemar p = 0.052)
   by letter (native / 32px): A 0.73/0.36 (n=11)  E 0.18/0.36 (n=11)  H 0.45/0.64 (n=11)  K 0.36/0.27 (n=11)  M 0.73/0.64 (n=11)  O 1.00/1.00 (n=11)  R 0.91/0.73 (n=11)  S 0.91/0.64 (n=11)  T 0.18/0.27 (n=11)  X 0.82/0.64 (n=11)
 
-per image (1 = right; calibrated when available): /home/ubuntu/squintVLM/f2/out/curated/results_curated_gpt.csv
+per image (1 = right; calibrated when available): f2/out/curated/results_curated_gpt.csv

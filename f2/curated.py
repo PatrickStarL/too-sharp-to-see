@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from common import DATA, LETTERS, QC_OUT, SIZE, image_name, read_meta, write_meta
+from common import DATA, LETTERS, QC_OUT, REPO, SIZE, image_name, read_meta, write_meta
 
 NAME = "curated_gpt"
 MODELS = [("qwen2vl2b", "2B"), ("qwen25vl3b", "3B"), ("qwen2vl7b", "7B")]
@@ -206,7 +206,7 @@ def analyze(name):
         for f in sorted(table):
             w.writerow([f, info.get(f, {}).get("scene", ""), info.get(f, {}).get("letter", "")]
                        + [table[f].get(c, "") for c in cols])
-    say(f"\nper image (1 = right; calibrated when available): {OUT / f'results_{name}.csv'}")
+    say(f"\nper image (1 = right; calibrated when available): {(OUT / f'results_{name}.csv').relative_to(REPO).as_posix()}")
     (OUT / f"report_{name}.txt").write_text("\n".join(lines) + "\n")
     print(OUT / f"report_{name}.txt")
 

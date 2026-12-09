@@ -427,6 +427,7 @@ def load_eval(name, tag=None):
         for e in sel:
             cal = {L: x - prior.get(L, fallback) for L, x in e["lp4"].items()}
             e["correct"] = int(max(cal, key=cal.get) == e["letter"])
+            e["correct_raw"] = int(max(e["lp4"], key=e["lp4"].get) == e["letter"])   # without calibration
     return ev
 
 
