@@ -1,0 +1,7 @@
+model,view,threshold_level
+Qwen2-VL-2B,native,6.1
+Qwen2-VL-2B,32px,3.91
+Qwen2.5-VL-3B,native,7.65
+Qwen2.5-VL-3B,32px,4.85
+Qwen2-VL-7B,native,5.81
+Qwen2-VL-7B,32px,3.74

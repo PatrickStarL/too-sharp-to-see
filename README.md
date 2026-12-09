@@ -7,6 +7,8 @@ Vision-language models (VLMs) often miss a large letter that is hidden in the ov
 scene. Shrinking the image to 32×32 pixels and enlarging it back (the "32 px view", which keeps the same 256 visual
 tokens) often makes the letter readable. With generated images whose difficulty we control, we ask:
 
+![Five kinds of hidden letters in the native and 32 px views (top), and accuracy by letter strength on the graded set for three models (bottom)](f2/out/figures/overview.png)
+
 - **Threshold**: how strong must a letter be before a model reads it, and how much does the 32 px view lower that threshold?
 - **Cause**: does the view help because it removes fine detail or because it changes the token count? (2×2 design)
 - **Mechanism**: how much of the letter signal does a model use in each view, and at which stage of the model does
@@ -18,21 +20,22 @@ the open question on a subset.
 
 ## Main findings
 
-| Question | Finding |
-|---|---|
-| Threshold | The 32 px view lowers the strength a letter needs by one to more than two levels (4-way accuracy 0.625: 2B >6 → 3.9, 3B >6 → 4.9, 7B 5.8 → 3.7). |
-| Cause | Removing detail is the main cause, in all three models (+0.15 to +0.23 at a fixed token count). The token count matters less, and its sign depends on the vision encoder: fewer tokens hurt Qwen2-VL (−0.05 to −0.08) and help Qwen2.5-VL-3B (+0.05/+0.06), which attends within 112 px windows. |
-| Efficiency | For a template observer, all four F1 views hold the same letter information (same threshold). The models use only 0.3–2% of it, and removing detail raises Qwen2-VL-2B's share 2.8× (0.37% → 1.04%): the models do not filter out the fine texture themselves. |
-| Mechanism | In Qwen2-VL-2B, painted letters stop being linearly decodable between vision block 7 and the merger in the native view (probe 0.94 → 0.72), but stay decodable in the 32 px view (0.94 → 0.87). The model's answer follows the last-token probe. |
-| Boundary | The gain shrinks for disguised letters and disappears for letters built from scene structure (E8: a gain above +0.09 is ruled out for every model). Without answer options the 32 px view also raises Qwen2-VL-7B's false alarms (0.5% → 17%). |
+| Question | Finding | Figures |
+|---|---|---|
+| Threshold | The 32 px view lowers the strength a letter needs by one to more than two levels (4-way accuracy 0.625: 2B >6 → 3.9, 3B >6 → 4.9, 7B 5.8 → 3.7). | [curves](f2/out/figures/e4_curves.png), [thresholds](f2/out/figures/e4b_thresholds.png) |
+| Cause | On the graded F2 set (E3), removing detail is the main cause in all three models (+0.15 to +0.23 at a fixed token count). The token count matters less, and its sign depends on the vision encoder: fewer tokens hurt Qwen2-VL (−0.05 to −0.08) and help Qwen2.5-VL-3B (+0.05/+0.06), which attends within 112 px windows. On the F1 noise letters (E2) Qwen2.5-VL-3B behaves differently: neither change helps alone (0.12 → 0.18 / 0.10), both together give 1.00. | [F2 2×2](f2/out/figures/e3_2x2_photo.png), [F1 2×2](f2/out/figures/e2_2x2_f1.png) |
+| Efficiency | For a template observer, all four F1 views hold the same letter information (same threshold). The models use only 0.3–2% of it. Removing detail raises Qwen2-VL-2B's share 2.8× (0.37% → 1.04%): the model does not filter out the fine texture itself. Qwen2.5-VL-3B gains little from either change alone (< 0.32% → 0.36% with detail removed, 0.41% with 16 tokens) and reaches 1.99% only with both. | [efficiency](f1/out/efficiency/fig_efficiency.png), [SNR](f1/out/snr/fig_snr.png) |
+| Mechanism | In Qwen2-VL-2B, painted letters stop being linearly decodable between vision block 7 and the merger in the native view (probe 0.94 → 0.72), but stay decodable in the 32 px view (0.94 → 0.87). The model's answer follows the last-token probe. | [decodability gap](f2/out/probe/fig_gap.png), [probes by layer](f2/out/probe/fig_probe.png) |
+| Boundary | The gain shrinks for disguised letters and disappears for letters built from scene structure (E8: a gain above +0.09 is ruled out for every model). Without answer options the 32 px view also raises Qwen2-VL-7B's false alarms (0.5% → 17%). | [painted vs disguised](f2/out/figures/e6_rq3.png), [detection, graded set](f2/out/detect/detect_land2-qsc1024_sdxl_qwen2vl7b.png), [detection, structure](f2/out/detect/detect_curated_gpt_qwen2vl7b.png) |
 
 Exact numbers, intervals and report files for each row are in [Experiments](#experiments).
 
 ### Working hypothesis
 
 In the later blocks of Qwen's vision encoders, local texture dominates. A large low-frequency shape survives
-only if fine texture does not compete with it (removing detail) or if the shape covers few patches or one
-attention window (shrinking the image).
+when fine texture does not compete with it (removing detail), when the shape covers few patches or one attention
+window (shrinking the image), and best when both hold. Which of the two a model needs differs: Qwen2-VL-2B gains
+from each change alone, while Qwen2.5-VL-3B on the F1 noise letters gains only from the two together.
 
 - **Consistent with it:**
   - every F1 view holds the same information for the template observer, but the models use more of it once detail
@@ -40,8 +43,9 @@ attention window (shrinking the image).
   - the high-pass-only view scores about as well as the native view (E9);
   - the letter is linearly decodable in the early vision blocks and stops being so in the later ones, except in the
     32 px view (E11);
-  - Qwen2.5-VL-3B reads F1 letters only when the image fits one attention window (E2), and at matched pixel SNR,
-    fewer tokens help both models (E2b).
+  - Qwen2.5-VL-3B reads F1 letters only when the image fits one 112 px attention window *and* its detail is removed
+    (E2: 1.00 with both, 0.18 and 0.10 with one; E2c: efficiency 1.99% with both, at most 0.41% with one), and at
+    matched pixel SNR, fewer tokens help both models (E2b).
 - **Not covered:** letters built from objects (E8), and only partly disguised letters (E6, smaller gain). There the
   letter is not a shading pattern; our guess, untested, is that part of the evidence is object structure, which
   the 32 px view removes along with the texture.

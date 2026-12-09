@@ -7,6 +7,7 @@
   samebg      E5   formal painted set: the background is the same image at every level, only the letter changes
   rq3         E6   166 strict matched pairs: letter painted on vs disguised as objects, at equal signal
   pairs       E6   example pairs, native and 32 px views (needs data/f2/formal-*)
+  overview         README figure: the five letter carriers (media/carriers.jpg) + E4 curves with thresholds
 Usage (from f2/): python make_figs.py [--bare] [name ...]      default: all
   --bare  no headline or subtitle (the slide carries them); saved as <name>_bare.png
 Every figure gets a CSV of the plotted numbers next to it. Native is blue and the 32 px view orange in
@@ -461,8 +462,60 @@ def icons():
     save(fig, "icons", rows)
 
 
+# ------------------------------------------------------------------ README overview
+def overview():
+    """Top: the five letter carriers, native and 32 px view (media/carriers.jpg, from the report).
+    Bottom: graded-set accuracy by level with the fitted thresholds (from e4_curves.csv, stats/thresholds.csv)."""
+    acc = list(csv.DictReader(open(OUT / "e4_curves.csv")))
+    th = {(r["model"], r["view"]): 1 + (float(r["threshold"]) - 1.0) / 0.25
+          for r in csv.DictReader(open(QC_OUT / "stats" / "thresholds.csv"))}
+    short = {"Qwen2-VL-2B": "2B", "Qwen2.5-VL-3B": "3B", "Qwen2-VL-7B": "7B"}
+    fig = plt.figure(figsize=(12, 7.9))
+    gs = fig.add_gridspec(2, 3, height_ratios=[3.9, 2.5], hspace=0.3, wspace=0.08,
+                          left=0.06, right=0.99, top=0.9, bottom=0.13)
+    ax = fig.add_subplot(gs[0, :])
+    img = plt.imread(OUT / "media" / "carriers.jpg")
+    ax.imshow(img)
+    ax.set_axis_off()
+    h, w = img.shape[:2]
+    cell = (w + 8) / 5
+    for i, name in enumerate(["noise (F1)", "painted", "disguised", "graded", "structure (E8)"]):
+        ax.text(i * cell + (cell - 8) / 2, -12, name, ha="center", va="bottom", fontsize=11, weight="bold")
+    for j, name in enumerate(["native", "32 px view"]):
+        ax.text(-14, (j + 0.5) * h / 2, name, ha="right", va="center", fontsize=11, rotation=90,
+                color=COL["native" if j == 0 else "32px"], weight="bold")
+    rows = []
+    for k, (_, title) in enumerate(MODELS):
+        a = fig.add_subplot(gs[1, k])
+        for v in COL:
+            r = [q for q in acc if q["model"] == title and q["view"] == v]
+            x = np.array([int(q["level"]) for q in r])
+            a.fill_between(x, [float(q["lo"]) for q in r], [float(q["hi"]) for q in r], color=COL[v], alpha=0.14, lw=0)
+            a.plot(x, [float(q["acc"]) for q in r], "-o", color=COL[v], lw=LW, ms=5, mec=SURFACE, mew=1.2)
+            t = th[(short[title], v)]
+            rows.append(dict(model=title, view=v, threshold_level=round(t, 2)))
+            if t <= 6:
+                a.plot([t, t], [0, 0.625], ls=(0, (2, 2)), color=COL[v], lw=1.2)
+        a.axhline(0.625, ls=(0, (2, 3)), color=MUTED, lw=1)
+        tn, t32 = th[(short[title], "native")], th[(short[title], "32px")]
+        a.set_title(f"{title}   threshold {'>6' if tn > 6 else f'{tn:.1f}'} → {t32:.1f}", fontsize=10.5)
+        a.title.set_ha("left")
+        a.title.set_position((0, 1))
+        a.set(xticks=range(7), xlim=(-0.3, 6.3), ylim=(0, 1), xlabel="letter strength level (0 = no letter)")
+        if k:
+            a.tick_params(labelleft=False)
+    fig.axes[1].set_ylabel("4-way accuracy")
+    fig.axes[1].text(0.1, 0.645, "threshold 0.625", fontsize=9, color=MUTED)
+    headline(fig, "Too sharp to see: shrinking the image to 32 px and enlarging it back reveals the hidden letter",
+             "Top: the five kinds of hidden letters, native and 32 px view. Bottom: graded set, 200 scenes per level, "
+             "shaded = 95% interval")
+    h = [Line2D([], [], color=COL[v], lw=LW, marker="o", ms=5, mec=SURFACE, mew=1.2) for v in COL]
+    fig.legend(h, [LABEL[v] for v in COL], loc="lower center", ncol=2, bbox_to_anchor=(0.52, -0.01), fontsize=10)
+    save(fig, "overview", rows)
+
+
 FIGS = {"curves": curves, "thresholds": thresholds, "f1": f1, "photo": photo, "samebg": samebg, "rq3": rq3,
-        "pairs": pairs, "yardstick": yardstick, "icons": icons}
+        "pairs": pairs, "yardstick": yardstick, "icons": icons, "overview": overview}
 
 if __name__ == "__main__":
     for name in [a for a in sys.argv[1:] if a != "--bare"] or FIGS:
