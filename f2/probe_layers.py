@@ -15,6 +15,8 @@ where do the letter kinds (painted / disguised) and the views (native / 32 px) p
                                      Baseline "pixels": the 32 x 32 grayscale image itself.
                                      -> out/probe/probe.csv, report.txt
   fig                                CPU -> out/probe/fig_probe.png (+ numbers in probe.csv)
+  gap                                CPU: probe vs the model's own answer, level by level, on all letter images
+                                     -> out/probe/gap.csv, report_gap.txt, fig_gap.png
 
 Views are those of eval_views.py (native, px32: 448 x 448, 256 visual tokens). The image tokens come before the
 question in the chat template, so their states do not depend on the prompt; the last token does.
@@ -267,16 +269,104 @@ def fig():
     print(OUT / "fig_probe.png")
 
 
+# ------------------------------------------------------------------ CPU: probe vs answer, by level
+GAP_LAYERS = [("pixels", "pixels (32 x 32)"), ("v07", "vision block 7"), ("merger", "merger output"),
+              ("l28_last", "last token, LLM layer 28")]
+
+
+def fig_gap():
+    """Decoding gap on all letter images (levels 1-6, n = 200 per level), not only the strict pairs: the probe's
+    4-way accuracy at four stages next to the model's own 4-way answer (calibrated and raw), level by level.
+    The probe and the answer are scored on the same images and the same four options.
+    -> out/probe/gap.csv, fig_gap.png, report_gap.txt"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import coco_screen as cs
+    import eval_views as ev
+    probe_rows = [r for r in csv.DictReader(open(OUT / "probe.csv")) if r["set"] in ("painted", "disguised")]
+    levels = range(1, 7)
+    out, lines = [], []
+    views = {"native": "native", "px32": "32px"}           # probe view name -> eval view name
+    for key in ("painted", "disguised"):
+        evs = cs.load_eval(SETS[key], "qwen2vl2b")
+        for pv, evv in views.items():
+            d = {r["layer"]: r for r in probe_rows if r["set"] == key and r["view"] == pv}
+            for L in levels:
+                sel = [e for e in evs if e["view"] == evv and e["level"] == L]
+                row = dict(set=key, view=pv, level=L, n=len(sel),
+                           answer=round(float(np.mean([e["correct"] for e in sel])), 4),
+                           answer_raw=round(float(np.mean([max(e["lp4"], key=e["lp4"].get) == e["letter"]
+                                                           for e in sel])), 4))
+                for name, _ in GAP_LAYERS:
+                    row[name] = float(d[name][f"acc4_L{L}"])
+                out.append(row)
+    with open(OUT / "gap.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(out[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
+
+    lines.append("Qwen2-VL-2B, decoding gap: linear-probe 4-way accuracy vs the model's own 4-way answer on the same "
+                 "images and options (levels 1-6, n = 200 per level; probes: 5-fold CV grouped by scene x seed)")
+    lines.append("columns: pixels / V7 / merger / last token = probe; answer = calibrated, raw = uncalibrated")
+    for key in ("painted", "disguised"):
+        for pv in views:
+            rs = [r for r in out if r["set"] == key and r["view"] == pv]
+            lines.append(f"\n{key}, {'native' if pv == 'native' else '32 px'}")
+            lines.append("  level  pixels    V7  merger  last-tok  answer   raw   V7-merger  last-tok-answer")
+            for r in rs:
+                lines.append(f"  L{r['level']}     {r['pixels']:6.2f} {r['v07']:5.2f}  {r['merger']:6.2f}  "
+                             f"{r['l28_last']:8.2f}  {r['answer']:6.2f} {r['answer_raw']:5.2f}   "
+                             f"{r['v07'] - r['merger']:+9.2f}  {r['l28_last'] - r['answer']:+15.2f}")
+            m = {k: np.mean([r[k] for r in rs]) for k in ("v07", "merger", "l28_last", "answer")}
+            lines.append(f"  mean   loss in the vision encoder (V7 -> merger) {m['v07'] - m['merger']:+.2f}; "
+                         f"gap last token -> answer {m['l28_last'] - m['answer']:+.2f}")
+    (OUT / "report_gap.txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+    fig_, axs = plt.subplots(2, 2, figsize=(11, 7.2), sharex=True, sharey=True)
+    shade = {"pixels": "#b0b0b0", "v07": "#7fa7d9", "merger": "#2f6fbf", "l28_last": "#173f73"}
+    for i, key in enumerate(("painted", "disguised")):
+        for j, pv in enumerate(views):
+            ax = axs[i, j]
+            rs = [r for r in out if r["set"] == key and r["view"] == pv]
+            x = [r["level"] for r in rs]
+            for name, lab in GAP_LAYERS:
+                ax.plot(x, [r[name] for r in rs], marker="o", ms=4, lw=1.6, color=shade[name], label=f"probe: {lab}")
+            ax.plot(x, [r["answer"] for r in rs], marker="s", ms=6, lw=2.6, color=ev.SET_COL[key],
+                    label="model's answer (calibrated)")
+            ax.plot(x, [r["answer_raw"] for r in rs], ls="--", lw=1.4, color=ev.SET_COL[key],
+                    label="model's answer (raw)")
+            ax.fill_between(x, [r["answer"] for r in rs], [r["l28_last"] for r in rs], color=ev.SET_COL[key],
+                            alpha=0.12, lw=0)
+            ax.axhline(0.25, color=ev.MUTED, ls=":", lw=1)
+            ax.set_title(f"{key}, {'native view' if pv == 'native' else '32 px view'}", fontsize=11)
+            ax.grid(axis="y", color=ev.GRID, lw=0.8)
+            ax.spines[["top", "right"]].set_visible(False)
+            ax.set_ylim(0.1, 1.03)
+            if i == 1:
+                ax.set_xlabel("level (letter strength)")
+            if j == 0:
+                ax.set_ylabel("4-way accuracy")
+    axs[0, 0].legend(frameon=False, fontsize=8, loc="lower right")
+    fig_.suptitle("Qwen2-VL-2B: in the native view painted letters are lost inside the vision encoder (block 7 -> merger),"
+                  " not at the readout;\nthe 32 px view keeps them. Shaded: last-token probe minus the model's answer "
+                  "(same images, same four options)", fontsize=11.5)
+    fig_.tight_layout()
+    fig_.savefig(OUT / "fig_gap.png", dpi=200, bbox_inches="tight")
+    print(OUT / "fig_gap.png")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("cmd", choices=["extract", "probe", "fig"])
+    ap.add_argument("cmd", choices=["extract", "probe", "fig", "gap"])
     ap.add_argument("--sets", nargs="*", default=list(SETS), choices=list(SETS))
     ap.add_argument("--limit", type=int, default=0, help="extract: only the first N images of each set (smoke test)")
     a = ap.parse_args()
     if a.cmd == "extract":
         extract(a.sets, a.limit)
     else:
-        (probe if a.cmd == "probe" else fig)()
+        {"probe": probe, "fig": fig, "gap": fig_gap}[a.cmd]()
 
 
 if __name__ == "__main__":
