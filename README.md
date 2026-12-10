@@ -299,8 +299,8 @@ Folder names follow the dataset or the script, not the experiment number:
 - Generated images are not in the repository. The scripts write them to `data/f2/` (set `F2_DATA` to use another
   folder); seeds and captions are fixed, so they can be regenerated with the commands in `f2/README.md`.
 - The **E8 structure set** (110 pairs, 220 images of 512 × 512 px) is attached to the GitHub release `dataset` of this
-  repository (`curated_candidates_512.zip`). The images were made by editing photos with an image-editing model; the
-  licence of the source photos is not confirmed, so do not redistribute or publish them.
+  repository (`curated_candidates_512.zip`). The images were generated entirely with an OpenAI GPT image model, both
+  the scenes and the letter edits; they contain no third-party photos.
 - Base photos are stored only as links and captions: `f2/out/coco/bases.csv` (COCO 2017 val) and
   `f2/out/land/bases.csv` (Unsplash Lite). The graded set is generated from the captions only and contains no photo
   pixels.
@@ -330,3 +330,4 @@ not included; follow its terms when you use it.
 | Material Symbols | Hidden-icon experiment | Not included (`data/icons/`) | Apache 2.0 |
 
 The models listed above are used under the licences on their model cards, which also apply to the generated images.
+The E8 structure set was made with an OpenAI GPT image model and is shared under OpenAI's terms of use.

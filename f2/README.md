@@ -34,10 +34,10 @@ data/f2/
 | Formal set, disguised | `formal-i2i0.7_sd15` | The same darkening, then the whole image is redrawn with img2img at strength 0.7, so the dark letter becomes shadowed trees or dark rock | 1,400 | E6, E9 |
 | Formal controls | `formal-mix-*_sd15` | Only the letter region is swapped between the painted and disguised versions | 1,400 each | E6 control |
 | Hidden icons | `icons-paint_sd15` | Ten Material Symbols icons instead of letters, same bases and strengths as the formal set | 1,400 | E7 |
-| Structure set (E8) | `curated_gpt` | Photos edited with an image-editing model: L1 builds a letter from scene structures, L0 makes a comparable edit without a letter; picked by the team | 110 pairs | E8, E9, E10 |
+| Structure set (E8) | `curated_gpt` | Scenes generated and edited with an OpenAI GPT image model (no third-party photos): L1 builds a letter from scene structures, L0 makes a comparable edit without a letter; picked by the team | 110 pairs | E8, E9, E10 |
 
-The structure set is attached to the repository's GitHub release `dataset`; the licence of its source photos is not
-confirmed, so it must not be redistributed. The other sets can be regenerated with the commands below.
+The structure set is attached to the repository's GitHub release `dataset`. It was generated entirely with an OpenAI
+GPT image model and contains no third-party photos. The other sets can be regenerated with the commands below.
 
 ## 3. Evaluation protocol
 
