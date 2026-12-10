@@ -1,8 +1,5 @@
 # Too Sharp to See: When Blurring Helps VLMs Find Hidden Letters
 
-Course project for 16-824 Visual Learning and Recognition (Fall 2026, Carnegie Mellon University).
-Team: Jinyue Chen, Sixian Ding, Yihui Jin, Qingyang Ma.
-
 Vision-language models (VLMs) often miss a large letter that is hidden in the overall light-and-dark pattern of a
 scene. Shrinking the image to 32×32 pixels and enlarging it back (the "32 px view", which keeps the same 256 visual
 tokens) often makes the letter readable. With generated images whose difficulty we control, we ask:
