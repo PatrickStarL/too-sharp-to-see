@@ -33,8 +33,8 @@ Exact numbers, intervals and report files for each row are in [Experiments](#exp
 ### Working hypothesis
 
 In the later blocks of Qwen's vision encoders, local texture dominates. A large low-frequency shape survives
-when fine texture does not compete with it (removing detail), when the shape covers few patches or one attention
-window (shrinking the image), and best when both hold. Which of the two a model needs differs: Qwen2-VL-2B gains
+when fine texture does not compete with it (removing detail), when the shape covers few patches or few attention
+windows (shrinking the image), and best when both hold. Which of the two a model needs differs: Qwen2-VL-2B gains
 from each change alone, while Qwen2.5-VL-3B on the F1 noise letters gains only from the two together.
 
 - **Consistent with it:**
@@ -43,8 +43,9 @@ from each change alone, while Qwen2.5-VL-3B on the F1 noise letters gains only f
   - the high-pass-only view scores about as well as the native view (E9);
   - the letter is linearly decodable in the early vision blocks and stops being so in the later ones, except in the
     32 px view (E11);
-  - Qwen2.5-VL-3B reads F1 letters only when the image fits one 112 px attention window *and* its detail is removed
-    (E2: 1.00 with both, 0.18 and 0.10 with one; E2c: efficiency 1.99% with both, at most 0.41% with one), and at
+  - Qwen2.5-VL-3B reads F1 letters only when the detail is removed *and* the image is small, i.e. covers few
+    112 px attention windows (E2: 1.00 with both, 0.18 and 0.10 with one; low-pass at 448 / 224 / 112 px, i.e.
+    16 / 4 / 1 windows: 0.18 / 0.82 / 1.00; E2c: efficiency 1.99% with both, at most 0.41% with one), and at
     matched pixel SNR, fewer tokens help both models (E2b).
 - **Not covered:** letters built from objects (E8), and only partly disguised letters (E6, smaller gain). There the
   letter is not a shading pattern; our guess, untested, is that part of the evidence is object structure, which
@@ -222,7 +223,7 @@ view is box-downsampled to 32 × 32 and enlarged back to 448 with bilinear inter
 | E8 | Letters built from scene structure (110 pairs) | Native → 32 px: 2B 0.59 → 0.58, 3B 0.53 → 0.45, 7B 0.63 → 0.55. Paired difference with 95% bootstrap interval: 2B −0.01 [−0.10, +0.09], 3B −0.08 [−0.19, +0.03], 7B −0.07 [−0.16, +0.01]; gains larger than +0.09 are ruled out for every model, against +0.13 to +0.29 on the other sets | `f2/out/curated/report_curated_gpt.txt`, `report_pairs_curated_gpt.txt` |
 | E9 | Ten views (96–16 px, high-pass only, grayscale) | Native accuracy is close to the high-pass-only view; the best scale depends on the letter type; the pixel template observer is at 1.00 in every view | `f2/out/views/report.txt` |
 | E10 | Detection without answer options | See "Main findings"; no clear gain on E8 | `f2/out/detect/report_*.txt` |
-| E11 | Layer-wise linear probes (Qwen2-VL-2B): where the letter stops being decodable | Painted letters, native view: the letter is linearly decodable in the early vision blocks (block 7: 0.94, level mean) and much less so at the merger (0.72); in the 32 px view it stays decodable (0.87). Linear probes are correlational: they do not show that the model uses this information, and a non-linear readout might still find it. The model's own answer follows the last-token probe closely for painted letters (gap 0.06 native, 0.01 at 32 px) and less closely for disguised ones (0.10, 0.06). Disguised letters are weak from block 3 on; E8 letter present vs absent: 0.75–0.81 in both views | `f2/out/probe/report.txt`, `report_gap.txt`, `fig_gap.png`, `fig_probe.png` |
+| E11 | Layer-wise linear probes (Qwen2-VL-2B): where the letter stops being decodable | Painted letters, native view: the letter is linearly decodable in the early vision blocks (block 7: 0.94, level mean) and much less so at the merger (0.72); in the 32 px view it stays decodable (0.87). Linear probes are correlational: they do not show that the model uses this information, and a non-linear readout might still find it. The model's own answer follows the last-token probe closely for painted letters (mean gap over levels +0.05 native, +0.02 at 32 px) and less closely for disguised ones (+0.10, +0.06). Disguised letters are weak from block 3 on; E8 letter present vs absent: 0.75–0.81 in both views | `f2/out/probe/report.txt`, `report_gap.txt`, `fig_gap.png`, `fig_probe.png` |
 | — | Main results without calibration | Thresholds, same-background gaps and E6 pairs change by a few points at most | `f2/out/stats/report_raw.txt` |
 
 Limitations: only Qwen-family models were tested; no human study was run (the pixel observer only shows that the
