@@ -7,8 +7,6 @@ Vision-language models (VLMs) often miss a large letter that is hidden in the ov
 scene. Shrinking the image to 32×32 pixels and enlarging it back (the "32 px view", which keeps the same 256 visual
 tokens) often makes the letter readable. With generated images whose difficulty we control, we ask:
 
-![Five kinds of hidden letters in the native and 32 px views (top), and accuracy by letter strength on the graded set for three models (bottom)](f2/out/figures/overview.png)
-
 - **Threshold**: how strong must a letter be before a model reads it, and how much does the 32 px view lower that threshold?
 - **Cause**: does the view help because it removes fine detail or because it changes the token count? (2×2 design)
 - **Mechanism**: how much of the letter signal does a model use in each view, and at which stage of the model does
@@ -18,7 +16,11 @@ tokens) often makes the letter readable. With generated images whose difficulty 
 Models: Qwen2-VL-2B, Qwen2-VL-7B and Qwen2.5-VL-3B (local, with token probabilities); Qwen4-Max through its API for
 the open question on a subset.
 
+![Overview of the study: (a) ten letters hidden in five ways, with a graded set over seven levels; (b) the 32 px view and the 2×2 design of detail × token count; (c) frozen Qwen VLMs with a four-way or a yes/no question, and linear probes on Qwen2-VL-2B; (d) the four questions](f2/out/figures/media/framework.png)
+
 ## Main findings
+
+![Five kinds of hidden letters in the native and 32 px views (top), and accuracy by letter strength on the graded set for three models (bottom)](f2/out/figures/overview.png)
 
 | Question | Finding | Figures |
 |---|---|---|
@@ -93,7 +95,9 @@ levels (`f2/out/stats/report_raw.txt`, `f2/out/e2/`).
 ```
 too-sharp-to-see/
 ├── README.md              this file
+├── LICENSE                MIT (code)
 ├── requirements.txt
+├── reproduce_cpu.sh       CPU check that committed reports match the code
 ├── f1/                    F1: procedural noise letters (2×2, window attention), HC-Bench reproduction,
 │   │                      pixel ideal observer
 │   ├── *.py               see "f1/ scripts" below
@@ -109,7 +113,8 @@ too-sharp-to-see/
         │                  icons-paint_sd15, illusionbench-icon
         ├── stats/ qsc/ e2/ formal*/ views/ detect/ curated/ icons/ probe/
         │                  report.txt files and figures of each analysis
-        ├── figures/       result figures, each with a CSV of the plotted numbers; media/ holds example images
+        ├── figures/       result figures, each with a CSV of the plotted numbers; media/ holds example images and the
+        │                  overview diagram (framework.png)
         ├── sanity/        clean-letter checks of every model and evaluation script
         └── coco/ land/    links and captions of the base photos (no pixels)
 ```
@@ -331,3 +336,8 @@ not included; follow its terms when you use it.
 
 The models listed above are used under the licences on their model cards, which also apply to the generated images.
 The E8 structure set was made with an OpenAI GPT image model and is shared under OpenAI's terms of use.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). Generated images and model outputs also
+follow the licences of the models that made them, and third-party content follows the terms listed above.
