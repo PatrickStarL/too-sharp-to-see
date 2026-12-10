@@ -7,7 +7,7 @@ Vision-language models (VLMs) often miss a large letter that is hidden in the ov
 scene. Shrinking the image to 32×32 pixels and enlarging it back (the "32 px view", which keeps the same 256 visual
 tokens) often makes the letter readable. With generated images whose difficulty we control, we ask:
 
-![Five kinds of hidden letters in the native and 32 px views (top), and accuracy by letter strength on the graded set for three models (bottom)](f2/out/figures/overview.png)
+![Four kinds of hidden letters in the native and 32 px views (top), and accuracy by letter strength on the graded set for three models (bottom)](f2/out/figures/overview.png)
 
 - **Threshold**: how strong must a letter be before a model reads it, and how much does the 32 px view lower that threshold?
 - **Cause**: does the view help because it removes fine detail or because it changes the token count? (2×2 design)

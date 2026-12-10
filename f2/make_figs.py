@@ -7,7 +7,7 @@
   samebg      E5   formal painted set: the background is the same image at every level, only the letter changes
   rq3         E6   166 strict matched pairs: letter painted on vs disguised as objects, at equal signal
   pairs       E6   example pairs, native and 32 px views (needs data/f2/formal-*)
-  overview         README figure: the five letter carriers (media/carriers.jpg) + E4 curves with thresholds
+  overview         README figure: four letter carriers (media/carriers.jpg) + E4 curves with thresholds
 Usage (from f2/): python make_figs.py [--bare] [name ...]      default: all
   --bare  no headline or subtitle (the slide carries them); saved as <name>_bare.png
 Every figure gets a CSV of the plotted numbers next to it. Native is blue and the 32 px view orange in
@@ -464,7 +464,8 @@ def icons():
 
 # ------------------------------------------------------------------ README overview
 def overview():
-    """Top: the five letter carriers, native and 32 px view (media/carriers.jpg, from the report).
+    """Top: four of the five letter carriers, native and 32 px view (media/carriers.jpg, from the report; the
+    structure set is left out because the licence of its source photos is not confirmed).
     Bottom: graded-set accuracy by level with the fitted thresholds (from e4_curves.csv, stats/thresholds.csv)."""
     acc = list(csv.DictReader(open(OUT / "e4_curves.csv")))
     th = {(r["model"], r["view"]): 1 + (float(r["threshold"]) - 1.0) / 0.25
@@ -478,8 +479,8 @@ def overview():
     ax.imshow(img)
     ax.set_axis_off()
     h, w = img.shape[:2]
-    cell = (w + 8) / 5
-    for i, name in enumerate(["noise (F1)", "painted", "disguised", "graded", "structure (E8)"]):
+    cell = (w + 8) / 4
+    for i, name in enumerate(["noise (F1)", "painted", "disguised", "graded"]):
         ax.text(i * cell + (cell - 8) / 2, -12, name, ha="center", va="bottom", fontsize=11, weight="bold")
     for j, name in enumerate(["native", "32 px view"]):
         ax.text(-14, (j + 0.5) * h / 2, name, ha="right", va="center", fontsize=11, rotation=90,
@@ -507,7 +508,7 @@ def overview():
     fig.axes[1].set_ylabel("4-way accuracy")
     fig.axes[1].text(0.1, 0.645, "threshold 0.625", fontsize=9, color=MUTED)
     headline(fig, "Too sharp to see: shrinking the image to 32 px and enlarging it back reveals the hidden letter",
-             "Top: the five kinds of hidden letters, native and 32 px view. Bottom: graded set, 200 scenes per level, "
+             "Top: four kinds of hidden letters, native and 32 px view. Bottom: graded set, 200 scenes per level, "
              "shaded = 95% interval")
     h = [Line2D([], [], color=COL[v], lw=LW, marker="o", ms=5, mec=SURFACE, mew=1.2) for v in COL]
     fig.legend(h, [LABEL[v] for v in COL], loc="lower center", ncol=2, bbox_to_anchor=(0.52, -0.01), fontsize=10)
